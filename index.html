@@ -936,6 +936,17 @@ html.desk body{--stage-h:calc(100dvh - var(--top-b) - 12px)}
 .desk body.payon #toast:not(.over){top:calc(var(--top-b) + 80px)}
 /* detail windows stay centred, a little wider */
 .desk #sheet .pn{max-width:640px}
+/* desktop scale (round 11, the owner: "on the web the menus are too big"): the interface was phone-sized on a desk screen (a 60 px
+   top bar, 70 px rail buttons). Every layer over the scene is drawn at --uz with CSS zoom; the canvas and the scene labels (#marks) are
+   not, so the camera and the label maths are untouched (viewInfo() reads the zoomed boxes, which getBoundingClientRect reports as drawn). */
+.desk{--uz:.8}
+.desk #app,.desk #nav,.desk #sheet,.desk #pay,.desk #fol,.desk #homeb{zoom:var(--uz)}
+/* the scene labels are placed by transform in screen pixels, so they shrink by their own sizes instead of zoom (the same 0.8) */
+.desk .wmk{gap:6px;min-height:32px;padding:3px 10px 3px 3px;font-size:11px}
+.desk .wmk .ic{width:24px;height:24px}.desk .wmk .ic svg{width:14px;height:14px}
+.desk .wmk.lbl{min-height:27px;padding:2px 9px 2px 2px;font-size:10.5px}.desk .wmk.lbl .ic{width:21px;height:21px}.desk .wmk.lbl .ic svg{width:13px;height:13px}
+.desk .wmk::after{width:8px;height:8px;margin-left:-4px;bottom:-5px}
+.desk .wl{padding:3px 7px 4px;font-size:9px}.desk .wl b{font-size:10.5px}
 /* a mouse: hover lifts what can be pressed (phones never hover) */
 @media (hover:hover) and (pointer:fine){
   [data-act],.sch,.wl,.wmk,summary{cursor:pointer}
@@ -2722,7 +2733,7 @@ function artFol() {
 }
 /* the follow camera looks a quarter of its range ahead of the leader, so the road to come is on screen; eased, so the turn at the city is soft */
 const ART_AH = V3();
-function artAhead(tg, fol) { const d = camS.R * .19; ART_AH.x = lerp(ART_AH.x, Math.cos(fol.head) * d, .035); ART_AH.z = lerp(ART_AH.z, Math.sin(fol.head) * d, .035); tg.x += ART_AH.x; tg.z += ART_AH.z; }
+function artAhead(tg, fol) { const d = camS.R * (JV.on ? .08 : .19); ART_AH.x = lerp(ART_AH.x, Math.cos(fol.head) * d, .035); ART_AH.z = lerp(ART_AH.z, Math.sin(fol.head) * d, .035); tg.x += ART_AH.x; tg.z += ART_AH.z; }
 /* the next hazard of the followed caravan shows early and faint on the road ahead: a dust wall, or riders on a rise (one mesh) */
 const ART_PRE = { g: null, kind: '', m: null };
 function artPreMesh(kind) {
@@ -5277,6 +5288,198 @@ const PH6_MOON = `if (uMoon.w > .002 && dot(d, uMoon.xyz) > .997) {
         mo = mix(mo, vec3(.22, .2, .32), (1. - smoothstep(0., aa * 1.4, abs(r - .985))) * .8);
         c = mix(c, mix(mc, mo, disc), uMoon.w);
       }`;
+/* ===== round 11: the journey (the owner: "an 8-hour trip creeps millimetre by millimetre, because Kızılkaya is right next to us; widen the
+   map, keep it foggy and streamed, so a long trip really is far and following it is a joy"). Game designer and technical artist plan,
+   UI only: no rule, no S field. A caravan walks at JPACE (2.2 m/s, the game script) whatever its trip, so its road is as long as the trip
+   needs (8 h: about 32 km to the city). The han scene shows the first JHAND metres of the old road; past that, a followed caravan walks a
+   streamed road of its own: a straight spine along -z with a slow seeded wobble, chunks of JCH metres built ahead in idle slices and
+   dropped behind, fog close in (JFOG), the places of JRN (game script) as paper pieces: the next one always stands on the horizon in the
+   haze, and walks in to its real place as the caravan comes near. The han's own meshes are hidden while the journey shows (one pass,
+   restored on leaving); a whiteout of fog covers the cut both ways. Float precision: the world is rebased by JREB metres (a multiple of
+   the fibre's 30 and 11 m periods, so the print never jumps) whenever the caravan is that far from the origin. ===== */
+const JHERO = LOW ? 190 : 210, JHAND = 110, JCH = 110, JREB = 330, JFOG = LOW ? [70, 330] : [80, 400], JAHEAD = LOW ? 3 : 4;
+const JV = { on: false, want: false, dip: 0, dipDir: 0, ci: -1, key: '', route: '', s: 0, s0: 0, out: true, L: 1, g: null, ch: new Map(), q: [], pcs: new Map(), hid: new Set(), gm: null, uo: { value: 0 }, seed: 1 };
+window.__jv = JV;      // read by the screenshot and test scripts
+const jrHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+/* the biome of each road: ground, a second wash, the trodden band; the filler props and their density; the far ridges' print */
+const JBIO = {
+  koy: { g: 0xe2cf9c, w: 0xb9b57a, t: 0xe8d6a8, rock: 'rock', leaf: 'leaf', nR: 6, nL: 22, salt: 0, glass: 0, ridge: 'mtnB' },
+  kizil: { g: 0xe3bf8c, w: 0xd2956a, t: 0xead2a4, rock: 'rockR', leaf: 'leafY', nR: 16, nL: 10, salt: 0, glass: 0, ridge: 'mtnB' },
+  tuz: { g: 0xece0c6, w: 0xfaf6ee, t: 0xe2d0a8, rock: 'rock', leaf: 'leafY', nR: 3, nL: 3, salt: 14, glass: 0, ridge: 'mtn' },
+  kanyon: { g: 0xd9a87a, w: 0xc07e58, t: 0xe4c49a, rock: 'rockR', leaf: 'leafY', nR: 20, nL: 5, salt: 0, glass: 0, ridge: 'mtnB' },
+  cam: { g: 0xeedbb0, w: 0xcfe0d6, t: 0xeedcb4, rock: 'rock', leaf: 'leafY', nR: 5, nL: 3, salt: 0, glass: 12, ridge: 'mtn' },
+  far: { g: 0xe6d2a2, w: 0xd4b078, t: 0xecd9ad, rock: 'rock', leaf: 'leafY', nR: 9, nL: 10, salt: 0, glass: 0, ridge: 'mtnB' },
+};
+const jrBio = () => JBIO[JV.route] || JBIO.far;
+/* the han shows this much of the old road (less on a short road), the journey takes over past it */
+const jrHand = id => { const c = curveOf(id); return c ? Math.min(JHAND, c.getLength() * .7) : JHAND; };
+/* the spine: x of the road at s metres, its slope, and the ground's height off the road (a global function, so chunk edges meet) */
+function jrW(s) { const p = JV.seed % 97 / 15; return 34 * Math.sin(s / 260 + p) + 13 * Math.sin(s / 97 + p * 2.3) + 5 * Math.sin(s / 41 + p * .7); }
+function jrD(s) { const p = JV.seed % 97 / 15; return 34 / 260 * Math.cos(s / 260 + p) + 13 / 97 * Math.cos(s / 97 + p * 2.3) + 5 / 41 * Math.cos(s / 41 + p * .7); }
+function jrH(off, s) { const a = Math.abs(off), k = sm(6, 40, a), far = sm(70, 300, a);
+  return k * (1.6 + Math.sin(s / 37 + off / 23) * 1.4 + Math.sin(s / 13 - off / 9) * .5) + far * (9 + Math.sin(s / 71 + off / 57) * 7 + Math.sin(s / 29 + off / 31) * 3); }
+const jrZ = s => -(s - JV.s0);
+/* the pose on the journey road: the point s metres along, heading as roadTarget gives it (atan2 of the walking direction) */
+function jrPose(s, out) { const x = jrW(s), d = jrD(s), l = Math.hypot(d, 1), s2 = s + (out ? 1 : -1) * 140, dx = jrW(s2) - x, dz = jrZ(s2) - jrZ(s);
+  /* look: where the camera turns, the road 140 m on (it bends; the walkers' own heading would swing the next place out of the frame) */
+  return { p: V3(x, 0, jrZ(s)), head: Math.atan2(-1 / l, d / l) + (out ? 0 : Math.PI), look: Math.atan2(dz, dx) }; }
+/* ---- materials: the ground (vertex colour, paper card with the fibre), the road shares the han road's printed band ---- */
+function jrMats() {
+  if (JV.gm) return; JV.gm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }); JV.gm.userData.ppSmooth = 1;
+  /* the han ground's printed washes and drift ticks (its shader reads only the colour and the world position), in road coordinates: the
+     rebase offset is added back, so the print never jumps when the world moves */
+  const tm = scene.children.find(o => o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 940), src = tm && tm.material.onBeforeCompile;
+  if (src) { JV.gm.onBeforeCompile = sh => { src(sh); sh.uniforms.uJOff = JV.uo; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uJOff;').replace('vWP2 = (modelMatrix * vec4(transformed, 1.0)).xyz;', 'vWP2 = (modelMatrix * vec4(transformed, 1.0)).xyz; vWP2.z -= uJOff;'); }; JV.gm.customProgramCacheKey = () => 'jr-ground'; JV.gm.userData.pp = 1; }      // src is the han ground's, already made card by paperize()
+  JV.pm = PH.mat;      // a haze lifted by height made the tops of the far places float as grey smudges over the fogged ground: plain card, set nearer
+}
+/* ---- one chunk: s from c * JCH to (c + 1) * JCH, built in local coordinates (z = -(s - c * JCH)); the group sits at jrZ(c * JCH) ---- */
+const JOFF = [-460, -320, -220, -150, -100, -64, -40, -24, -13, -6.5, -3, 0, 3, 6.5, 13, 24, 40, 64, 100, 150, 220, 320, 460];
+function jrGround(c) {
+  const B = jrBio(), s0 = c * JCH, rows = 8, pos = [], col = [], idx = [], cg = hex(B.g), cw = hex(B.w), ct = hex(B.t), tc = new THREE.Color(), NC = JOFF.length;
+  for (let i = 0; i <= rows; i++) { const s = s0 + i / rows * JCH, x0 = jrW(s);
+    for (const off of JOFF) { const h = jrH(off, s), n = Math.sin(s / 53 + off / 41) + Math.sin(s / 19 - off / 29) * .6 + Math.sin(s / 7.3 + off / 11) * .25;
+      tc.copy(cg).lerp(cw, sm(.3, .45, n)); tc.multiplyScalar(1 - sm(.9, 1.3, n) * .06 + (h > 4 ? .03 : 0)); tc.lerp(ct, 1 - sm(4, 9, Math.abs(off))); tc.multiplyScalar(1 + Math.sin(s / 5.1 + off / 3.7) * .015 - sm(60, 400, Math.abs(off)) * .03);
+      pos.push(x0 + off, h - (Math.abs(off) < 5 ? .02 : 0), -(s - s0)); col.push(tc.r, tc.g, tc.b); }
+    if (i < rows) for (let k = 0; k < NC - 1; k++) { const a = i * NC + k; idx.push(a, a + NC, a + 1, a + 1, a + NC, a + NC + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, JV.gm); m.receiveShadow = true; return m;
+}
+function jrRoad(c) {
+  const s0 = c * JCH, n = Math.ceil(JCH / 2.2), W = [-2.1, -1.05, -.6, .6, 1.05, 2.1], NW = W.length, cM = hex(P.road), pos = [], col = [], idx = [], rd = [];
+  for (let i = 0; i <= n; i++) { const s = s0 + i / n * JCH, x = jrW(s), d = jrD(s), l = Math.hypot(d, 1), nx = 1 / l, nz = d / l;
+    W.forEach(w => { pos.push(x + nx * w, .06, -(s - s0) + nz * w); rd.push(w / 2.1, s % 990); col.push(cM.r, cM.g, cM.b); });
+    if (i < n) for (let k = 0; k < NW - 1; k++) { const a = i * NW + k; idx.push(a, a + 1, a + NW, a + 1, a + NW + 1, a + NW); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  g.setAttribute('aRd', new THREE.Float32BufferAttribute(rd, 2)); const m = new THREE.Mesh(g, ROADS.koy.material); m.receiveShadow = true; return m;
+}
+/* filler: rocks, leaf rosettes, salt cones, glass glints and cairns off the road; far ridges standing in the haze */
+function jrProps(c) {
+  const B = jrBio(), r = srand(JV.seed + c * 7919), s0 = c * JCH, b = new PhB(), f = new PhB();
+  const at = (off, ds) => { const s = s0 + ds; return [jrW(s) + off, jrH(off, s), -ds]; }, side = () => r() < .5 ? -1 : 1;
+  for (let i = 0; i < B.nR; i++) { const off = side() * (6 + Math.pow(r(), 1.6) * 150), [x, y, z] = at(off, r() * JCH), s = .6 + r() * (Math.abs(off) > 40 ? 5 : 1.8); phRock(b, x, y, z, s, (c * 31 + i) % 9973 + 1, { cell: B.rock }); }
+  for (let i = 0; i < B.nL; i++) { const off = side() * (5 + Math.pow(r(), 1.4) * 90), [x, y, z] = at(off, r() * JCH), w = .9 + r() * 1.4; phRosette(b, x, y, z, w, w * (.7 + r() * .4), { cell: r() < .5 ? B.leaf : 'leaf', n: 5, inner: 2, rot: r() * 3 }); }
+  for (let i = 0; i < B.salt; i++) { const off = side() * (6 + r() * 120), [x, y, z] = at(off, r() * JCH), rad = .5 + r() * 1.1; b.pyr('p', phNgon(5, rad, x, z, i), y - .05, rad * (1 + r() * 1.4), 'salt'); }
+  for (let i = 0; i < B.glass; i++) { const off = side() * (6 + r() * 100), [x, y, z] = at(off, r() * JCH), t = new PhB(), poly = phNgon(5, 1, 0, 0), h = .5 + r() * 1.8; t.pyr('g', poly, 0, 1, 'glass'); t.pyr('g', poly, 0, -1, 'glass'); b.put(t, M4(x, y + h * .4, z, (r() - .5) * .6, r() * 3, (r() - .5) * .6, .25 + r() * .3, h * .5, .25 + r() * .3)); }
+  if (r() < .45) { const off = side() * (4.2 + r() * 1.5), [x, y, z] = at(off, r() * JCH); let yy = y; for (let k = 0; k < 3; k++) { const w = .7 - k * .17; b.box('p', x, yy, z, w, .28, w * .9, 'stone', { ry: r() * 2, cl: 'stoneL' }); yy += .28; } }
+  for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1, off = sd * (200 + r() * 200), ds = r() * JCH, [x, , z] = at(off, ds), h = 22 + r() * 60;
+    f.tone = .9 + r() * .1; phRidge(f, x - jrW(s0 + ds), -4, z, 40 + r() * 50, h, h > 60 && B.ridge === 'mtn' ? 'mtn' : B.ridge, c * 7 + i);}
+  return { b, f };
+}
+function jrBuild(c) {
+  const g = new THREE.Group(); g.name = 'jrChunk' + c; g.position.z = jrZ(c * JCH);
+  g.add(jrGround(c), jrRoad(c)); const { b, f } = jrProps(c); phDone4(b, g, 'jrP', true);
+  /* the ridges were built facing the chunk's origin, a little off the road: shift them onto the spine's side */
+  const fg = new THREE.Group(); fg.position.x = jrW(c * JCH + JCH / 2); phDone4(f, fg, 'jrF', false, JV.pm); g.add(fg);
+  return g;
+}
+function jrDrop(g) { g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); JV.g.remove(g); }
+/* ---- the places: one piece per JRN entry, in its own frame (the road runs along -z through the origin, x across) ---- */
+const jrTall = (b, x, z, r_, h, cell, rot = 0) => { b.prism('p', phNgon(6, r_, x, z, rot), -.5, h, cell, { top: .82, cl: false }); b.prism('p', phNgon(6, r_ * .8, x, z, rot + .3), h - .5, .7, cell, { cl: false, top: .9 }); b.pyr('p', phNgon(6, r_ * .74, x, z, rot + .3), h + .2, r_ * .25, cell); };
+function jrPalm(b, x, z, h, seed) { const r = srand(seed), lx = (r() - .5) * 1.2, lz = (r() - .5) * 1.2; b.tube('p', [x, 0, z], [x + lx, h, z + lz], .26, .16, 5, 'trunk');
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r(), dx = Math.cos(a), dz = Math.sin(a), L = 3 + r(); b.card('p', { o: [x + lx, h, z + lz], u: [-dz, 0, dx], v: [dx * .86, -.5, dz * .86] }, [[0, 0], [.45, L * .35], [0, L], [-.45, L * .35]], [], 0, 'frond', { uv: (px, py) => [px / .9 + .5, py / L] }); } }
+function jrHouses(b, n, x0, z0, cell, roof, dome, seed) { const r = srand(seed);
+  for (let i = 0; i < n; i++) { const L_ = new PhB(), w = 3 + r() * 1.6, h = 2.6 + r() * 1.8; phHouse(L_, w, h, w, cell, 'lid', { ov: .14, lh: .16 });
+    if (dome && i % 2 === 0) { L_.prism('p', phNgon(8, w * .4, 0, 0, Math.PI / 8), h + .12, .3, 'stoneL', { cl: 'lid' }); phGore(L_, dome === 'glass' ? 'g' : 'p', 0, h + .42, 0, w * .42, dome, { segs: 8, rings: 3, rot: Math.PI / 8 }); }
+    else if (roof) L_.pyr('p', phNgon(4, w * .74, 0, 0, Math.PI / 4), h + .15, w * .4, roof);
+    const a = i / n * Math.PI * .9 + .1; b.put(L_, M4(x0 + Math.cos(a) * (8 + r() * 10) * (i % 2 ? 1 : -1), 0, z0 - Math.sin(a) * 14 - r() * 6, 0, r() * .6 - .3 + (i % 2 ? -1.57 : 1.57), 0)); } }
+const JPIECE = {
+  gate: b => { [-1, 1].forEach(s => { b.box('p', s * 4.6, -.3, 0, 1.3, 6.5, 1, 'stone', { ry: s * .1, cl: 'stoneL', top: .8 }); b.box('p', s * 4.6, 6.2, 0, 1.6, .5, 1.3, 'stoneD', { cl: 'stoneD' }); });
+    for (let i = 0; i < 8; i++) phRosette(b, (i % 2 ? 1 : -1) * (7 + i * 2.2), 0, -i * 3 + 8, 1.4, 1.2, { cell: 'leafY', n: 5, inner: 2, rot: i }); },
+  well: b => { b.prism('p', phNgon(9, 1.5, 7, 0), 0, 1, 'stoneL', { cl: 'dark' }); [-1, 1].forEach(s => b.box('p', 7 + s * 1.3, 0, 0, .2, 2.8, .2, 'wood', { cl: 'wood' })); b.box('p', 7, 2.8, 0, 3, .2, .25, 'wood', { cl: 'wood' });
+    b.tube('p', [7, 2.6, 0], [7, 1.4, 0], .03, .03, 3, 'ink'); b.prism('p', phNgon(6, .3, 7, 0), 1.1, .35, 'wood', { cl: 'wood' });
+    phFloor(b, 'p', .03, phTornRing(10, -3, 9, 28, .25, 41, .05), [], 'shore'); jrPalm(b, 12, -2, 7.5, 3); jrPalm(b, 15, 3, 6.4, 4); jrPalm(b, 9.5, -8, 8.2, 5);
+    for (let i = 0; i < 6; i++) phRosette(b, 9 + (i % 3) * 3, 0, -6 + i * 2, 1.3, 1.1, { cell: 'leaf', n: 5, inner: 2, rot: i }); },
+  arch: b => { const r = srand(81); [-1, 1].forEach(s => { jrTall(b, s * 8.5, 0, 3.4, 15, 'rockR', s); jrTall(b, s * 13, -3, 2.4, 9 + r() * 4, 'rockR', s * 2); });
+    b.tone = .92; for (let i = 0; i < 7; i++) { const x = -10 + i * 3.3, y = 14.5 + Math.sin(i / 6 * Math.PI) * 2.4; b.box('p', x, y, 0, 3.6, 3.4 - Math.abs(i - 3) * .25, 5.4, 'rockR', { ry: (r() - .5) * .2, cl: 'rockR' }); } b.tone = 1; },
+  cairns: b => { const r = srand(83); for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, x = s * (6 + r() * 14), z = 24 - i * 6; let y = 0; for (let k = 0; k < 4; k++) { const w = .9 - k * .16; b.box('p', x, y, z, w, .34, w * .9, 'stone', { ry: r() * 2, cl: 'stoneL' }); y += .34; } }
+    [[-9, 3], [11, -6], [-16, -14]].forEach(([x, z], i) => b.box('p', x, -.2, z, 1, 5 + i, .7, 'stoneD', { ry: i, cl: 'stoneD', top: .85 })); },
+  pillars: b => { const r = srand(85); for (let i = 0; i < 11; i++) { const s = i % 2 ? 1 : -1, x = s * (12 + r() * 46), z = 30 - r() * 60; b.tone = .88 + (i % 3) * .06; jrTall(b, x, z, 2 + r() * 3.4, 8 + r() * 18, 'rockR', r()); } b.tone = 1; },
+  salt: b => { phFloor(b, 'p', .02, phTornRing(-4, 0, 46, 40, .12, 51, .03), [], 'salt'); const r = srand(87); for (let i = 0; i < 26; i++) { const a = r() * TAU, d = 8 + r() * 36, x = -4 + Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 4) continue; const rad = .5 + r() * 1.2; b.pyr('p', phNgon(5, rad, x, z, i), 0, rad * (1 + r()), 'salt'); } },
+  mirage: b => { const sea = phTornRing(-48, -6, 30, 44, .05, 53, .02); phFloor(b, 'p', .05, sea, [], 'pond'); phFloor(b, 'p', .03, phTornRing(-48, -6, 34, 44, .06, 54, .02), [sea.slice().reverse()], 'salt');
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, x = -48 + Math.cos(a) * 33, z = -6 + Math.sin(a) * 33; if (x > -14) continue; b.pyr('p', phNgon(5, .8, x, z, i), 0, 1.4, 'salt'); } },
+  saltpil: b => { for (let i = 0; i < 6; i++) [-1, 1].forEach(s => { const x = s * 5, z = 35 - i * 14, h = 6 + ((i * 3 + (s > 0 ? 1 : 0)) % 4); b.prism('p', phNgon(4, .9, x, z, Math.PI / 4), 0, h, 'salt', { top: .7, cl: false }); b.pyr('p', phNgon(4, .63, x, z, Math.PI / 4), h, 1.3, 'salt'); }); },
+  flat: b => { b.box('p', 4.2, 0, 0, .7, 1.5, .5, 'stoneL', { cl: 'stoneL', top: .8 }); [[9, -4], [10.5, -3.2], [11.8, -4.4]].forEach(([x, z], i) => b.box('p', x, 0, z, 1.4 - i * .3, .18, .3, 'bone', { ry: i * .8, cl: 'bone' })); },
+  tents: b => { const r = srand(89); for (let i = 0; i < 5; i++) { const s = i % 2 ? 1 : -1, x = s * (12 + r() * 16), z = 14 - i * 8, rad = 2.2 + r(), h = 2.4 + r() * .8, c = 'pc' + [0, 1, 2, 3, 5][i];
+      b.prism('p', phNgon(6, rad, x, z, r()), 0, h * .45, c, { top: .7, cl: false }); b.pyr('p', phNgon(6, rad * .7, x, z, r()), h * .45, h * .55, 'awn' + [0, 1, 2, 5, 3][i]); }
+    b.prism('p', phNgon(7, .9, 6, -2), 0, .25, 'stoneD', { cl: 'dark' }); },
+  walls: b => { const r = srand(91); for (let i = 0; i < 12; i++) [-1, 1].forEach(s => { const z = 50 - i * 9, w = 6 + r() * 6, h = 16 + r() * 22, X = s * (8 + r() * 3 + w / 2);
+      b.tone = .86 + ((i + (s > 0 ? 1 : 0)) % 3) * .06; b.box('p', X, -1, z, w, h, 9.5, 'rockR', { ry: r() * .3, cl: false, top: .93 }); b.box('p', X, h - 1.1, z, w * .8, 1.6, 8, 'rockR', { cl: 'rockR', top: .7 }); }); b.tone = 1; },
+  ruin: b => { const x = -14, z = -6; b.prism('p', phNgon(10, 1.7, x, z), 0, 15, 'stone', { cl: false }); b.prism('p', phNgon(10, 2.2, x, z), 10.5, .5, 'stoneD', { cl: 'stoneD' });
+    b.prism('p', phNgon(10, 1.4, x, z), 15, 1.2, 'stone', { cl: 'dark', top: 1 }); const r = srand(93);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, X = x + 9 + Math.cos(a) * 9, Z = z + 4 + Math.sin(a) * 9, h = 1 + r() * 4.5; b.box('p', X, 0, Z, 4.2, h, 1, 'stoneL', { ry: -a + Math.PI / 2, cl: 'stoneD', top: .95 }); } },
+  forge: b => { jrHouses(b, 5, 0, -6, 'brick', null, null, 95); [[-10, -9], [12, -12], [-17, -20]].forEach(([x, z]) => { b.prism('p', phNgon(6, .8, x, z), 0, 7.5, 'brick', { top: .8, cl: 'dark' }); }); },
+  craters: b => { const r = srand(97); for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, x = s * (12 + r() * 30), z = 20 - i * 9, R = 3 + r() * 4; phFloor(b, 'p', .04, phTornRing(x, z, R, 18, .2, 60 + i, .06), [], 'track');
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + r(), t = new PhB(), poly = phNgon(5, 1, 0, 0), h = .6 + r() * 1.4; t.pyr('g', poly, 0, 1, 'glass'); t.pyr('g', poly, 0, -1, 'glass'); b.put(t, M4(x + Math.cos(a) * R, h * .4, z + Math.sin(a) * R, (r() - .5) * .8, r() * 3, (r() - .5) * .8, .3, h * .5, .3)); } } },
+  shards: b => { const r = srand(99); for (let i = 0; i < 22; i++) { const s = i % 2 ? 1 : -1, x = s * (5 + r() * 40), z = 30 - r() * 60, t = new PhB(), poly = phNgon(5, 1, 0, 0), h = 1 + r() * 3; t.pyr('g', poly, 0, 1, 'glass'); t.pyr('g', poly, 0, -1, 'glass'); b.put(t, M4(x, h * .4, z, (r() - .5) * .9, r() * 3, (r() - .5) * .9, .35 + r() * .3, h * .5, .35 + r() * .3)); } },
+  crystals: b => { const r = srand(101); for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, x = s * (8 + r() * 30), z = 26 - r() * 52, h = 6 + r() * 16, t = new PhB(), poly = phNgon(6, 1, 0, 0); t.tone = .92 + (i % 3) * .05; t.pyr('g', poly, 0, 1, 'glass'); t.pyr('g', poly, 0, -1, 'glass'); b.put(t, M4(x, h * .5, z, 0, r() * 3, (r() - .5) * .3, 1.3 + r() * 1.5, h * .5, 1.3 + r() * 1.5)); } },
+  bridge: b => { phFloor(b, 'p', .02, [[-90, 7], [90, 9], [90, -7], [-90, -9]], [], 'track'); [-1, 1].forEach(s => { b.box('p', s * 3, 0, 0, .5, .9, 14, 'stoneL', { cl: 'stoneD' }); b.box('p', s * 3, 0, 7.3, .9, 1.3, .9, 'stone', { cl: 'stoneD' }); b.box('p', s * 3, 0, -7.3, .9, 1.3, .9, 'stone', { cl: 'stoneD' }); });
+    for (let i = 0; i < 10; i++) phRosette(b, (i % 2 ? 1 : -1) * (8 + i * 6), 0, (i % 3 - 1) * 5, 1.2, 1, { cell: 'leaf', n: 5, inner: 2, rot: i }); },
+  grove: b => { [[9, -2], [12, 3], [14.5, -5]].forEach(([x, z], i) => { b.tube('p', [x, 0, z], [x, 3, z], .22, .18, 5, 'trunk'); b.prism('p', phNgon(6, 1.4, x, z, i), 2.6, 7, 'leaf', { top: .25, cl: false }); });
+    b.prism('p', phNgon(7, .8, 5.5, -6), 0, .2, 'stoneD', { cl: 'dark' }); for (let i = 0; i < 5; i++) phRosette(b, -8 - i * 3, 0, i * 2 - 4, 1.3, 1, { cell: 'leaf', n: 5, inner: 2, rot: i }); },
+  mills: b => { [[-16, -2], [20, -8]].forEach(([x, z], i) => { b.prism('p', phNgon(8, 2.2, x, z, Math.PI / 8), 0, 7, 'plaster', { top: 1.5 / 2.2, cl: 'wood' }); b.pyr('p', phNgon(8, 1.9, x, z, Math.PI / 8), 7, 2.2, 'roof');
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + i * .4, ca = Math.cos(a), sa = Math.sin(a); b.card('p', { o: [x + 2.2, 6, z], u: [0, ca, sa], v: [0, -sa, ca] }, [[-.05, .4], [.8, .4], [.8, 4.8], [-.05, 4.8]], [], 0, 'sail', { uv: (px, py) => [(px + .05) / .85, (py - .4) / 4.4] }); } });
+    for (let i = 0; i < 4; i++) b.box('p', -30 + (i % 2) * 3, 0, 10 - i * 4, 14, .12, 3.4, 'mudS', { ry: .2, cl: i % 2 ? 'field' : 'fieldY' }); },
+  city: b => { const C = { koy: ['mud', 'roofD', null], kizil: ['mud', null, 'tileF'], tuz: ['plaster', null, 'lapisF'], kanyon: ['stone', null, 'stoneD'], cam: ['plaster', null, 'glass'] }[JV.route] || ['plaster', null, 'tileF'];
+    [-1, 1].forEach(s => { b.box('p', s * 21, -.3, 0, 30, 6.5, 1.6, C[0], { cl: 'stoneD' }); b.prism('p', phNgon(8, 2.6, s * 6.5, 0, Math.PI / 8), -.3, 10, C[0], { top: .9, cl: 'lid' }); b.pyr('p', phNgon(8, 2.8, s * 6.5, 0, Math.PI / 8), 9.7, 3.2, 'roof'); b.box('p', s * 36, -.3, 0, 1.6, 6.5, 1.6, C[0], { cl: 'stoneD' }); });
+    b.box('p', 0, 7, 0, 10.6, 2, 2.2, 'stoneD', { cl: 'lid' }); b.card('p', { o: [-4.2, 7, 1.12], u: [1, 0, 0], v: [0, 1, 0] }, [[0, 0], [8.4, 0], [8.4, 1.8], [0, 1.8]], [], 0, 'tileF', { uv: (px, py) => [px / 2, py / 1.8] });
+    jrHouses(b, 10, 0, -14, C[0], C[1], C[2], 103); jrHouses(b, 8, 0, -30, C[0], C[1], C[2], 104); },
+};
+function jrPiece(k) {
+  const g = new THREE.Group(), b = new PhB(); g.name = 'jrPc_' + k; (JPIECE[k] || JPIECE.cairns)(b);
+  phDone4(b, g, 'jrPc', true, JV.pm); JV.g.add(g); return g;
+}
+/* ---- hide the han while the journey shows (one pass; what is added later stays as it comes); restore it on leaving ---- */
+function jrHide(on) {
+  if (on) { JV.hid.clear(); jrRescan(); }
+  else { for (const o of JV.hid) o.visible = true; JV.hid.clear(); }
+}
+/* what stays while the journey shows (run each frame and again right before the render: some han meshes turn themselves on every frame): lights, the sky (drawn first), particles, the agents, the event actors, the hazard's preview */
+function jrRescan() {
+  const keep = new Set([JV.g, ART_PRE.g, ...[...EVA.values()].map(a => a.g), ...[...AG.values()].map(a => a.o.root)]);
+  for (const o of scene.children) { if (!o.visible || keep.has(o) || o.isLight || o.renderOrder < 0 || o.isPoints || o.type === 'Object3D') continue; o.visible = false; JV.hid.add(o); }
+}
+/* ---- every frame (before the camera): which caravan's journey shows, the fog's whiteout at the cut, chunks and places, the rebase ---- */
+function jrnTick(dt) {
+  const S_ = gs(); let want = false, cv = null, t = null, j = null;
+  if (PAPER.on && FOLLOW && !WM.on && S_ && (cv = S_.cvs[FOLLOW.i]) && (t = cv.trip) && typeof jrnOf === 'function' && (j = jrnOf(t, now())) && j.s > jrHand(t.route) && !t.arrived) want = true;
+  const key = want ? FOLLOW.i + ':' + t.start : '';
+  if (JV.on && key !== JV.key && key) want = false;      // another caravan: leave, then come in again
+  if (want !== JV.on && JV.dipDir === 0) JV.dipDir = 1;
+  if (JV.dipDir) { JV.dip = c01(JV.dip + dt / .4 * JV.dipDir); if (JV.dip >= 1 && JV.dipDir > 0) { jrSwitch(want, j, t, key); JV.dipDir = -1; } else if (JV.dip <= 0 && JV.dipDir < 0) JV.dipDir = 0; }
+  if (JV.on && j) jrUpdate(j, t);
+  if (JV.on || JV.dip > 0) { const k = JV.on ? 1 : 0; if (JV.on) { const nk = 1 + NIGHT * .45; scene.fog.near = JFOG[0] * nk; scene.fog.far = JFOG[1] * nk; }      // a night haze is thinner: the lanterns and the next place carry further
+    if (JV.dip > 0) { const e = JV.dip * JV.dip * (3 - 2 * JV.dip); scene.fog.near = lerp(scene.fog.near, 0, e); scene.fog.far = lerp(scene.fog.far, 6, e); } }
+}
+function jrSwitch(on, j, t, key) {
+  if (on && !JV.g) { JV.g = new THREE.Group(); JV.g.name = 'journey'; scene.add(JV.g); jrMats(); }
+  if (on) { JV.on = true; JV.key = key; JV.ci = FOLLOW.i; JV.route = t.route; JV.seed = jrHash(String(t.route)); JV.s0 = Math.round(j.s / JREB) * JREB; JV.g.visible = true; jrClear(); jrHide(true); }
+  else { JV.on = false; JV.key = ''; JV.ci = -1; jrHide(false); if (JV.g) { JV.g.visible = false; jrClear(); } if (!FOLLOW) camS.t.copy(PRESET.han.t); }
+  jrSnap();
+}
+function jrClear() { for (const g of JV.ch.values()) jrDrop(g); JV.ch.clear(); for (const p of JV.pcs.values()) jrDrop(p.g); JV.pcs.clear(); JV.q = []; }
+/* after a cut the camera and the walkers jump to their new places (the whiteout hides it) */
+function jrSnap() { const S_ = gs(); if (!S_ || !FOLLOW) return; for (const a of AG.values()) if (a.mode === 'road' && a.r) { const rt = roadTarget(a.r.ci, a.r.j, S_); if (rt) { a.pos.copy(rt.p); a.head = rt.head; } }
+  const rt = roadTarget(FOLLOW.i, 0, S_); if (rt) camS.t.set(rt.p.x, 1.4, rt.p.z); for (const A_ of EVA.values()) A_.placed = false; }
+function jrUpdate(j, t) {
+  JV.s = j.s; JV.out = j.out; JV.L = j.L; jrRescan();
+  // rebase: the caravan stays within JREB of the origin; everything that lives in world coordinates moves with it
+  JV.uo.value = JV.s0;
+  if (Math.abs(j.s - JV.s0) > JREB) { const d = (j.s > JV.s0 ? 1 : -1) * JREB; JV.s0 += d; JV.uo.value = JV.s0;
+    for (const g of JV.ch.values()) g.position.z += d; for (const p of JV.pcs.values()) p.g.position.z += d;
+    for (const a of AG.values()) if (a.mode === 'road') { a.pos.z += d; a.tgt.z += d; } camS.t.z += d; for (const A_ of EVA.values()) A_.g.position.z += d; }
+  // chunks: one behind, JAHEAD ahead; build the nearest missing one per frame (each well under the 14 ms slice)
+  const c0 = Math.floor(j.s / JCH), dir = j.out ? 1 : -1, need = new Set(); for (let k = -1; k <= JAHEAD; k++) { const c = c0 + k * dir; if (c >= -1) need.add(c); }
+  for (const [c, g] of JV.ch) if (!need.has(c)) { jrDrop(g); JV.ch.delete(c); }
+  const t0 = performance.now(); for (let k = -1; k <= JAHEAD; k++) { const c = c0 + k * dir; if (c < -1 || JV.ch.has(c)) continue; const tb = performance.now(), g = jrBuild(c); JV.bt = Math.max(JV.bt || 0, performance.now() - tb); JV.g.add(g); JV.ch.set(c, g); if (performance.now() - t0 > 6 && JV.ch.size >= 3) break; }
+  // places: the next one ahead stands on the horizon until the caravan is near; the last one passed stays a while behind; the city at the end
+  const ls = j.ls.map(c => [c[0] * j.L, c[2], c[1]]).concat([[j.L, 'city', '']]), want = new Map(); let ahead = null;
+  for (let i = 0; i < ls.length; i++) { const d = (ls[i][0] - j.s) * dir; if (d >= -180 && d <= 0) want.set(i, ls[i]); if (d > 0 && (!ahead || d < (ahead[1][0] - j.s) * dir)) ahead = [i, ls[i]]; }
+  if (ahead) want.set(ahead[0], ahead[1]);
+  for (const [i, p] of JV.pcs) if (!want.has(i)) { jrDrop(p.g); JV.pcs.delete(i); }
+  for (const [i, it] of want) { let p = JV.pcs.get(i); if (!p) { p = { g: jrPiece(it[1]) }; JV.pcs.set(i, p); }
+    const sv = dir > 0 ? Math.min(it[0], j.s + JHERO) : Math.max(it[0], j.s - JHERO), x = jrW(sv), d = jrD(sv);
+    p.g.position.set(x, 0, jrZ(sv)); p.g.rotation.y = Math.atan2(-d, 1); }
+}
 window.__art = { moon: () => PH6.moon.value.toArray(), evOk: artEvOk, card: artCard, skill: id => artSkill(AG.get(+id)), SP: ART_SP, st: ART, demo: artDemo, gh: (x, z) => groundH(x, z), deco: { T: ART_DT, Y: ART_DTY, D: ART_DECO, y: artDecoY, top: artDecoTop, view: artDecoView, vis: artDecoVis, ppl: () => PEOPLE.filter(q => q.m.visible && !CVS.some(c => c.p === q)).map(q => [q.pos.x, q.pos.z]) }, view: (x, z, R, ms = 60000) => { cine(V3(x, 1, z), R, ms); camS.t.set(x, 1, z); camS.R = R; } };
 /* ===== /ART ===== */
 function buildCreature(c) {
@@ -5974,6 +6177,7 @@ let markT = 0, markPlan = null;
 function marks(S_) {
   const t = performance.now(), plan = planOn(); if (t - markT < 900 && plan === markPlan) return; markT = t; markPlan = plan;
   const want = new Map();
+  if (JV.on) { for (const [k, m] of MARKS) { m.el.remove(); MARKS.delete(k); } return; }      // round 11: the journey shows no place of the han
   if (artDeco(want, S_)) { /* Han düzenleme: no job marks while decorating */ } else if (plan) {
     // build view: every plot says what it is, and whether the han has it
     const goals = new Set(STATUS.filter(x => x.st === 'next' && !x.ok).sort((a, b) => a.cost - b.cost).slice(0, 2).map(x => x.n));
@@ -6204,6 +6408,7 @@ const PRESET = {
   yonetim: { t: V3(-8, 3, 6), yaw: 58, pitch: 34, R: 18 },
   defter: { t: V3(KX, 6, KZ), yaw: -16, pitch: 22, R: 10.5 },
   follow: { t: V3(0, 1.4, 30), yaw: 0, pitch: 27, R: 10.5 },
+  journey: { t: V3(0, 1.4, 30), yaw: 0, pitch: 11, R: 17 },
 };
 const camS = { t: V3(2, 0, 2), yaw: 30 * D2R, pitch: 48 * D2R, R: 25 };
 const user = { yaw: 0, pitch: 0, zoom: 1, pan: new THREE.Vector3(), t: 0 };
@@ -6236,17 +6441,19 @@ function updateCamera(dt) {
   if (FOLLOW) { const cvF = S_ && S_.cvs[FOLLOW.i]; if (!cvF || !cvF.trip) unfollow(); else fol = roadTarget(FOLLOW.i, 0, S_); }
   const key = fol ? 'follow' : planOn() ? 'plan' : 'han';
   if (key !== lastView) { lastView = key; userReset(); CINE = null; }
-  const pr = PRESET[key] || PRESET.han;
+  const pr = (fol && JV.on && PRESET.journey) || PRESET[key] || PRESET.han;      // round 11: the journey is framed wider and lower, a view down the road
   // the player's own pan, kept inside the desert around the han
   if (!fol) { const bx = pr.t.x + user.pan.x, bz = pr.t.z + user.pan.z, d = Math.hypot(bx, bz - 18); if (d > 82) { user.pan.x = bx * 82 / d - pr.t.x; user.pan.z = 18 + (bz - 18) * 82 / d - pr.t.z; } }
-  user.pitch = Math.min((84 - pr.pitch) * D2R, Math.max((14 - pr.pitch) * D2R, user.pitch));
+  const pMin = fol && JV.on ? 8 : 14;      // round 11: the journey may look along the road to the horizon
+  user.pitch = Math.min((84 - pr.pitch) * D2R, Math.max((pMin - pr.pitch) * D2R, user.pitch));
   let tgt = !fol && user.pan.lengthSq() > 1e-4 ? _pt.copy(pr.t).add(user.pan) : pr.t, R = view.desk && !fol ? pr.R * 1.12 : pr.R, yawT = pr.yaw * D2R; // a desktop screen shows a little more desert around the han
-  if (fol) { const lp = leaderPos(FOLLOW.i); _ft.copy(lp && lp.distanceTo(fol.p) < 60 ? lp : fol.p).setY(1.4); artAhead(_ft, fol); tgt = _ft; FOLLOW.yaw += wrapA(Math.atan2(-Math.cos(fol.head), -Math.sin(fol.head)) + .8 - FOLLOW.yaw) * Math.min(1, dt * (Math.abs(wrapA(Math.atan2(-Math.cos(fol.head), -Math.sin(fol.head)) + .8 - FOLLOW.yaw)) > 1 ? 2.6 : .7)); yawT = FOLLOW.yaw; }
+  if (fol) { const lp = leaderPos(FOLLOW.i); _ft.copy(lp && lp.distanceTo(fol.p) < 60 ? lp : fol.p).setY(1.4); artAhead(_ft, fol); tgt = _ft; const yOff = JV.on ? .32 : .8;      // round 11: on the journey the camera rides nearer behind, looking down the road to the next place
+  const fh = fol.look ?? fol.head; FOLLOW.yaw += wrapA(Math.atan2(-Math.cos(fh), -Math.sin(fh)) + yOff - FOLLOW.yaw) * Math.min(1, dt * (Math.abs(wrapA(Math.atan2(-Math.cos(fh), -Math.sin(fh)) + yOff - FOLLOW.yaw)) > 1 ? 2.6 : .7)); yawT = FOLLOW.yaw; }
   if (CINE) { if (performance.now() > CINE.until) CINE = null; else { tgt = CINE.t; R = CINE.R; } }
   const live = performance.now() - user.t < 260, k = 1 - Math.exp(-dt * (live ? 16 : fol ? 3.2 : CINE && CINE.k ? CINE.k : 2.6));      // a cine may ask for a faster move (the return's beat)
   camS.t.lerp(tgt, k);
   camS.yaw += wrapA(yawT + user.yaw - camS.yaw) * k;
-  camS.pitch = lerp(camS.pitch, Math.min(84 * D2R, Math.max(14 * D2R, pr.pitch * D2R + user.pitch)), k);
+  camS.pitch = lerp(camS.pitch, Math.min(84 * D2R, Math.max(pMin * D2R, pr.pitch * D2R + user.pitch)), k);
   camS.R = lerp(camS.R, R * user.zoom, k);
   const W = innerWidth, H = innerHeight, x0 = VX.x0, Wv = Math.max(160, VX.x1 - VX.x0);
   // when following, frame the caravan in the open band between the HUD and the follow panel (on a desktop the panel sits bottom left, out of the way)
@@ -6363,6 +6570,12 @@ function pose(a, walking, dt, t) {
 }
 function roadTarget(cvi, j, S_) {
   const cv = S_.cvs[cvi]; if (!cv || !cv.trip) return null;
+  /* round 11 (the journey): a trip long enough walks at JPACE; the han shows the first jrHand() metres of its road, past that the caravan is
+     on its journey (drawn only while followed; otherwise it waits out of sight at the road's last shown point, gone) */
+  const jo = PAPER.on && typeof jrnOf === 'function' ? jrnOf(cv.trip, now()) : null;      // ?nopaper keeps the old road
+  if (jo) { const s = Math.max(0, jo.s - (jo.out ? 1 : -1) * j * 3.6); if (JV.on && JV.ci === cvi) return jrPose(s, jo.out);
+    const c = curveOf(cv.trip.route); if (!c) return null; const Lq = c.getLength(), hd = jrHand(cv.trip.route), k = Math.min(s, hd) / Lq, tg = c.getTangentAt(k);
+    return { p: c.getPointAt(k), head: Math.atan2(tg.z, tg.x) + (jo.out ? 0 : Math.PI), gone: s > hd }; }
   const c = curveOf(cv.trip.route); if (!c) return null;
   const tr = cv.trip, Lq = c.getLength(), nw = now();
   const t = c01((nw - tr.start) / Math.max(1, tr.end - tr.start));
@@ -6389,8 +6602,9 @@ function updateAgents(dt, t) {
       walking = walkVia(a, dt, speed) || steer(a, dt, speed);
       if (!walking) { let dh = Math.PI / 2 - a.head; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.head += dh * Math.min(1, dt * 3); }
     } else if (a.mode === 'road' && a.r) {
-      const rt = roadTarget(a.r.ci, a.r.j, S_);
+      const rt = roadTarget(a.r.ci, a.r.j, S_); a.jGone = !!(rt && rt.gone);
       if (rt && !walkVia(a, dt, 3.2)) {
+        if (a.jGone || a.pos.distanceTo(rt.p) > 60) { a.pos.copy(rt.p); a.head = rt.head; }      // round 11: off stage, or across a cut: be there
         a.tgt.copy(rt.p); const far = a.pos.distanceTo(rt.p); speed = far > 8 ? 6.5 : far > 3 ? 3.6 : Math.max(.6, far * 2);
         steer(a, dt, speed); walking = true;
         if (far < .5) { let dh = rt.head - a.head; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.head += dh * Math.min(1, dt * 4); }
@@ -6414,7 +6628,7 @@ function updateAgents(dt, t) {
     }
     pose(a, walking && a.lie < .5, dt, t);
     a.o.root.scale.setScalar(a.mul * (a.young ? .62 : 1));
-    a.o.root.visible = a.mode === 'road' || zoneOf(a.pos) !== 'hall' || ROOF > .02 || (a.via && a.via.length > 0);
+    a.o.root.visible = JV.on ? a.mode === 'road' && !!a.r && a.r.ci === JV.ci : a.mode === 'road' ? !a.jGone : zoneOf(a.pos) !== 'hall' || ROOF > .02 || (a.via && a.via.length > 0);
   }
   for (let i = 0; i < list.length; i++) for (let k = i + 1; k < list.length; k++) {
     const a = list[i], b = list[k]; if (a.mode === 'road' || b.mode === 'road' || a.via?.length || b.via?.length) continue;
@@ -6535,14 +6749,15 @@ function folHUD(force) {
   /* P8: the road's hazards (drawn at departure): a faint tick before each point, the game's own report line once it is passed */
   const nowT = now(), span = Math.max(1, t.end - t.start), hz = r.safe ? [] : (t.haz || []).map(h => ({ h, tz: hazAt(t, h), o: hazOutcome(t, null, h.k) })).filter(x => x.o).sort((a, b) => a.tz - b.tz);
   const seen = hz.filter(x => nowT >= x.tz || t.arrived), next = hz.find(x => nowT < x.tz && !t.arrived), last = seen.filter(x => x.o.o !== 'none').pop(), strip = last && nowT - last.tz < .12 * span ? last : null;
-  const sig = [t.ev && t.ev.id, Lq.length, Math.floor(p * 40), seen.length, strip ? strip.h.k : '', team.map(([, c]) => c.name + lvOf(c) + ':' + (c.spt || 0)).join(), others.join()].join('|');
+  const jh = typeof jrnHTML === 'function' ? jrnHTML(t) : '';
+  const sig = [jh, t.ev && t.ev.id, Lq.length, Math.floor(p * 40), seen.length, strip ? strip.h.k : '', team.map(([, c]) => c.name + lvOf(c) + ':' + (c.spt || 0)).join(), others.join()].join('|');
   if (!force && sig === FOLLOW.sig) return; FOLLOW.sig = sig;
   const phase = p < .5 ? L`${r.city || ''} yolunda` : L('Dönüş yolunda');
   const log = [[0, '', L`Kervan yola çıktı: hedef ${r.city || ''}, ${r.good || L('mal')} yüklü.`], ...Lq.map(l => [.5, l[0] || '', l[1]]), ...seen.filter(x => x.o.o !== 'none').map(x => [(x.tz - t.start) / span, x.o.line[0], x.o.line[1]])];
   if (p >= .5) log.push([.5, '', L`${r.city || ''} çarşısına varıldı; kervan dönüşte.`]);
   log.sort((a, b) => a[0] - b[0]);
   FOL.innerHTML = `<div class="fc" role="region" aria-label="${L`Kervan takibi`}">
-    <div class="fh"><div class="ft"><span class="eyebrow">${S_.cvs.length > 1 ? `${L`${i + 1}. kervan`} · ` : ''}${L('izleniyor')}</span><b>${r.name || ''} → ${r.city || ''}</b><span class="small muted">${phase} · <span data-left="${t.end}"></span></span></div>
+    <div class="fh"><div class="ft"><span class="eyebrow">${S_.cvs.length > 1 ? `${L`${i + 1}. kervan`} · ` : ''}${L('izleniyor')}</span><b>${r.name || ''} → ${r.city || ''}</b><span class="small muted">${phase} · <span data-left="${t.end}"></span></span>${jh}</div>
       ${others.length ? `<button class="btn small" data-act="follow" data-i="${others[0]}">${L`Sonraki`}</button>` : ''}<button class="btn small ghost" data-act="unfollow" aria-label="${L`Takibi bırak`}">${L`Bırak`}</button></div>
     <div class="fbar"><i style="width:${Math.round(p * 100)}%"></i>${hz.map(x => `<span class="hzt${seen.includes(x) ? ' ' + (x.o.o === 'bad' ? 'bad' : 'ok') : ''}" style="left:${Math.round(c01((x.tz - t.start) / span) * 1000) / 10}%" title="${HZN[x.h.k]}"></span>`).join('')}<span class="dot" style="left:${Math.round(p * 100)}%"></span></div>
     ${next ? `<div class="hzn small muted">${L`Yolda ${HZN[next.h.k]} bekleniyor`} · <span data-left="${next.tz}"></span></div>` : ''}
@@ -6585,7 +6800,7 @@ function updateActors(dt, t) {
     const ev = cv.trip && cv.trip.ev; let kind = ev && evKind(ev.id), key = ev && ev.id + ':' + ev.at, hzo = null;
     if (!kind && cv.trip) { const hx = hazActor(cv.trip); if (hx) { kind = hx.kind; key = 'haz:' + hx.k + ':' + cv.trip.start; hzo = hx.o; } }
     if (!kind) return;
-    const rt = roadTarget(i, 0, S_); if (!rt) return;
+    const rt = roadTarget(i, 0, S_); if (!rt || (JV.on && i !== JV.ci)) return;
     live.add(i);
     let A_ = EVA.get(i);
     if (A_ && A_.key !== key) { endActor(i, A_); A_ = null; }
@@ -7232,12 +7447,12 @@ function frame(now_) {
     WM.on = document.body.classList.contains('mapv');
     if (WM.on !== wasMap) { wasMap = WM.on; let d = dpr; if (WM.on) { dprHan = dpr; if (dpr >= DPR_MAX) d = Math.max(dpr, Math.min(devicePixelRatio || 1, MAP_DPR)); } else d = Math.min(dpr, dprHan); if (d !== dpr) { dpr = d; renderer.setPixelRatio(dpr); resize(); } }
     if (WM.on) { wmUpdate(dt, t, Date.now()); if (WM.built) wmCamera(dt); }
-    else { updateCamera(dt); updateAgents(dt, t); updateActors(dt, t); rvTick(dt, t); hcTick(dt, t); updateWorld(dt, t, F); PX.update(dt); PG.update(dt); }
+    else { jrnTick(dt); updateCamera(dt); updateAgents(dt, t); updateActors(dt, t); rvTick(dt, t); hcTick(dt, t); updateWorld(dt, t, F); PX.update(dt); PG.update(dt); }
     if (!view.covered || !READY || deskFlip) { deskFlip = false;
       if (dprWant) { if (dprWant !== dpr) { dpr = dprWant; renderer.setPixelRatio(dpr); resize(); } dprWant = 0; }      // round 6: a step is applied just before a render (never under a window that skips it); done after a render it cleared the canvas and the page flashed blank for a frame
       // the first frame is drawn even under a window, so shaders compile behind the loading cover, not when the window closes
       renderer.info.reset();      // round 7: info no longer resets per render() (the lens draws the scene and two passes); one frame's count, shadows included
-      if (WM.on && WM.built) renderer.render(WM.scene, WM.cam); else lensRender();
+      if (WM.on && WM.built) renderer.render(WM.scene, WM.cam); else { if (JV.on) jrRescan(); lensRender(); }
       if (!READY) { READY = true; document.body.classList.add('rdy'); document.body.classList.remove('no3d'); } // round 5: three.js came after the 6 s fallback: the labels come back (not before the first frame, or the boot cover would return)
       fAcc += dt; fN++; if (fAcc > 2.5) { const avg = fAcc / fN, tn = performance.now(); slowN = avg > .028 ? slowN + 1 : 0;      // round 6: one slow window no longer steps (a hitch did), and no step back up for 30 s after a step down, so the sharpness never pumps
         if (slowN >= 2 && LZ.on && lensPick() === null) { LZ.autoOff = true; window.__lensAuto = 1; slowN = 0; }      // round 7: a slow phone drops the lens before it drops sharpness (this session only; a choice in Ayarlar overrides it)
@@ -10460,6 +10675,40 @@ const EN={
 "Ekip yorgun: {0} üye, seferde %{1} zayıf. Hekim kapıya uğradıkça hepsini dinlendirir; Hamamcı toparlanmayı hızlandırır.":"Team tired: {0} {0|member|members}, {1}% weaker on the trip. The healer rests them all whenever one stops by; a Bathkeeper speeds recovery.",
 "Ekip yorgun: {0} üye, seferde %{1} zayıf. Hekim kapıya uğradıkça hepsini dinlendirir.":"Team tired: {0} {0|member|members}, {1}% weaker on the trip. The healer rests them all whenever one stops by.",
 "Şu an {0} pet yorgun.":"{0} {0|pet is|pets are} tired right now.",
+"Kuru Dere Köprüsü":"Dry Creek Bridge",
+"Üç Kavak":"Three Poplars",
+"Değirmen Tepesi":"Mill Hill",
+"Kum Eşiği":"Sand Threshold",
+"Bakır Kuyu":"Copper Well",
+"Kırmızı Kapı":"Red Gate",
+"Nöbetçi Sırtı":"Sentinel Ridge",
+"Ocak Vadisi":"Furnace Valley",
+"Çatlak Çanak":"Cracked Basin",
+"Ayna Gölü":"Mirror Lake",
+"Tuz Dikilitaşları":"Salt Obelisks",
+"Beyaz Ova":"White Plain",
+"Tuzcu Obası":"Salt Cutters' Camp",
+"Yarık Ağzı":"Cleft Mouth",
+"Kurt Geçidi":"Wolf Pass",
+"Kızıl Merdiven":"Red Stair",
+"Taş Kemer":"Stone Arch",
+"Yıkık Karakol":"Ruined Outpost",
+"Demir Ocağı":"Iron Forge",
+"Parlak Kum":"Bright Sand",
+"Yıldırım Çukurları":"Lightning Pits",
+"Kırık Cam Ovası":"Broken Glass Plain",
+"Prizma Dikeni":"Prism Thorn",
+"Cam Göl":"Glass Lake",
+"Yıldız Kuyusu":"Star Well",
+"Kırık Minare":"Broken Minaret",
+"Rüzgâr Taşları":"Wind Stones",
+"Ay Çukuru":"Moon Hollow",
+"Hurma Vahası":"Date Oasis",
+"Kızıl Kemer":"Red Arch",
+"Göçer Obası":"Nomad Camp",
+"Tuz Kuyusu":"Salt Well",
+"Şu an: {0}":"Now: {0}",
+"Sırada: {0}":"Next: {0}"
 };/*EN*/
 const I18N_MISS=new Set(),LK=new WeakMap();
 function L(s,...v){
@@ -14557,6 +14806,28 @@ const A={
   reset:()=>{if(resetSure&&Date.now()-resetSure<10000){resetSure=0;closeSheet();const b=booted,an=S.an;booted=false;try{newGame();S.an=an;migrate()}finally{booted=b}if(anOn()){an.rs=(an.rs||0)+1;anEv('reset',an.rs)}S.tab='han';toast(L('Yeni oyun başladı.'))}else{resetSure=Date.now();return'keep'}},
   close:()=>{if($('#pn [data-act="hdone"],#pn [data-act="hlater"]'))hSnooze=Date.now()+10*60000;if($('#pn [data-act="evpick"]')&&S.trip?.ev)evSnz.add(S.trip.ev.at);if(S.planSlots&&$('#pn [data-act="plansgo"]')){S.cvs.forEach((cv,i)=>planRestore(i));S.planAll=null}S.planSlots=null;S.planReps=null;closeSheet();return'keep'},
 };
+/* round 11, the journey (UI only: the follow view and its panel read it, no rule does). A caravan walks at JPACE m/s whatever its trip, so
+   a long trip is a long road; the places it passes stand at a share u of the way to the city (u = 1), and the way back passes them in
+   reverse. k names the paper piece the scene builds. Trips with legs under JSHORT seconds (the first day's ladder) keep the old road. */
+const JPACE=2.2,JSHORT=150;
+const JRN={
+ koy:[[.3,L('Kuru Dere Köprüsü'),'bridge'],[.6,L('Üç Kavak'),'grove'],[.84,L('Değirmen Tepesi'),'mills']],
+ kizil:[[.12,L('Kum Eşiği'),'gate'],[.28,L('Bakır Kuyu'),'well'],[.45,L('Kırmızı Kapı'),'arch'],[.62,L('Nöbetçi Sırtı'),'cairns'],[.8,L('Ocak Vadisi'),'pillars']],
+ tuz:[[.14,L('Çatlak Çanak'),'salt'],[.32,L('Ayna Gölü'),'mirage'],[.5,L('Tuz Dikilitaşları'),'saltpil'],[.66,L('Beyaz Ova'),'flat'],[.82,L('Tuzcu Obası'),'tents']],
+ kanyon:[[.1,L('Yarık Ağzı'),'walls'],[.26,L('Kurt Geçidi'),'walls'],[.42,L('Kızıl Merdiven'),'pillars'],[.58,L('Taş Kemer'),'arch'],[.74,L('Yıkık Karakol'),'ruin'],[.88,L('Demir Ocağı'),'forge']],
+ cam:[[.12,L('Parlak Kum'),'shards'],[.28,L('Yıldırım Çukurları'),'craters'],[.45,L('Kırık Cam Ovası'),'shards'],[.6,L('Prizma Dikeni'),'crystals'],[.78,L('Cam Göl'),'mirage']],
+};
+const JRN_FAR=[[L('Yıldız Kuyusu'),'well'],[L('Kırık Minare'),'ruin'],[L('Rüzgâr Taşları'),'cairns'],[L('Ay Çukuru'),'craters'],[L('Hurma Vahası'),'grove'],[L('Kızıl Kemer'),'arch'],[L('Göçer Obası'),'tents'],[L('Tuz Kuyusu'),'salt']];
+const jrnList=id=>{if(JRN[id])return JRN[id];let h=7;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;const o=[];for(let i=0;i<5;i++)o.push([(i+1)/6,...JRN_FAR[(h+i*3)%JRN_FAR.length]]);return o};
+/* where a caravan is on its road: s metres from the han (out, then back), L metres to the city, the places, the last passed and the next */
+const jrnOf=(t,nw)=>{const T=Math.max(1,t.end-t.start)/1000,Th=T/2;if(Th<JSHORT)return null;const e=Math.min(1,Math.max(0,(nw-t.start)/1000/T))*T,out=e<Th,L_=JPACE*Th,s=out?JPACE*e:Math.max(0,JPACE*(T-e)),ls=jrnList(t.route);
+  let cur=-1,nx=-1;if(out){for(let i=0;i<ls.length;i++){if(ls[i][0]*L_<=s)cur=i;else{nx=i;break}}}else{for(let i=ls.length-1;i>=0;i--){if(ls[i][0]*L_>=s)cur=i;else{nx=i;break}}}
+  return{out,s,L:L_,u:s/L_,ls,cur,nx}};
+/* the follow panel's line: the place they are at (within 120 m), and the next one with its countdown (the city on the way out, the han back) */
+const jrnHTML=t=>{const j=jrnOf(t,now());if(!j)return'';const r=(typeof tripRN==='function'?tripRN(t):ROUTES[t.route])||{},near=j.ls.find(c=>Math.abs(c[0]*j.L-j.s)<120),nxs=j.nx>=0?j.ls[j.nx][0]*j.L:j.out?j.L:0,d=Math.abs(nxs-j.s);
+  const nxn=j.nx>=0?j.ls[j.nx][1]:j.out?(r.city||''):L('Han'),tz=Math.round((now()+d/JPACE*1000)/5000)*5000;
+  if(!near&&d<=130)return'';
+  return `<span class="fpl small">${near?`<b>${L`Şu an: ${near[1]}`}</b>`:''}${near&&d>130?' · ':''}${d>130?`${L`Sırada: ${nxn}`} · <span data-left="${tz}"></span>`:''}</span>`};
 /* watching a caravan: the scene's camera follows it down the road, the panel tells what happens */
 A.wclose=()=>{if(S.tab!=='han')A.tab({tab:'han'});else if(LISTW)LISTW=false;else HANW=false};
 A.listw=()=>{LISTW=true;BCTX=null;WTOP=1};
