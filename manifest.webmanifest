@@ -1,0 +1,25 @@
+{
+  "name": "Akkum Hanı",
+  "short_name": "Akkum Hanı",
+  "description": "Çölde bir kervansaray işlet: pet yetiştir, kervan gönder, hanını büyüt.",
+  "lang": "tr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121a2c",
+  "theme_color": "#121a2c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screens/tr-narrow.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Han: petler, kervanlar ve yapılar" },
+    { "src": "screens/tr-wide.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "Bilgisayarda: han, kervanlar ve yapılar" }
+  ]
+}
