@@ -817,6 +817,9 @@ body.payon .gain{visibility:hidden}
 /* save export / import (Defter -> Han kayıtları) and the statistics question on the han */
 .savetx{display:block;width:100%;box-sizing:border-box;min-height:92px;resize:none;margin:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(6,10,22,.55);color:var(--fg);font:600 16px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 .savetx::placeholder{color:var(--dim);font-family:var(--fb)}
+.kodi,.kodc{display:block;width:100%;box-sizing:border-box;margin:0;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(6,10,22,.55);color:var(--fg);font:800 26px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;text-align:center}
+.kodi{min-height:54px;padding:10px 12px;text-transform:uppercase}.kodi::placeholder{color:var(--dim);opacity:.6}
+.kodc{padding:14px 8px;user-select:all;-webkit-user-select:all}
 .savef{display:flex;align-items:center;justify-content:center}.savef input{display:none}
 .anask .ant{display:block;font:800 18px/1.2 var(--fd)}
 .anask a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -1003,7 +1006,7 @@ html:not(.nopaper){
  :where(.card,.todo,.route,.pcard,.cc,.cr,.slot,.dx,.lch,.ycard,.stt,.lrow,.evopt,.mtile,.dchip,.lvbox),.gwb details.fold,#sheet details.fold{background:var(--pp-fibD),var(--pp-card);border-color:var(--pp-cut);color:var(--fg);box-shadow:inset 1px 1px 0 var(--pp-lip),0 2px 0 var(--pp-edge),1px 3px 3px var(--pp-cast)}
  :where(.cc){box-shadow:inset 1px 1px 0 var(--pp-lip),0 3px 0 var(--pp-edge),1px 5px 4px var(--pp-cast)}
  .cc:active{box-shadow:inset 1px 1px 0 var(--pp-lip),0 1px 0 var(--pp-edge)}
- :where(.genes,.sum div,.psum span,.otab,.inp,.savetx,.empty,.wants .dchip){background:var(--pp-fibD),var(--pp-inset);border-color:rgba(90,58,34,.3);color:var(--fg);box-shadow:inset 1px 2px 2px rgba(80,50,25,.18)}
+ :where(.genes,.sum div,.psum span,.otab,.inp,.savetx,.kodi,.kodc,.empty,.wants .dchip){background:var(--pp-fibD),var(--pp-inset);border-color:rgba(90,58,34,.3);color:var(--fg);box-shadow:inset 1px 2px 2px rgba(80,50,25,.18)}
  .gwb .route details.why,#sheet .route details.why{background:none;box-shadow:none}
  .todo.hot{box-shadow:inset 4px 0 0 #e0961a,inset 1px 1px 0 var(--pp-lip),0 2px 0 var(--pp-edge),1px 3px 3px var(--pp-cast)}
  .todo.off,.dx.unk,.pcard.st-lock,.lrow.done{background:rgba(90,58,34,.05);box-shadow:none}
@@ -10708,7 +10711,37 @@ const EN={
 "Göçer Obası":"Nomad Camp",
 "Tuz Kuyusu":"Salt Well",
 "Şu an: {0}":"Now: {0}",
-"Sırada: {0}":"Next: {0}"
+"Sırada: {0}":"Next: {0}",
+"Hanın bu tarayıcıda ve han kodunla sunucuda saklanıyor.":"Your han is saved in this browser and, with your han code, on the server.",
+"Bu cihazdaki han sunucuya yazıldı.":"This device's han was saved to the server.",
+"Han kodun":"Your han code",
+"Başka bir cihazda ya da tarayıcıda Ayarlar → “Han kodum var” de ve bu kodu gir: hanın orada açılır.":"On another device or browser, open Settings → “I have a han code” and enter this code: your han opens there.",
+"Bu kodu bilen herkes hanını açabilir. Kimseyle paylaşma; kendine bir yere not et.":"Anyone who knows this code can open your han. Don't share it; write it down somewhere for yourself.",
+"Han kodum var":"I have a han code",
+"Kodu gir; hanın sunucudan gelir. Bu cihazdaki han silinir, yerine o gelir.":"Enter the code and your han comes from the server. It replaces the han on this device.",
+"Han kodu":"Han code",
+"Hanı aç":"Open han",
+"Bu han başka yerde de oynandı":"This han was played somewhere else too",
+"Sunucudaki kayıt bu cihazdakinden yeni: {0}. Hangisi kalsın?":"The save on the server is newer than this device's: {0}. Which one stays?",
+"Buradakini seçersen sunucudaki kaydın yerine bu cihazdaki geçer; öteki cihazda oynananlar silinir.":"If you keep this one, it replaces the save on the server, and what was played on the other device is lost.",
+"Buradakini kullan":"Keep this one",
+"Sunucudakini aç":"Open the server's",
+"Han kodu alırsan hanın sunucuda da saklanır. Başka bir cihazda ya da tarayıcıda kodu girip hanını açarsın.":"Get a han code and your han is saved on the server too. On another device or browser, enter the code to open your han.",
+"Han kodu al":"Get a han code",
+"Sunucudaki kayıt bu cihazdakinden yeni. Hangisi kalsın?":"The save on the server is newer than this device's. Which one stays?",
+"Son eşitleme olmadı: internet yok ya da sunucu yanıt vermedi. Kendiliğinden yine denenecek.":"The last sync didn't go through: no internet, or the server didn't answer. It will try again by itself.",
+"Sunucuya son yazılış: {0}":"Last saved to the server: {0}",
+"Han kodun: <span class=\"tabular\">{0}<\/span>":"Your han code: <span class=\"tabular\">{0}<\/span>",
+"Kodu göster":"Show code",
+"Başka yerde hanın mı var? Han kodunu gir":"Have a han somewhere else? Enter your han code",
+"Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.":"Couldn't reach the server. Check your internet connection.",
+"Han kodu alınamadı. Biraz sonra yine dene.":"Couldn't get a han code. Try again in a little while.",
+"Han kodu kopyalandı.":"Han code copied.",
+"Kodu kendin yaz: {0}":"Write the code down yourself: {0}",
+"Han kodu 10 harf ve rakamdır: ABCDE-FGHJK gibi.":"A han code is 10 letters and digits, like ABCDE-FGHJK.",
+"Bu zaten bu cihazdaki hanın kodu.":"That's already the code of the han on this device.",
+"Bu kodla bir han bulunamadı. Kodu kontrol et.":"No han found with this code. Check the code.",
+"Sunucuda bu kodla kayıt kalmamış; bu cihazdaki han yazılacak.":"There's no save under this code on the server any more; this device's han will be saved."
 };/*EN*/
 const I18N_MISS=new Set(),LK=new WeakMap();
 function L(s,...v){
@@ -13558,7 +13591,7 @@ function firstDayHTML(){
     :cur===3&&i===2&&hybE?`<p class="small" style="margin:8px 0 0;color:var(--saffron)">${L`Melez yumurtası <span data-left="${hybE.end}"></span> sonra çatlar; o sırada bu çifti kuluçkaya koy.`}</p>`:'';
   const strip=`<div class="row" style="gap:4px;margin-top:10px;flex-wrap:nowrap;justify-content:space-between">${owned().slice(0,8).map(c=>`<div style="flex:1;min-width:0;text-align:center"><canvas data-c="${c.id}" style="width:100%;max-width:46px;aspect-ratio:160/110"></canvas><div class="small ell" style="font-size:12px">${c.name}</div></div>`).join('')}</div>`;
   const duo=cur===3&&a&&b?`<div class="genes hkb" style="margin-top:8px;gap:3px"><div class="gr"><span class="small">${L`${a.name} · güç ${eff(a).guc}`}</span><span>${beadRow(a,'guc')}</span></div><div class="gr"><span class="small">${L`${b.name} · güç ${eff(b).guc}`}</span><span>${beadRow(b,'guc')}</span></div></div>`:'';
-  return `<div class="card goal"><div class="eyebrow">${L`İlk adımlar · ${done}/${steps.length}`}</div><div class="row" style="gap:5px;margin:6px 0 8px">${steps.map((x,j)=>`<span style="flex:1;height:5px;border-radius:3px;background:${x[0]?'var(--good)':j===cur?'var(--saffron)':'var(--line)'}"></span>`).join('')}</div><h3 style="margin:0">${title}</h3>${hint?`<p class="small muted" style="margin:4px 0 0">${hint}</p>`:''}${nx>=0?`<p class="small muted" style="margin:6px 0 0;opacity:.7">${L`Sonra: ${steps[nx][1]}`}</p>`:''}${duo}${wait}${ww}${cur<2?strip:''}</div>`}
+  return `<div class="card goal"><div class="eyebrow">${L`İlk adımlar · ${done}/${steps.length}`}</div><div class="row" style="gap:5px;margin:6px 0 8px">${steps.map((x,j)=>`<span style="flex:1;height:5px;border-radius:3px;background:${x[0]?'var(--good)':j===cur?'var(--saffron)':'var(--line)'}"></span>`).join('')}</div><h3 style="margin:0">${title}</h3>${hint?`<p class="small muted" style="margin:4px 0 0">${hint}</p>`:''}${nx>=0?`<p class="small muted" style="margin:6px 0 0;opacity:.7">${L`Sonra: ${steps[nx][1]}`}</p>`:''}${duo}${wait}${ww}${cur<2?strip:''}${cur===0?kodFresh():''}</div>`}
 /* ===== ULU KERVAN views: the goal card (Defter, İşler, Şimdi), the sortie window, the chapter-end window ===== */
 const tripRN=t=>t&&t.ulu?{name:uluTitle(t.ulu.ch||1),city:L('Akkum Kapısı')}:ROUTES[t.route];
 /* the legend to breed next in this han: the recipe whose parents the stable holds best */
@@ -14119,8 +14152,8 @@ V.defter=()=>{
   <button class="btn" style="margin-top:12px;width:100%;min-height:44px" data-act="ayar">${L`Ayarlar ve kayıt`}</button></section>`;
 };
 /* round 6 (UX): save, install, notifications, statistics, language and a new game, in one window (menu → Ayarlar, Defter → Ayarlar ve kayıt) */
-function ayarSheet(){return `<div class="eyebrow">${L('Menü')}</div><h2>${L`Ayarlar`}</h2>  <p class="muted small" style="margin:0">${L`Hanın yalnız bu tarayıcıda saklanıyor. Kaybetmemek için ara sıra dışa aktar.`}</p>
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="saveout">${L`Kaydı dışa aktar`}</button><button class="btn" style="flex:1" data-act="savein">${L`Kayıt yükle`}</button></div>
+function ayarSheet(){return `<div class="eyebrow">${L('Menü')}</div><h2>${L`Ayarlar`}</h2>  <p class="muted small" style="margin:0">${kodUrl()&&KOD?L`Hanın bu tarayıcıda ve han kodunla sunucuda saklanıyor.`:L`Hanın yalnız bu tarayıcıda saklanıyor. Kaybetmemek için ara sıra dışa aktar.`}</p>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="saveout">${L`Kaydı dışa aktar`}</button><button class="btn" style="flex:1" data-act="savein">${L`Kayıt yükle`}</button></div>${kodHTML()}
   ${instKind()==='bip'?`<button class="btn" style="margin-top:8px;width:100%;min-height:44px" data-act="inst" data-from="defter">${L`Uygulama olarak yükle`}</button>`:instKind()==='ios'?`<p class="small muted" style="margin:8px 0 0"><b>${L`Ana ekrana ekle`}</b> · ${L`Paylaş → Ana Ekrana Ekle. Böylece kaydın kalıcı olur ve oyun tam ekran açılır.`}</p>`:''}
   <button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="muzik" aria-pressed="${muzOn()}">${muzOn()?L`Müzik: <b class="up">açık</b>`:L`Müzik: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="hekimauto" aria-pressed="${S.hekimAuto!==0}">${S.hekimAuto!==0?L`Hekim gelince kendiliğinden çağır: <b class="up">açık</b>`:L`Hekim gelince kendiliğinden çağır: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="perfov" aria-pressed="${perfOn()}">${perfOn()?L`Performans göstergesi: <b class="up">açık</b>`:L`Performans göstergesi: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="lens" aria-pressed="${lensOn()}">${lensOn()?L`Bulanık arka plan: <b class="up">açık</b>`:L`Bulanık arka plan: kapalı`}</button>${perfOn()?`<p class="small muted" style="margin:6px 0 0">${L`Ekranın üstünde kare hızı, en uzun kare, çizim çağrısı ve ekran kartının adı görünür. Yalnız bu cihazda.`}</p>`:''}${sesOn()?'':`<p class="small muted" style="margin:6px 0 0">${L`Ses kapalıyken müzik de çalmaz.`}</p>`}
   ${ntfAble()?`<button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="ntf" aria-pressed="${ntfOn()}">${ntfOn()?L`Kervan dönünce haber ver: <b class="up">açık</b>`:L`Kervan dönünce haber ver: kapalı`}</button><p class="small muted" style="margin:6px 0 0">${L`Yalnız oyun bir sekmede açıkken çalışır; sekme arkada kalabilir.`}</p>`:''}
@@ -14803,7 +14836,7 @@ const A={
   fire:d=>{if(stf(d.k)){S.staff[d.k]--;toast(L`${STAFF[d.k].n} bir kademe düştü.`)}},
   up:d=>{const u=UPS[d.k],l=S.up[d.k],c=u.costs[l];if(c==null||S.akce<c)return;S.akce-=c;led('yapi',-c);S.up[d.k]++;toast(L`${u.n} geliştirildi.`)},
   speed:()=>{S.speed=S.speed===1?20:S.speed===20?240:1;toast(S.speed===1?L('Gerçek zaman: bir sezon bir gün.'):L`Test hızı ×${S.speed}: bir sezon ${fmtT(SEASON_MS/S.speed)}. Yeni başlayan işlere uygulanır.`)},
-  reset:()=>{if(resetSure&&Date.now()-resetSure<10000){resetSure=0;closeSheet();const b=booted,an=S.an;booted=false;try{newGame();S.an=an;migrate()}finally{booted=b}if(anOn()){an.rs=(an.rs||0)+1;anEv('reset',an.rs)}S.tab='han';toast(L('Yeni oyun başladı.'))}else{resetSure=Date.now();return'keep'}},
+  reset:()=>{if(resetSure&&Date.now()-resetSure<10000){resetSure=0;closeSheet();const b=booted,an=S.an;booted=false;try{newGame();S.an=an;migrate()}finally{booted=b}kodSet(null);if(anOn()){an.rs=(an.rs||0)+1;anEv('reset',an.rs)}S.tab='han';toast(L('Yeni oyun başladı.'))}else{resetSure=Date.now();return'keep'}},
   close:()=>{if($('#pn [data-act="hdone"],#pn [data-act="hlater"]'))hSnooze=Date.now()+10*60000;if($('#pn [data-act="evpick"]')&&S.trip?.ev)evSnz.add(S.trip.ev.at);if(S.planSlots&&$('#pn [data-act="plansgo"]')){S.cvs.forEach((cv,i)=>planRestore(i));S.planAll=null}S.planSlots=null;S.planReps=null;closeSheet();return'keep'},
 };
 /* round 11, the journey (UI only: the follow view and its panel read it, no rule does). A caravan walks at JPACE m/s whatever its trip, so
@@ -15179,7 +15212,7 @@ function tick(){
   if(gap>5*MIN)S.gapAvg=S.gapAvg?.6*S.gapAvg+.4*Math.min(gap,12*60*MIN):Math.min(gap,12*60*MIN);
   S.lastSeen=Date.now();
   const rep0=S.cvs.map(cv=>cv.report);
-  const {ch,away}=advance();S.ci=ci;homeSeen(rep0,gap);anTick();cueTick();perfTick();s3Sync();if(!PERSIST&&(S.stats.trips>0||(S.hanN||1)>1))savePersist();
+  const {ch,away}=advance();S.ci=ci;homeSeen(rep0,gap);anTick();cueTick();perfTick();s3Sync();kodTick();if(!PERSIST&&(S.stats.trips>0||(S.hanN||1)>1))savePersist();
   if(!ch&&(S.offer!==o0||hk)){save();render();payTick();return}
   if(!ch){if(HOMEB){if(homeStep()===2)save()}else if($('#sheet').hidden&&booted&&atHan()&&(()=>{const evI=S.cvs.findIndex((cv,i_)=>cv.trip?.ev&&!evSnz.has(cv.trip.ev.at)&&evShown(i_));if(evI<0)return false;if(ciBack==null&&evI!==ci)ciBack=ci;S.ci=evI;sheet(eventSheet());return true})())save();else if($('#sheet').hidden&&booted&&homeStep()===2)save();else if($('#sheet').hidden&&booted&&newSpOpen())save();else if($('#sheet').hidden&&booted&&S.hatched&&S.hatched.length&&Date.now()>(hSnooze||0)&&S.tab==='han'&&!S.cvs.some(cv=>cv.trip?.ev)){const h=hatchSheet();if(h){sheet(h);save()}}tickUI();payTick();return}
   if($('#pn [data-act="evpick"]')&&!S.trip?.ev)closeSheet();
@@ -15243,7 +15276,88 @@ A.savein=()=>{IMPS=null;sheet(importSheet());return'keep'};
 A.impchk=()=>{if(REALDOM){const t=$('#impt');impCheck(t?t.value:'')}return'keep'};
 A.impgo=()=>{if(!REALDOM||!IMPS)return'keep';const o=IMPS;IMPS=null;o.an=S.an;
   try{localStorage.setItem('akkum-v1',JSON.stringify(o))}catch(e){toast(L('Kayıt yazılamadı: tarayıcıda yer kalmamış.'));return'keep'}
+  kodStore(KODP?{c:KODP.c,rev:KODP.rev,at:KODP.at}:null);KODP=null;
   SAVEOFF=true;try{sessionStorage.setItem('akkum-imp','1')}catch(e){}location.reload();return'keep'};
+
+/* ================= HAN KODU =================
+   Round 12 (the owner: "a han code of capital letters and digits; whoever enters it opens the han"; temporary, a real
+   sign-in replaces it before a commercial release). Off unless KOD_URL is set (tools/kod-worker.js once deployed;
+   tools/build-dist.js --kod-url sets it in the copy; on a localhost page ?kod=http://localhost:<port>/ for tests). Then
+   Ayarlar has "Han kodu al" / "Han kodum var", and the coach card offers "Han kodum var" until the first caravan leaves.
+   The code lives on this device (localStorage 'akkum-kod' = {c, rev, at}), never in S: no rule and no sim sees it.
+   With a code, kodTick() (from tick(), REALDOM only) asks the server's revision once per load, then uploads the save (the
+   export's AKKUM1: text, S.an left out) when it changed and KOD_GAP passed, and when the page hides. An upload from a copy
+   that is behind (the han was played on another device) is refused (409) and kodConflict() asks which copy stays; uploads
+   wait meanwhile. Opening a han by its code goes through the import confirm (importConfirm, A.impgo); importing a file or
+   starting a new game unlinks the code (the old han stays on the server under it). */
+const KOD_URL='https://akkum-kod.blwapps-ai.workers.dev/';
+const KOD_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KOD_GAP=2*MIN;
+let KODU=null,KOD=null,KODB=0,KODT=0,KODL='',KODE=0,KODC=null,KODCS=0,KODP=null,KODH=0;
+const kodUrl=()=>{if(KODU!==null)return KODU;KODU='';if(KOD_URL)return KODU=KOD_URL;if(!REALDOM)return'';
+  try{const h=location.hostname,u=new URLSearchParams(location.search).get('kod');if((h==='localhost'||h==='127.0.0.1')&&u&&/^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(u))KODU=u.replace(/\/?$/,'/')}catch(e){}return KODU};
+const kodLoad=()=>{if(!REALDOM)return null;try{const o=JSON.parse(localStorage.getItem('akkum-kod')||'null');return o&&typeof o.c==='string'&&o.c.length===10?o:null}catch(e){return null}};
+const kodStore=o=>{if(!REALDOM)return;try{o?localStorage.setItem('akkum-kod',JSON.stringify(o)):localStorage.removeItem('akkum-kod')}catch(e){}};
+const kodSet=o=>{KOD=o;KODL='';KODC=null;KODE=0;kodStore(o)};
+try{if(REALDOM)KOD=kodLoad()}catch(e){}
+const kodFmt=c=>c.slice(0,5)+'-'+c.slice(5);
+const kodNorm=s=>{const c=String(s||'').toUpperCase().replace(/[\s\-_.]/g,'');return c.length===10&&[...c].every(x=>KOD_AB.includes(x))?c:''};
+/* 10 of 31 characters (no 0/O, 1/I/L): 8·10^14 codes; bytes ≥ 248 are dropped so every character is equally likely */
+const kodNew=()=>{let c='';while(c.length<10){const b=new Uint8Array(16);crypto.getRandomValues(b);for(const x of b)if(x<248&&c.length<10)c+=KOD_AB[x%31]}return c};
+const kodPost=(op,o,ka)=>{const body=JSON.stringify(o);return fetch(kodUrl()+op,{method:'POST',headers:{'Content-Type':'text/plain'},body,cache:'no-store',keepalive:!!ka&&body.length<60000})
+  .then(r=>r.json().catch(()=>({})).then(j=>({s:r.status,j})))};
+const kodSnap=()=>{const {lastSeen,an,...r}=S;return{sig:JSON.stringify(r),txt:()=>saveCode(JSON.stringify({akkum:1,at:Date.now(),S:{...r,lastSeen}}))}};
+const kodWhen=at=>new Date(at).toLocaleString(LOCN,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const kodUp=(ka,force)=>{const k=KOD;if(!k)return;const sn=kodSnap();if(!force&&sn.sig===KODL){KODT=Date.now();return}
+  /* another tab of this browser may have written meanwhile: the same save, so its revision is ours */
+  const st=kodLoad();if(st&&st.c===k.c&&st.rev>k.rev)k.rev=st.rev;
+  KODB=1;KODT=Date.now();let d='';
+  sn.txt().then(x=>{d=x;return kodPost('put',{c:k.c,rev:k.rev,d,force:force?1:0},ka)}).then(({s,j})=>{if(KOD!==k)return;
+    if(s===200){k.rev=j.rev;k.at=j.at;kodStore(k);KODL=sn.sig;KODE=0;if(force)toast(L('Bu cihazdaki han sunucuya yazıldı.'))}
+    else if(s===404)return kodPost('new',{c:k.c,d}).then(({s:s2,j:j2})=>{if(KOD!==k)return;if(s2===200){k.rev=1;k.at=j2.at;kodStore(k);KODL=sn.sig;KODE=0}else KODE=1});
+    else if(s===409){KODC={rev:j.rev,at:j.at};KODCS=0}
+    else KODE=1}).catch(()=>{KODE=1}).finally(()=>{KODB=0})};
+const kodTick=()=>{if(!REALDOM||!KOD||!kodUrl())return;
+  if(!KODH){KODH=1;const k=KOD;kodPost('head',{c:k.c}).then(({s,j})=>{if(KOD===k&&s===200&&j.rev>k.rev){KODC={rev:j.rev,at:j.at};KODCS=0}}).catch(()=>{}).finally(()=>{KODH=2});return}
+  if(KODC){if(!KODCS&&booted&&$('#sheet').hidden&&atHan()&&!HOMEB){KODCS=1;sheet(kodConflict())}return}
+  if(KODH===2&&!KODB&&Date.now()-KODT>=KOD_GAP)kodUp()};
+const kodBye=()=>{if(REALDOM&&KOD&&kodUrl()&&KODH===2&&!KODB&&!KODC)kodUp(true)};
+const kodSheet=()=>`<div class="eyebrow">${L`Ayarlar`}</div><h2 style="margin:0">${L`Han kodun`}</h2>
+  <div class="kodc tabular">${kodFmt(KOD.c)}</div>
+  <p style="margin:0">${L`Başka bir cihazda ya da tarayıcıda Ayarlar → “Han kodum var” de ve bu kodu gir: hanın orada açılır.`}</p>
+  <p class="small" style="margin:0;color:var(--rose)">${L`Bu kodu bilen herkes hanını açabilir. Kimseyle paylaşma; kendine bir yere not et.`}</p>
+  <div class="row"><button class="btn" data-act="kodcopy">${L`Kodu kopyala`}</button><button class="btn pri" data-act="close">${L`Tamam`}</button></div>`;
+const kodEnter=()=>`<div class="eyebrow">${L`Ayarlar`}</div><h2 style="margin:0">${L`Han kodum var`}</h2>
+  <p style="margin:0">${L`Kodu gir; hanın sunucudan gelir. Bu cihazdaki han silinir, yerine o gelir.`}</p>
+  <input id="kodi" class="kodi tabular" maxlength="13" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${L`Han kodu`}" placeholder="ABCDE-FGHJK">
+  <div class="row"><button class="btn pri" data-act="kodgo">${L`Hanı aç`}</button></div>`;
+const kodConflict=()=>`<div class="eyebrow">${L`Han kodu`}</div><h2 style="margin:0">${L`Bu han başka yerde de oynandı`}</h2>
+  <p style="margin:0">${L`Sunucudaki kayıt bu cihazdakinden yeni: ${kodWhen(KODC.at)}. Hangisi kalsın?`}</p>
+  <p class="small muted" style="margin:0">${L`Buradakini seçersen sunucudaki kaydın yerine bu cihazdaki geçer; öteki cihazda oynananlar silinir.`}</p>
+  <div class="row"><button class="btn" data-act="kodpush">${L`Buradakini kullan`}</button><button class="btn pri" data-act="kodpull">${L`Sunucudakini aç`}</button></div>`;
+const kodHTML=()=>{if(!kodUrl())return'';const b=(a,t,c='')=>`<button class="btn small${c}" style="flex:1;min-height:44px" data-act="${a}">${t}</button>`,pv=`<a class="small" href="privacy.html${LANG==='en'?'#en':''}" target="_blank" rel="noopener" style="color:var(--mute);text-decoration:underline">${L`Gizlilik`}</a>`;
+  if(!KOD)return `<div class="card stack" style="gap:6px;margin-top:10px"><b>${L`Han kodu`}</b><p class="small muted" style="margin:0">${L`Han kodu alırsan hanın sunucuda da saklanır. Başka bir cihazda ya da tarayıcıda kodu girip hanını açarsın.`}</p><div class="row" style="gap:8px;flex-wrap:nowrap">${b('kodal',L`Han kodu al`,' pri')}${b('kodac',L`Han kodum var`,' ghost')}</div>${pv}</div>`;
+  const st=KODC?L`Sunucudaki kayıt bu cihazdakinden yeni. Hangisi kalsın?`:KODE?L`Son eşitleme olmadı: internet yok ya da sunucu yanıt vermedi. Kendiliğinden yine denenecek.`:KOD.at?L`Sunucuya son yazılış: ${kodWhen(KOD.at)}`:'';
+  return `<div class="card stack" style="gap:6px;margin-top:10px"><b>${L`Han kodun: <span class="tabular">${kodFmt(KOD.c)}</span>`}</b>${st?`<p class="small muted" style="margin:0">${st}</p>`:''}<div class="row" style="gap:8px;flex-wrap:nowrap">${KODC?b('kodpush',L`Buradakini kullan`,' ghost')+b('kodpull',L`Sunucudakini aç`,' pri'):b('kodshow',L`Kodu göster`)+b('kodac',L`Han kodum var`,' ghost')}</div>${pv}</div>`};
+/* the coach card's one line until the first caravan leaves: a player who already has a han opens it */
+const kodFresh=()=>kodUrl()&&!KOD?`<button class="btn ghost small" style="margin-top:8px;width:100%;min-height:40px" data-act="kodac">${L`Başka yerde hanın mı var? Han kodunu gir`}</button>`:'';
+const kodOff=()=>toast(L('Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.'));
+const kodOpen=(c,j)=>saveDecode(j.d).then(o=>{if(!saveOk(o))throw new Error('shape');IMPS=o;KODP={c,rev:j.rev,at:j.at};sheet(importConfirm(o))}).catch(()=>toast(L('Bu bir Akkum Hanı kaydı değil.')));
+A.kodal=()=>{if(!REALDOM||!kodUrl()||KODB)return'keep';if(KOD){sheet(kodSheet());return'keep'}
+  KODB=1;const sn=kodSnap();let n=0;
+  const go=d=>{const c=kodNew();return kodPost('new',{c,d}).then(({s,j})=>{if(s===200){kodSet({c,rev:1,at:j.at});KODL=sn.sig;KODT=Date.now();KODH=2;sheet(kodSheet())}
+    else if(s===409&&++n<4)return go(d);else toast(L('Han kodu alınamadı. Biraz sonra yine dene.'))})};
+  sn.txt().then(go).catch(kodOff).finally(()=>{KODB=0});return'keep'};
+A.kodshow=()=>{if(KOD)sheet(kodSheet());return'keep'};
+A.kodac=()=>{if(!kodUrl())return'keep';sheet(kodEnter());if(REALDOM)setTimeout(()=>{const i=$('#kodi');if(i)i.focus()},50);return'keep'};
+A.kodcopy=()=>{if(!REALDOM||!KOD)return'keep';const v=kodFmt(KOD.c),ok=()=>toast(L('Han kodu kopyalandı.'));
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>toast(L`Kodu kendin yaz: ${v}`));else toast(L`Kodu kendin yaz: ${v}`);return'keep'};
+A.kodgo=()=>{if(!REALDOM||!kodUrl())return'keep';const i=$('#kodi'),c=kodNorm(i?i.value:'');
+  if(!c){toast(L('Han kodu 10 harf ve rakamdır: ABCDE-FGHJK gibi.'));return'keep'}
+  if(KOD&&KOD.c===c&&!KODC){toast(L('Bu zaten bu cihazdaki hanın kodu.'));return'keep'}
+  kodPost('get',{c}).then(({s,j})=>{if(s===404)toast(L('Bu kodla bir han bulunamadı. Kodu kontrol et.'));else if(s===200&&j.d)return kodOpen(c,j);else kodOff()}).catch(kodOff);return'keep'};
+A.kodpull=()=>{if(!REALDOM||!KOD)return'keep';const c=KOD.c;
+  kodPost('get',{c}).then(({s,j})=>{if(s===200&&j.d)return kodOpen(c,j);if(s===404){KODC=null;toast(L('Sunucuda bu kodla kayıt kalmamış; bu cihazdaki han yazılacak.'));closeSheet()}else kodOff()}).catch(kodOff);return'keep'};
+A.kodpush=()=>{if(!REALDOM||!KOD)return'keep';KODC=null;closeSheet();kodUp(false,true);return'keep'};
 
 /* ================= ANALYTICS =================
    Off unless AN_URL is set: no card, no events, no network. With it set the player is asked once (anAsk) and can change the
@@ -15429,7 +15543,7 @@ function start(data){
     try{if(sessionStorage.getItem('akkum-imp')){sessionStorage.removeItem('akkum-imp');toast(L('Kayıt yüklendi.'))}}catch(e){}}
   if(REALDOM&&'serviceWorker' in navigator&&(location.hostname!=='localhost'||/[?&]sw\b/.test(location.search)))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
   setTimeout(()=>{if(!document.body.classList.contains('has3d'))document.body.classList.add('no3d')},6000);
-  const bye=()=>{if(S){anVis(false);S.lastSeen=Date.now();save()}};window.addEventListener('pagehide',bye);document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});
+  const bye=()=>{if(S){anVis(false);S.lastSeen=Date.now();save();kodBye()}};window.addEventListener('pagehide',bye);document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});
   window.addEventListener('resize',()=>drawAll(document));
 }
 window.claude?.hot?.snapshot?.(()=>({S}));

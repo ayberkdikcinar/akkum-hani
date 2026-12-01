@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Akkum Hanı · Gizlilik / Privacy</title>
+<meta name="description" content="Akkum Hanı gizlilik sayfası: hangi oyun istatistikleri gönderilir, hangileri asla gönderilmez, nasıl kapatılır. Privacy page for Akkum Han.">
+<meta name="theme-color" content="#121a2c">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+/* Same tokens as the game's theme layer ("Görsel dil 2"); no external fonts or scripts on this page. */
+:root{--bg:#121a2c;--panel:#1f2a43;--fg:#fff;--mute:#aab7d4;--dim:#8191b4;--tile:#36d1c4;--saffron:#ffc23d;--rose:#ff6b5e;--good:#7fe08a;
+  --cta1:#ffd85c;--cta2:#ff9a1f;--ctaLip:#bd5a07;--ctaInk:#3b1d00;--lip:#10172a;
+  --fd:'Baloo 2','Nunito',ui-rounded,'SF Pro Rounded',system-ui,sans-serif;--fb:'Nunito',ui-rounded,'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:linear-gradient(180deg,#e9b872 0,#d89b4c 120px,#5b4a52 230px,var(--bg) 330px) no-repeat,var(--bg);color:var(--fg);
+  font:600 16px/1.55 var(--fb);-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 48px}
+header{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+header img{width:56px;height:56px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+header h1{margin:0;font:800 28px/1.05 var(--fd);color:#3b1d00;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+header p{margin:2px 0 0;font-weight:800;color:#5a2f08;font-size:14px}
+nav.lang{display:flex;gap:10px;margin:0 0 18px}
+nav.lang a{flex:1;text-align:center;padding:10px 12px;border-radius:14px;text-decoration:none;font:800 16px var(--fd);color:var(--fg);
+  background:linear-gradient(180deg,#36466c,#27324f);border:1px solid rgba(255,255,255,.13);box-shadow:0 3px 0 var(--lip),inset 0 1px 0 rgba(255,255,255,.12)}
+nav.lang a:first-child{background:linear-gradient(180deg,var(--cta1),var(--cta2));border-color:#ffe7a6;color:var(--ctaInk);box-shadow:0 4px 0 var(--ctaLip),inset 0 2px 0 rgba(255,255,255,.45)}
+section.lang{margin:0 0 28px}
+.band{background:linear-gradient(180deg,#5aa8f0,#2f6fc4);border-radius:18px 18px 0 0;padding:12px 16px}
+.band .eyebrow{font:800 12px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:#dbe9ff}
+.band h2{margin:2px 0 0;font:800 23px/1.15 var(--fd)}
+.pn{background:linear-gradient(180deg,#25314e,#1c253d);border:1px solid rgba(255,255,255,.1);border-top:0;border-radius:0 0 18px 18px;padding:6px 16px 16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px rgba(0,0,0,.28)}
+h3{margin:18px 0 6px;font:800 18px/1.2 var(--fd);display:flex;align-items:center}
+h3::before{content:"";width:10px;height:10px;border-radius:3px;margin:0 9px 2px 1px;background:linear-gradient(180deg,#ffe08a,#ffb21f);box-shadow:0 2px 0 #b96a0a;flex:none}
+h3.no::before{background:linear-gradient(180deg,#ff9488,#ff6b5e);box-shadow:0 2px 0 #a3362c}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+b.up{color:var(--good)}
+.key{display:inline-block;padding:0 7px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-weight:800;white-space:nowrap}
+.tldr{background:rgba(54,209,196,.1);border:1px solid rgba(54,209,196,.35);border-radius:14px;padding:10px 14px;margin:12px 0 4px}
+.tldr li{margin:3px 0}
+a{color:var(--saffron)}
+footer{color:var(--dim);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="icons/icon-192.png" alt="" width="56" height="56">
+  <div><h1>Akkum Hanı</h1><p>Gizlilik · Privacy</p></div>
+</header>
+<nav class="lang"><a href="#tr" lang="tr">Türkçe</a><a href="#en" lang="en">English</a></nav>
+
+<section class="lang" id="tr" lang="tr">
+  <div class="band"><div class="eyebrow">Gizlilik</div><h2>Oyun istatistikleri ve verilerin</h2></div>
+  <div class="pn">
+    <div class="tldr"><ul>
+      <li>Reklam yok, hesap yok, çerez yok.</li>
+      <li>Oyun kaydın senin cihazında, tarayıcının deposunda durur. Yalnız kendin bir han kodu alırsan bir kopyası sunucuya gider (aşağıda: Han kodu).</li>
+      <li>İstatistik göndermek isteğe bağlıdır. "Gönder" demezsen hiçbir şey gönderilmez.</li>
+    </ul></div>
+
+    <h3>"Gönder" dersen ne gönderilir</h3>
+    <p>Sayarız, takip etmeyiz. Seni ya da cihazını tanıyan bir kimlik yoktur. Her kaydın rastgele bir numarası vardır; bu numara yalnız aynı kayıt iki kez sayılmasın diye kullanılır.</p>
+    <ul>
+      <li><b>Her gönderimde:</b> oyunun sürüm etiketi, dil (Türkçe ya da İngilizce), oyunu nerede açtığın (tarayıcı, ana ekran, itch.io ya da Android uygulaması), oyuna hangi bağlantıdan geldiğin (bir paylaşımın kısa etiketi) ve oyunu ilk açtığın tarih. Tarih yalnız "Gönder"i o ilk gün dediysen gönderilir.</li>
+      <li><b>Günlük kayıt:</b> oyunu açtığın her gün için bir kayıt: kaçıncı gün olduğu, sezon, ilk gün rehberinde kaçıncı adımda olduğun, sefer, yavru, yol, melez ve kervan sayıları, hanın kademesi. 1, 2, 3, 7, 14 ve 30 gün sonra geri dönüp dönmediğin.</li>
+      <li><b>Oturum:</b> oyunu açtığın ve kapattığın an, kaç saniye oynadığın, kabaca nerede bıraktığın (rehber adımı, açık sekme ya da pencere, sıradaki işe kalan süre) ve dokunduğun son üç düğmenin oyun içindeki kısa adı.</li>
+      <li><b>İlerleme:</b> ilk gün rehberinin adımları ve oyundaki dönüm noktaları (ilk sefer, ilk yavru, yeni yol, melez, yapı, han kademesi, yeni kervan, uzun sefer, ulaşılan sezon, Hanlar Yarışı sırası) ve menüyü ilk açışın ile menüden ilk kez seçtiğin her yer (örneğin “Ahır”), her biri bir kez.</li>
+      <li><b>Teknik:</b> bir oyun hatası olursa hata yazısının ilk 160 harfi (en çok 20 kez); 3B sahnenin açılıp açılmadığı ve ne kadar sürdüğü; her oturumda bir kez akıcılık ölçümü (saniyedeki kare sayısı, sahnenin çizim yükü, düşük kalite modunun açık olup olmadığı, ekranın boyutu ve piksel oranı, işlemci çekirdeği sayısı, bellek sınıfı).</li>
+      <li>Her kayıtta oyunu ilk açtığından beri geçen gün ve dakika; sunucu da kaydı aldığı zamanı ekler.</li>
+    </ul>
+
+    <h3 class="no">Asla gönderilmez</h3>
+    <ul>
+      <li>Senin, petlerinin ya da hanının adı. Kaydının içeriği. Ekranda okuduğun yazılar.</li>
+      <li>Cihaz kimliği, reklam kimliği, hesap, e-posta, telefon numarası, konum.</li>
+      <li>IP adresin saklanmaz. Sunucu kaydı alırken bağlantı gereği IP adresini görür ama yazmaz; sunucu günlükleri kapalıdır.</li>
+      <li>Reklam ya da izleme hizmeti yok. Veriler satılmaz, kimseyle paylaşılmaz.</li>
+    </ul>
+
+    <h3>Ne için, nerede, ne kadar süre</h3>
+    <ul>
+      <li><b>Ne için:</b> yalnız oyunu iyileştirmek için. Oyuncular kaçıncı günde bırakıyor, ilk gün nerede takılıyor, oyun telefonlarda akıcı mı.</li>
+      <li><b>Nerede:</b> geliştiricinin kendi Cloudflare hesabındaki bir veritabanında (Cloudflare D1). Cloudflare bu veriyi yalnız saklayan hizmet sağlayıcıdır.</li>
+      <li><b>Ne kadar:</b> en çok 13 ay. Sonra silinir.</li>
+      <li>Kimlik olmadığı için gönderilen kayıtları sana bağlayamayız. Bu yüzden onları sana gösteremez ya da tek tek silemeyiz.</li>
+    </ul>
+
+    <h3>Nasıl kapatırsın</h3>
+    <ul>
+      <li>Oyunun sorduğu kartta <span class="key">Gönderme</span> de.</li>
+      <li>Sonradan: <b>Defter → Han kayıtları → İstatistik gönder: açık</b> düğmesine dokun, <b>kapalı</b> olsun. Kapatınca cihazında bekleyen, henüz gönderilmemiş kayıtlar da silinir.</li>
+      <li>Kaydın tarayıcında durduğu için tarayıcının site verilerini silmek oyunu da siler. Önce <b>Defter → Han kayıtları → Kaydı dışa aktar</b> ile yedek al.</li>
+    </ul>
+
+    <h3>Han kodu</h3>
+    <p class="small"><b>Ayarlar → Han kodu al</b> dersen hanın başka bir cihazda ya da tarayıcıda açılabilsin diye kaydının bir kopyası (hanın, petlerin ve onların adları dahil, istatistikler hariç) geliştiricinin Cloudflare hesabındaki bir veritabanına gider ve oyun açıkken birkaç dakikada bir güncellenir. Yanında yalnız kaydın son yazıldığı zaman durur. Kodun kendisi saklanmaz, yalnız ondan türetilen bir parmak izi saklanır; hesap, e-posta ve IP adresi yoktur. Kodu bilen herkes hanı açabilir. Kod almadıysan hiçbir şey gitmez. Silinmesini istersen kodunla birlikte yaz; kayıt silinir. Bu geçici bir özelliktir; yerine gerçek bir giriş gelecek.</p>
+
+    <h3>Bildirim ve cihazdaki tercihler</h3>
+    <p class="small"><b>Defter → Han kayıtları → Kervan dönünce haber ver</b> açıksa bildirimi tarayıcın kendisi, oyun bir sekmede açıkken gösterir; bunun için hiçbir sunucuya bir şey gitmez. Bu tercih, yükleme kartını gördüğün ve dil seçimin yalnız bu tarayıcıda tutulur.</p>
+
+    <h3>Oyun açılırken bağlanılan diğer yerler</h3>
+    <p class="small mute">Oyunu açtığın sayfanın sunucusu (örneğin GitHub Pages ya da itch.io), yazı tipleri (Google Fonts) ve 3B kütüphanesi (jsDelivr) her web sayfasında olduğu gibi bağlantı bilgilerini, IP adresi dahil, görür. Bunlar bizim istatistiklerimize girmez; kendi gizlilik kuralları geçerlidir. itch.io'da oynuyorsan itch.io'nun gizlilik politikası da geçerlidir. Oyun sitelerindeki portal sürümünde yazı tipleri ve 3B kütüphanesi oyunla birlikte gelir; Google Fonts'a ve jsDelivr'e bağlanılmaz, istatistik de kapalıdır.</p>
+
+    <h3>Çocuklar ve değişiklikler</h3>
+    <p class="small">Oyun 13 yaşından küçük çocuklara yönelik değildir. Bu sayfa değişirse aşağıdaki tarih de değişir.</p>
+
+    <h3>İletişim</h3>
+    <p>Geliştirici: Betterlifewapps · E-posta: <a href="mailto:betterlifewapps@gmail.com">betterlifewapps@gmail.com</a></p>
+    <p class="small mute">Son güncelleme: 1 Aralık 2026</p>
+  </div>
+</section>
+
+<section class="lang" id="en" lang="en">
+  <div class="band"><div class="eyebrow">Privacy</div><h2>Play statistics and your data</h2></div>
+  <div class="pn">
+    <div class="tldr"><ul>
+      <li>No ads, no account, no cookies.</li>
+      <li>Your save stays on your device, in your browser's storage. Only if you take a han code yourself does a copy go to a server (below: Han code).</li>
+      <li>Sending statistics is optional. Unless you tap "Send", nothing is sent.</li>
+    </ul></div>
+
+    <h3>What is sent if you tap "Send"</h3>
+    <p>We count; we don't track. There is no ID that identifies you or your device. Each record has a random number, used only so the same record is not counted twice.</p>
+    <ul>
+      <li><b>With every upload:</b> the game's build tag, the language (Turkish or English), where you opened the game (browser, home screen, itch.io or the Android app), which link brought you (a short tag for a post), and the date you first opened the game. The date is sent only if you tapped "Send" on that first day.</li>
+      <li><b>Daily record:</b> one record for each day you open the game: which day it is, the season, your step in the first-day guide, your counts of trips, offspring, roads, hybrids and caravans, and your han's tier. Whether you came back after 1, 2, 3, 7, 14 and 30 days.</li>
+      <li><b>Sessions:</b> when you open and close the game, how many seconds you played, roughly where you stopped (guide step, open tab or window, time until your next job) and the short in-game names of the last three buttons you tapped.</li>
+      <li><b>Progress:</b> the steps of the first-day guide and milestones in the game (first trip, first offspring, new roads, hybrids, buildings, han tier, a new caravan, long trips, season reached, Han League rank), and the first time you open the menu and each place you first pick in it (for example “Stable”), each once.</li>
+      <li><b>Technical:</b> if the game hits an error, the first 160 characters of the error text (at most 20 times); whether the 3D scene loaded and how long it took; once per session, a smoothness sample (frames per second, how much the scene draws, whether low-quality mode is on, screen size and pixel ratio, number of processor cores, memory class).</li>
+      <li>Each record carries the days and minutes since you first opened the game; the server adds the time it received it.</li>
+    </ul>
+
+    <h3 class="no">Never sent</h3>
+    <ul>
+      <li>Your name, your pets' names or your han's name. The contents of your save. Any text you read on screen.</li>
+      <li>Device ID, advertising ID, account, email, phone number, location.</li>
+      <li>Your IP address is not stored. The server sees it while receiving a record, because that is how connections work, but does not write it down; server logs are off.</li>
+      <li>No ad or tracking services. The data is not sold or shared with anyone.</li>
+    </ul>
+
+    <h3>Why, where and for how long</h3>
+    <ul>
+      <li><b>Why:</b> only to make the game better: on which day players stop, where they get stuck on the first day, and whether the game runs smoothly on phones.</li>
+      <li><b>Where:</b> in a database in the developer's own Cloudflare account (Cloudflare D1). Cloudflare is the service provider that stores it.</li>
+      <li><b>How long:</b> at most 13 months, then it is deleted.</li>
+      <li>Because there is no ID, we cannot link the records to you. That is also why we cannot show them to you or delete them one by one.</li>
+    </ul>
+
+    <h3>How to turn it off</h3>
+    <ul>
+      <li>Tap <span class="key">Don't send</span> on the card the game shows.</li>
+      <li>Later: <b>Codex → Han records → Send statistics: on</b>, tap it so it says <b>off</b>. Turning it off also deletes records still waiting on your device.</li>
+      <li>Your save lives in your browser, so clearing the site's data also deletes your game. Back it up first with <b>Codex → Han records → Export save</b>.</li>
+    </ul>
+
+    <h3>Han code</h3>
+    <p class="small">If you tap <b>Settings → Get a han code</b>, a copy of your save (your han, your pets and their names included, statistics excluded) goes to a database in the developer's Cloudflare account so the han can be opened on another device or browser, and it is updated every few minutes while the game is open. Only the time it was last written is kept next to it. The code itself is not stored, only a fingerprint derived from it; there is no account, no email and no IP address. Anyone who knows the code can open the han. Without a code nothing is sent. To have it deleted, write to us with your code; the save is deleted. This is a temporary feature; a real sign-in will replace it.</p>
+
+    <h3>Notifications and choices kept on your device</h3>
+    <p class="small">With <b>Codex → Han records → Tell me when a caravan returns</b> on, your browser itself shows the notification while the game is open in a tab; nothing goes to any server for it. That choice, whether you saw the install card, and your language are kept only in this browser.</p>
+
+    <h3>Other places the game connects to</h3>
+    <p class="small mute">The server of the page you open the game on (for example GitHub Pages or itch.io), the fonts (Google Fonts) and the 3D library (jsDelivr) see connection details, including your IP address, as with any web page. None of this goes into our statistics; their own privacy rules apply. If you play on itch.io, itch.io's privacy policy applies too. In the portal version on game sites, the fonts and the 3D library come with the game: nothing connects to Google Fonts or jsDelivr, and statistics are off.</p>
+
+    <h3>Children and changes</h3>
+    <p class="small">The game is not directed at children under 13. If this page changes, the date below changes too.</p>
+
+    <h3>Contact</h3>
+    <p>Developer: Betterlifewapps · Email: <a href="mailto:betterlifewapps@gmail.com">betterlifewapps@gmail.com</a></p>
+    <p class="small mute">Last updated: 1 December 2026</p>
+  </div>
+</section>
+<footer>Akkum Hanı · Akkum Han</footer>
+</div>
+</body>
+</html>
