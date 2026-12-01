@@ -757,6 +757,8 @@ body.follow .hbot,body.follow .bctx{display:none}
 .bcb small{font:800 12.5px var(--fb);margin-top:-3px}
 .bcb:disabled{opacity:.55;cursor:default}
 .home .gobar .in>.btn{flex:none;min-height:48px;padding:0 16px}.home .gobar.mbar .nx{flex:1}
+.gobar.pbar .in{flex-wrap:wrap;row-gap:8px}.gobar.pbar .nx{flex:1 1 100%}.home .gobar.pbar .in>.btn{flex:1 1 0}
+html:not(.desk) .gobar.pmb .in{flex-wrap:wrap;row-gap:8px}html:not(.desk) .gobar.pmb .nx{flex:1 1 100%}html:not(.desk) .home .gobar.pmb .in>.btn{flex:1 1 0}
 .home .gobar.dcb .in>.nx{min-width:0;white-space:normal}
 .home .gobar.dsel .in{flex-wrap:wrap;row-gap:6px}.home .gobar.dsel .in>.nx{flex:1 1 100%}.home .gobar.dsel .in>.btn{flex:1 1 0;min-width:0;padding:0 8px}
 .home .gobar .gidle{flex:1;font:700 14px var(--fb);color:var(--mute)}
@@ -1097,6 +1099,7 @@ html:not(.nopaper){
   :where(.gwin,#sheet .pn) details.fold>summary:hover{background:rgba(90,58,34,.05)}
  }
 }
+#fol .fc.jvc .fteam{display:none!important}
 </style>
 <div id="boot" role="status"><img src="icons/icon-192.png" alt="" width="112" height="112"><span>Han hazırlanıyor…</span><i></i></div>
 <div id="scene" aria-hidden="true"></div>
@@ -1847,8 +1850,9 @@ function makeBld(key, spec, title) {
   for (let k = 1; k <= Math.floor(sh / 2.6); k++) { const yy = y0 + k * 2.6; sc.box(w + 1.8, .12, .12, WOOD, cx, yy, bb.min.z - .8); sc.box(w + 1.8, .12, .12, WOOD, cx, yy, bb.max.z + .8); sc.box(.12, .12, d + 1.8, WOOD, bb.min.x - .8, yy, cz); sc.box(.12, .12, d + 1.8, WOOD, bb.max.x + .8, yy, cz); }
   for (let i = 0; i < 3; i++) sc.box(1.0, .8, 1.0, WOOD, bb.max.x + 1.6, y0, cz - 1.5 + i * 1.3);
   const scaf = sc.done(scene); scaf.visible = false;
-  BLD[key] = { g, spec, title: title || key, shown: false, grow: 1, ghost, gm, gl, site, scaf, c: V3(cx, 0, cz), top: y0 + h, w, d, h };
+  BLD[key] = { g, spec, title: title || key, shown: false, grow: 1, ghost, gm, gl, site, scaf, c: V3(cx, 0, cz), c0: V3(cx, 0, cz), top: y0 + h, w, d, h, dx: 0, dz: 0 };
   pickBox(cx, y0, cz, Math.max(4, w), Math.max(3, h), Math.max(4, d), { act: 'bctx', n: title || key }, B => !!B, key);
+  BLD[key].pick = PICK[PICK.length - 1]; BLD[key].pick0 = BLD[key].pick.position.clone();
 }
 
 /* ---------- market (Çarşı): stalls along the east road ---------- */
@@ -2175,7 +2179,7 @@ function artPose(a, walking, dt, t) {
   A.w = lerp(A.w, walking ? 1 : 0, Math.min(1, dt * 7));
   let sk = 0;
   if (A.skT > 0) { A.skT -= dt; const u = 1 - A.skT / A.skD; sk = Math.min(1, u * 9, (1 - u) * 7); if (A.skT <= 0) { A.skill.stop(); sk = 0; } }
-  else if (!walking && a.lie < .1 && (A.next -= dt) < 0) { A.next = rnd(14, 34); artSkill(a); }
+  else if (!walking && a.lie < .1 && (A.next -= dt) < 0) { A.next = a.mode === 'road' && JV.on ? rnd(4, 11) : rnd(14, 34); artSkill(a); }      // round 16: a rest on the journey is a little show
   const lie = c01(a.lie), base = 1 - sk;
   A.walk.setEffectiveWeight(A.w * (1 - lie) * base); A.idle.setEffectiveWeight((1 - A.w) * (1 - lie) * base); A.rest.setEffectiveWeight(lie * base); A.skill.setEffectiveWeight(sk);
   A.walk.timeScale = c01(a.spd * .55) + .25;
@@ -4846,7 +4850,7 @@ function artPP(k, old) {
   else if (k === 'pole') { b.tube('p', [0, -2, 0], [0, 2, 0], .07, .06, 5, 'wood'); b.prism('p', phNgon(6, .14, 0, 0), 2, .24, 'gold', { top: .4, cl: 'gold' }); }
   else if (k === 'egg') return [artEggGeo(), artEggMat()];      // phase 6
   else if (k === 'mapSea') {
-    const g = new THREE.PlaneGeometry(620, 1500).translate(-300, 0, 0), uv = g.attributes.uv, c = PH.cell.sea; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 620 / 44, uv.getY(i) * 1500 / 44);
+    const SW = 5200, SH = 9000, g = new THREE.PlaneGeometry(SW, SH).translate(SW / 2 - 610, 0, 0), uv = g.attributes.uv, c = PH.cell.sea; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * SW / 44, uv.getY(i) * SH / 44);      // round 16: to the horizon
     g.setAttribute('aCell', new THREE.Float32BufferAttribute(Array.from({ length: uv.count }, () => [c.x, c.y, c.w, c.h]).flat(), 4)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(uv.count * 3).fill(1), 3));
     WM.scene.userData.paper = 1; return [g, phSheetMat()];
   }
@@ -4929,7 +4933,7 @@ function phMapMat() {
 /* the ground: the old vertex colours, a little quieter, the shore band dry, and printed: torn sand washes, drift ticks, contour terraces
    (a dark cut line and a pale lip every 6 m from 4 m up: the dune crests and the mountains read as stacked card), a pale torn fringe
    where the land meets the sea */
-function artMapGround(g) {
+function artMapGround(g, ring) {
   if (!PAPER.on) return null; phMats3c(); WM.scene.userData.paper = 1;
   const c = g.attributes.color, P_ = g.attributes.position, wet = hex(0xe6d2a4), aw = new Float32Array(c.count * 2);
   /* the washes' two noise fields go per vertex (smooth at the map's scale, so the per-pixel threshold with the fibre's tear still cuts a
@@ -4944,8 +4948,9 @@ function artMapGround(g) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aW; varying vec2 vW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = aW;');
+    sh.uniforms.uMT = ML.t;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vW; float gMapF = .82;`).replace('#include <color_fragment>', `#include <color_fragment>
+varying vec2 vW; float gMapF = .82; uniform float uMT;`).replace('#include <color_fragment>', `#include <color_fragment>
 { vec2 p = vPpW.xz; float y = vPpW.y, tear = (gMapF - .82) * .5;
   float w1 = vW.x + tear * .5, w2 = vW.y + tear * .6;
   float a1 = smoothstep(.594, .606, w1), a2 = smoothstep(.634, .646, w2);
@@ -4958,13 +4963,15 @@ varying vec2 vW; float gMapF = .82;`).replace('#include <color_fragment>', `#inc
   c = mix(c, c * vec3(.6, .5, .4), (1. - smoothstep(0., fw * 1.4 + .003, fy)) * on * .8);
   c = mix(c, min(c * 1.1 + .04, vec3(1.)), (smoothstep(fw * 1.4, fw * 1.4 + .004, fy) - smoothstep(fw * 3.5 + .01, fw * 3.5 + .05, fy)) * on * .65);
   float sh = y + 2.2 + tear * 1.4; c = mix(c, vec3(.97, .95, .88), (1. - smoothstep(.25, .9, abs(sh - .35))) * .85);
-  float ed = min(750. - abs(p.x), min(p.y + 900., 600. - p.y));      // the torn sheet edge's noise only within reach of it (identical print)
-  if (ed < 32.) ed += tear * 40. + sin(p.x * .07 + p.y * .05) * 4. + sin(p.x * .31 - p.y * .23) * 1.5; else ed = 100.;
-  if (ed < 0.) discard;
-  c = mix(c, vec3(.42, .3, .2), (1. - smoothstep(.6, 1.6, ed)) * .7); c = mix(c, min(c * 1.08 + .05, vec3(1.)), smoothstep(1.4, 2.2, ed) * (1. - smoothstep(4., 9., ed)) * .7);
+  // round 16: the sheet no longer tears off: the far land (the same heights, colours and print) takes over at its edge, running 4 m under it so no crack opens
+  float ed = min(750. - abs(p.x), min(p.y + 900., 600. - p.y));
+  ${ring ? 'if (ed > 4.) discard;' : 'if (ed < 0.) discard;'}
+  // cloud shadows slide over the land (a few sines, no texture)
+  float cs = sin(p.x * .0042 + uMT * .045 + sin(p.y * .003) * 1.7) * sin(p.y * .0051 - uMT * .028 + sin(p.x * .0027) * 1.3);
+  c *= 1. - .11 * smoothstep(.3, .62, cs);
   diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => 'map-paper';
+  m.customProgramCacheKey = () => ring ? 'map-paper-ring' : 'map-paper';
   /* the fibre's one fetch is the tear's (the same texel at 1/20 m), with the two-fetch mix's amplitude */
   return phMapPaper(m, true, 'float f = texture2D(uPpFib, vPpW.xz * .05).r; gMapF = f; f = .82 + (f - .82) * .75;');
 }
@@ -4977,12 +4984,10 @@ function phSheetMat() {
   const cv = phCv(r.W, r.H); cv.getContext('2d').drawImage(r.c, PH_PAD, PH_PAD, r.W, r.H, 0, 0, r.W, r.H);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
   const m = new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 1, metalness: 0 });
+  // round 16: the sea reaches the horizon (its torn edge at the sheet's edge is gone), and stays off the land: the hollows inland were lakes cut by a straight line
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  { vec2 p = vPpW.xz; float ed = min(750. - abs(p.x), min(p.y + 900., 600. - p.y));
-    if (ed < 18.) ed += sin(p.x * .07 + p.y * .05) * 4. + sin(p.x * .31 - p.y * .23) * 1.5 + sin(p.x * .9 + p.y * .7) * 1.2 - 2.; else ed = 100.;
-    if (ed < 0.) discard;
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12, .2, .26), (1. - smoothstep(.6, 1.6, ed)) * .7); diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.1 + .06, vec3(1.)), smoothstep(1.4, 2.2, ed) * (1. - smoothstep(4., 9., ed)) * .6); }`); };
-  m.customProgramCacheKey = () => 'phan-sea2'; return PH4.sea = phMapPaper(m, true, 'float f = .82;');      // its print carries the grain
+  { vec2 p = vPpW.xz; if (p.x < 300. + 26. * sin(p.y * .012) + 12. * sin(p.y * .031) - 60.) discard; }`); };
+  m.customProgramCacheKey = () => 'phan-sea3'; return PH4.sea = phMapPaper(m, true, 'float f = .82;');      // its print carries the grain
 }
 /* the roads: printed bands (a torn edge with a pale fringe, a stitched centre line that fades out when it would shimmer); the colours,
    the alpha fade of the rivals' roads and every vertex are the old ribbon's */
@@ -5238,7 +5243,12 @@ function artEggGeo() {
 /* ---- the birds: one instanced mesh of folded paper birds, fed from the old birds every frame (their paths, count, visibility and flap) ---- */
 function artPaperBirds() {
   if (!PAPER.on || typeof BIRDS === 'undefined' || !BIRDS.length) return; phMats3c();
-  const b = new PhB(), cb = b.cellOf('bird'), ci = b.cellOf('ink'), N = [0, 0, .58], T = [0, .01, -.42], U = [0, .085, .06], D = [0, -.07, .06];
+  const m = new THREE.InstancedMesh(phBirdGeo(), PH.mat, BIRDS.length); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.name = 'phBirds'; scene.add(m);
+  PH6.hid = new THREE.MeshBasicMaterial({ visible: false }); for (const q of BIRDS) q.material = PH6.hid;
+  PH6.birds = m;
+}
+function phBirdGeo() {
+  if (PH6.bg) return PH6.bg; const b = new PhB(), cb = b.cellOf('bird'), ci = b.cellOf('ink'), N = [0, 0, .58], T = [0, .01, -.42], U = [0, .085, .06], D = [0, -.07, .06];
   for (const s of [1, -1]) { const S_ = [s * .12, .01, .06];
     for (const [A, B_, C_] of [[N, S_, U], [N, D, S_], [T, U, S_], [T, S_, D]]) b.triO('p', A, B_, C_, [0, 0], [.3, 0], [.15, .3], ci, [s, A === N ? .2 : -.2, (A === N ? 1 : -1) * .5]);
     /* the tail: a forked card, both sides */
@@ -5248,9 +5258,7 @@ function artPaperBirds() {
     const rf = [s * .1, .02, .2], rb = [s * .1, .02, -.2], fo = [s * .62, .14, .08], tp = [s * 1.16, .34, -.3], bk = [s * .5, .1, -.32];
     for (const f of [1, -1]) { b.triO('p', rf, fo, tp, [0, 1], [.53, .9], [1, .2], cb, [0, f, 0]); b.triO('p', rf, tp, bk, [0, 1], [1, .2], [.43, 0], cb, [0, f, 0]); b.triO('p', rf, bk, rb, [0, 1], [.43, 0], [0, 0], cb, [0, f, 0]); }
   }
-  const m = new THREE.InstancedMesh(phGeo(b.B('p')), PH.mat, BIRDS.length); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.name = 'phBirds'; scene.add(m);
-  PH6.hid = new THREE.MeshBasicMaterial({ visible: false }); for (const q of BIRDS) q.material = PH6.hid;
-  PH6.birds = m;
+  return PH6.bg = phGeo(b.B('p'));
 }
 function artBirdTick() {
   if (!PH6.birds) { if (PH6.bTry++ || !PAPER.on) return; artPaperBirds(); if (!PH6.birds) return; }
@@ -5338,10 +5346,10 @@ function jrMats() {
 /* ---- one chunk: s from c * JCH to (c + 1) * JCH, built in local coordinates (z = -(s - c * JCH)); the group sits at jrZ(c * JCH) ---- */
 const JOFF = [-460, -320, -220, -150, -100, -64, -40, -24, -13, -6.5, -3, 0, 3, 6.5, 13, 24, 40, 64, 100, 150, 220, 320, 460];
 function jrGround(c) {
-  const B = jrBio(), s0 = c * JCH, rows = 8, pos = [], col = [], idx = [], cg = hex(B.g), cw = hex(B.w), ct = hex(B.t), tc = new THREE.Color(), NC = JOFF.length;
+  const B = jrBio(), s0 = c * JCH, rows = LOW ? 16 : 22, pos = []      /* round 16: 8 rows (13.75 m) aliased the print's short waves into bands across the road, seen from the side shots */, col = [], idx = [], cg = hex(B.g), cw = hex(B.w), ct = hex(B.t), tc = new THREE.Color(), NC = JOFF.length;
   for (let i = 0; i <= rows; i++) { const s = s0 + i / rows * JCH, x0 = jrW(s);
-    for (const off of JOFF) { const h = jrH(off, s), n = Math.sin(s / 53 + off / 41) + Math.sin(s / 19 - off / 29) * .6 + Math.sin(s / 7.3 + off / 11) * .25;
-      tc.copy(cg).lerp(cw, sm(.3, .45, n)); tc.multiplyScalar(1 - sm(.9, 1.3, n) * .06 + (h > 4 ? .03 : 0)); tc.lerp(ct, 1 - sm(4, 9, Math.abs(off))); tc.multiplyScalar(1 + Math.sin(s / 5.1 + off / 3.7) * .015 - sm(60, 400, Math.abs(off)) * .03);
+    for (const off of JOFF) { const h = jrH(off, s), n = Math.sin(s / 53 + off / 41) + Math.sin(s / 31 - off / 67) * .6;      // round 16: only long waves: the short ones (s / 7.3, s / 19 over off / 11, / 29) aliased between the sparse columns into stripes along the road's width, which the side shots see head on
+      tc.copy(cg).lerp(cw, sm(.3, .45, n)); tc.multiplyScalar(1 - sm(.9, 1.3, n) * .06 + (h > 4 ? .03 : 0)); tc.lerp(ct, 1 - sm(4, 9, Math.abs(off))); tc.multiplyScalar(1 - sm(60, 400, Math.abs(off)) * .03);
       pos.push(x0 + off, h - (Math.abs(off) < 5 ? .02 : 0), -(s - s0)); col.push(tc.r, tc.g, tc.b); }
     if (i < rows) for (let k = 0; k < NC - 1; k++) { const a = i * NC + k; idx.push(a, a + NC, a + 1, a + 1, a + NC, a + NC + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -5474,6 +5482,11 @@ function jrUpdate(j, t) {
   const c0 = Math.floor(j.s / JCH), dir = j.out ? 1 : -1, need = new Set(); for (let k = -1; k <= JAHEAD; k++) { const c = c0 + k * dir; if (c >= -1) need.add(c); }
   for (const [c, g] of JV.ch) if (!need.has(c)) { jrDrop(g); JV.ch.delete(c); }
   const t0 = performance.now(); for (let k = -1; k <= JAHEAD; k++) { const c = c0 + k * dir; if (c < -1 || JV.ch.has(c)) continue; const tb = performance.now(), g = jrBuild(c); JV.bt = Math.max(JV.bt || 0, performance.now() - tb); JV.g.add(g); JV.ch.set(c, g); if (performance.now() - t0 > 6 && JV.ch.size >= 3) break; }
+  // round 16: a rest at night is a camp: a fire in the middle of the ring (the pets lie down round it, in updateAgents) and its sparks
+  const camp = j.dw >= 0 && NIGHT > .45;
+  if (camp && !JV.fire) { JV.fire = artActor('fire'); JV.g.add(JV.fire); }
+  if (JV.fire) { JV.fire.visible = camp; if (camp) { const P = jrPose(j.s, j.out), bx = Math.cos(P.head + Math.PI), bz = Math.sin(P.head + Math.PI); JV.fire.position.set(P.p.x + bx * 2.6, 0, P.p.z + bz * 2.6);
+    if (Math.random() < .35) PG.emit(JV.fire.position.x + rnd(-.2, .2), .9, JV.fire.position.z + rnd(-.2, .2), rnd(-.2, .2), rnd(1, 2.2), rnd(-.2, .2), rnd(.6, 1.1), .18, .04, 1, C_GOLD, 0, .4); } }
   // places: the next one ahead stands on the horizon until the caravan is near; the last one passed stays a while behind; the city at the end
   const ls = j.ls.map(c => [c[0] * j.L, c[2], c[1]]).concat([[j.L, 'city', '']]), want = new Map(); let ahead = null;
   for (let i = 0; i < ls.length; i++) { const d = (ls[i][0] - j.s) * dir; if (d >= -180 && d <= 0) want.set(i, ls[i]); if (d > 0 && (!ahead || d < (ahead[1][0] - j.s) * dir)) ahead = [i, ls[i]]; }
@@ -5482,6 +5495,75 @@ function jrUpdate(j, t) {
   for (const [i, it] of want) { let p = JV.pcs.get(i); if (!p) { p = { g: jrPiece(it[1]) }; JV.pcs.set(i, p); }
     const sv = dir > 0 ? Math.min(it[0], j.s + JHERO) : Math.max(it[0], j.s - JHERO), x = jrW(sv), d = jrD(sv);
     p.g.position.set(x, 0, jrZ(sv)); p.g.rotation.y = Math.atan2(-d, 1); }
+}
+/* ===== round 16: a living map (the owner: "the map looks empty, and zoomed out it sits in the middle like a square"; technical artist's
+   plan). The sheet no longer ends: a far land of the same heights, colours and print runs on to the haze (discarded inside the sheet,
+   so the two meet exactly at its edge), hills rise round it, the sea reaches the horizon. Life, all read-only (it reads the places'
+   positions and the clock, never S): palms by the towns and oases, rocks at the ridges' feet, bushes, smoke over the towns, boats off the
+   coast, flocks of birds, cloud shadows sliding over the land, the sea's print drifting. The trade caravans and the paper herds are in
+   wmUpdate (the beast and flag instances). Each kind is one instanced mesh on the map's card material. ===== */
+const ML = { t: { value: 0 }, ring: null, smoke: null, sp: [], boats: null, bt: [], birds: null, fl: [] };
+function artMapRing(sc) {
+  if (!PAPER.on) return; const N = LOW ? 72 : 112, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2);      // a = 8 / (N / 2): a grid line runs exactly along the sheet's edge
+  /* the grid is dense at the sheet's edge (a few metres) and opens toward the horizon (6 km out); inside the sheet it is coarse, it is discarded there */
+  { const P_ = g.attributes.position, a = 8 / (N / 2), mp = u => { const v = Math.abs(u), q = v < a ? 750 * v / a : 750 + 5250 * Math.pow((v - a) / (1 - a), 1.45); return Math.sign(u) * q; };
+    for (let i = 0; i < P_.count; i++) P_.setXYZ(i, mp(P_.getX(i)), 0, mp(P_.getZ(i)) - 150); }
+  /* the same heights as the sheet, and past its edge a ring of low hills (none toward the sea) that frames the desert */
+  const hf = (x, z) => { const d0 = Math.max(Math.abs(x) - 750, z - 600, -900 - z), d = Math.max(d0, 0), c = wmCoast(z), land = 1 - sm(c - 240, c - 80, x);
+    return wmH(x, z) - (d0 < -.5 ? .4 : 0) + land * sm(140, 1500, d) * (24 + 20 * Math.sin(x * .0031 + Math.sin(z * .0023) * 2) * Math.cos(z * .0027 - x * .0012)); };
+  wmGround(g, hf); const m = artMapGround(g, true); if (!m) return;
+  ML.ring = new THREE.Mesh(g, m); ML.ring.name = 'mapRing'; sc.add(ML.ring);
+}
+function artMapPalmGeo() { const b = new PhB(); b.tube('p', [0, -.5, 0], [.7, 6.2, 0], .42, .28, 6, 'trunk', { cl: 'trunk' });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + (i % 3) * .12, ca = Math.cos(a), sa = Math.sin(a), tl = -.25 - (i % 2) * .3, v = [ca * Math.cos(tl), Math.sin(tl), sa * Math.cos(tl)], L = 3.3 + (i % 3) * .45;
+    b.card('p', { o: [.7, 6.1, 0], u: [-sa, 0, ca], v }, [[-.12, 0], [.12, 0], [.75, L * .42], [0, L], [-.75, L * .42]], [], 0, 'frond', { uv: (px, py) => [py / L, px / 1.5 + .5] }); }
+  return phGeo(b.B('p')); }
+function artMapRockGeo() { const b = new PhB(); phRock(b, 0, 0, 0, 1, 7, { cell: 'rock' }); phRock(b, 1.1, 0, .5, .55, 12, { cell: 'rock' }); return phGeo(b.B('p')); }
+function artMapBushGeo() { const b = new PhB(); phRosette(b, 0, 0, 0, 2, 1.3, { n: 4, inner: 0, cell: 'leafY' }); return phGeo(b.B('p')); }
+function artMapBoatGeo() { const b = new PhB();
+  b.prism('p', [[-3, -.9], [2.6, -.9], [4, 0], [2.6, .9], [-3, .9]], -.6, 1.3, 'wood', { top: 1.12, cl: 'wood' });
+  b.tube('p', [0, .7, 0], [0, 7.5, 0], .12, .09, 4, 'wood');
+  b.card('p', { o: [.1, 1.6, 0], u: [1, 0, 0], v: [0, 1, 0] }, [[0, 0], [3.4, 0], [0, 5.6]], [], 0, 'wht');
+  b.card('p', { o: [-.1, 1.8, 0], u: [-1, 0, 0], v: [0, 1, 0] }, [[0, 0], [2.4, 0], [0, 4.6]], [], 0, 'wht');
+  return phGeo(b.B('p')); }
+function artMapPuffGeo() { const b = new PhB(); b.card('p', { o: [-1, 0, 0], u: [1, 0, 0], v: [0, 1, 0] }, phCloudOut(1).map(([x, y]) => [x, y * 1.2]), [], 0, 'cloud1', { uv: (px, py) => [px / 2, py / 1.2] }); return phGeo(b.B('p')); }
+function artMapLife(sc, places) {
+  if (!PAPER.on) return; phMats3c(); const mat = phMapMat(), rs = srand(1616), S_ = wmS();
+  const land = (x, z) => x < wmCoast(z) - 26, free = (x, z, r) => land(x, z) && wmRoadDist(x, z) > r && !WM_FLAT.some(f => Math.hypot(x - f.x, z - f.z) < f.r + 5);
+  const inst = (geo, list, nm) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)); m.name = nm; m.count = list.length;
+    list.forEach((q, i) => { _q.setFromEuler(_e.set(0, q[3], 0)); _m4.compose(_p.set(q[0], wmH(q[0], q[1]) - .25, q[1]), _q, _s.setScalar(q[2])); m.setMatrixAt(i, _m4); }); m.frustumCulled = false; sc.add(m); return m; };
+  const homes = places.filter(([id]) => !/^far/.test(id)).map(([, p]) => p).concat((S_ ? S_.w.hans : []).map(h => h.at)), P = [], R = [], B = [];
+  /* palms: round the towns and hans, a grove at the oasis, small oases out in the far land */
+  for (const [x0, z0] of homes) for (let i = 0; i < 6; i++) { const a = rs() * TAU, r = 28 + rs() * 18, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (free(x, z, 6)) P.push([x, z, 1.5 + rs() * .7, rs() * TAU]); }
+  for (let i = 0; i < 12; i++) { const a = rs() * TAU, r = 6 + rs() * 22, x = -72 + Math.cos(a) * r, z = 34 + Math.sin(a) * r; if (free(x, z, 5)) P.push([x, z, 1.5 + rs() * .7, rs() * TAU]); }
+  for (let k = 0; k < 7; k++) { let x, z, n = 0; do { x = -1500 + rs() * 2200; z = -1600 + rs() * 2600; n++; } while (n < 40 && (!land(x, z) || Math.max(Math.abs(x) - 750, z - 600, -900 - z) < 60));
+    for (let i = 0; i < 6; i++) { const a = rs() * TAU, r = 4 + rs() * 16; P.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 1.6 + rs() * .8, rs() * TAU]); } }
+  /* rocks at the ridges' feet and here and there; bushes on the open sand */
+  for (const [mx, mz, r] of WM_RIDGE) for (let i = 0; i < 7; i++) { const a = rs() * TAU, d = r * (1 + rs() * .7), x = mx + Math.cos(a) * d, z = mz + Math.sin(a) * d; if (free(x, z, 6)) R.push([x, z, 2.4 + rs() * 3, rs() * TAU]); }
+  for (let i = 0; i < 30; i++) { const x = -1300 + rs() * 2500, z = -1300 + rs() * 2100; if (free(x, z, 8)) R.push([x, z, 1.8 + rs() * 2.4, rs() * TAU]); }
+  for (let i = 0; i < 160 && B.length < (LOW ? 70 : 110); i++) { const x = -900 + rs() * 1700, z = -1000 + rs() * 1500; if (free(x, z, 7)) B.push([x, z, 1.8 + rs() * 1.4, rs() * TAU]); }
+  inst(artMapPalmGeo(), P, 'mapPalms'); inst(artMapRockGeo(), R, 'mapRocks'); inst(artMapBushGeo(), B, 'mapBushes');
+  /* smoke over every town and han: three puffs each, rising and swelling, then gone */
+  ML.sp = []; for (const [x, z] of homes) for (let i = 0; i < 3; i++) ML.sp.push({ x: x + (rs() - .5) * 10, z: z + (rs() - .5) * 10, y: wmH(x, z) + 7, ph: i / 3 + rs() * .1, T: 7 + rs() * 3 });
+  { const pm = new THREE.MeshBasicMaterial({ map: PH.tex, vertexColors: true, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide }); pm.onBeforeCompile = sh => phShader(sh, false, true); pm.customProgramCacheKey = () => 'phan-basic-lod';
+    ML.smoke = new THREE.InstancedMesh(artMapPuffGeo(), pm, ML.sp.length); ML.smoke.name = 'mapSmoke'; ML.smoke.frustumCulled = false; ML.smoke.renderOrder = 2; sc.add(ML.smoke); }
+  /* boats off the coast, on slow ellipses near the harbour town */
+  const port = ['koy', ...ROUTE_ORDER].map(id => wAt(id)).sort((a, b) => b[0] - a[0])[0] || [260, -60];
+  ML.bt = []; for (let i = 0; i < 6; i++) { const z0 = port[1] + (rs() - .5) * 260; ML.bt.push({ cx: wmCoast(z0) + 70 + rs() * 120, cz: z0, rx: 30 + rs() * 50, rz: 60 + rs() * 90, a: rs() * TAU, w: (.012 + rs() * .01) * (i % 2 ? 1 : -1), s: 1.3 + rs() * .5 }); }
+  ML.boats = new THREE.InstancedMesh(artMapBoatGeo(), mat, ML.bt.length); ML.boats.name = 'mapBoats'; ML.boats.frustumCulled = false; sc.add(ML.boats);
+  /* three flocks: over the sea, the oasis and the dunes */
+  ML.fl = [[port[0] + 120, port[1], 70], [-60, 30, 50], [-200, -260, 80]].map(([x, z, r], k) => ({ x, z, r, a: k * 2, w: .05 + k * .015, y: 36 + k * 8, n: 7 }));
+  ML.birds = new THREE.InstancedMesh(phBirdGeo(), mat, 21); ML.birds.name = 'mapBirds'; ML.birds.frustumCulled = false; sc.add(ML.birds);
+}
+function artMapLifeTick(dt, t) {
+  ML.t.value = t; if (PH4.sea && PH4.sea.map) PH4.sea.map.offset.set((t * .004) % 1, (t * .0025) % 1);
+  if (ML.smoke) { const yw = WM.yaw; ML.sp.forEach((q, i) => { const u = ((t / q.T + q.ph) % 1), sc = (1.4 + u * 4.2) * (u > .8 ? 1 - (u - .8) / .2 : 1) * (u < .08 ? u / .08 : 1);
+      _q.setFromEuler(_e.set(0, yw, 0)); _m4.compose(_p.set(q.x + u * 6, q.y + u * 22, q.z - u * 3), _q, _s.set(sc, sc, sc)); ML.smoke.setMatrixAt(i, _m4); }); ML.smoke.instanceMatrix.needsUpdate = true;
+    ML.smoke.material.opacity = lerp(.55, .3, NIGHT); }
+  if (ML.boats) { ML.bt.forEach((b, i) => { b.a += dt * b.w; const x = b.cx + Math.cos(b.a) * b.rx, z = b.cz + Math.sin(b.a) * b.rz, hd = Math.atan2(-Math.cos(b.a) * b.rz * b.w, -Math.sin(b.a) * b.rx * b.w);      // the bow (+x) along the way it sails
+      _q.setFromEuler(_e.set(Math.sin(t * 1.3 + i) * .04, hd, Math.sin(t * 1.1 + i * 2) * .05)); _m4.compose(_p.set(x, -2.2 + Math.sin(t * 1.6 + i) * .15, z), _q, _s.setScalar(b.s)); ML.boats.setMatrixAt(i, _m4); }); ML.boats.instanceMatrix.needsUpdate = true; }
+  if (ML.birds) { let n = 0; for (const f of ML.fl) { f.a += dt * f.w; for (let j = 0; j < f.n; j++) { const a = f.a + j * .09, r = f.r + Math.sin(j * 1.7) * 9, x = f.x + Math.cos(a) * r + Math.sin(j * 2.3) * 4, z = f.z + Math.sin(a) * r + Math.cos(j * 1.9) * 4, fl = .6 + .5 * Math.sin(t * 9 + j);
+      _q.setFromEuler(_e.set(0, -a + (f.w < 0 ? Math.PI : 0), 0)); _m4.compose(_p.set(x, f.y + Math.sin(t * .7 + j) * 2, z), _q, _s.set(3, 3 * fl, 3)); ML.birds.setMatrixAt(n++, _m4); } } ML.birds.count = n; ML.birds.instanceMatrix.needsUpdate = true; ML.birds.visible = NIGHT < .7; }      // each bird's beak (+z) along its circle
 }
 window.__art = { moon: () => PH6.moon.value.toArray(), evOk: artEvOk, card: artCard, skill: id => artSkill(AG.get(+id)), SP: ART_SP, st: ART, demo: artDemo, gh: (x, z) => groundH(x, z), deco: { T: ART_DT, Y: ART_DTY, D: ART_DECO, y: artDecoY, top: artDecoTop, view: artDecoView, vis: artDecoVis, ppl: () => PEOPLE.filter(q => q.m.visible && !CVS.some(c => c.p === q)).map(q => [q.pos.x, q.pos.z]) }, view: (x, z, R, ms = 60000) => { cine(V3(x, 1, z), R, ms); camS.t.set(x, 1, z); camS.R = R; } };
 /* ===== /ART ===== */
@@ -5752,6 +5834,118 @@ const SND = (() => {
   function bellAt(f, t, vol = .16, dest = master) { [[1, 1], [2.76, .45], [5.4, .22], [8.93, .1]].forEach(([m, a], i) => tone(f * m, t, 1.8 / (i + 1), vol * a, 'sine', dest)); }
   function pluck(f, t, vol = .12, cut = 3200) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(cut, t); lp.frequency.exponentialRampToValueAtTime(380, t + .5); env(g, t, .004, vol, 1.1); wire(t, t + 1.25, master, [o, lp, g]); }
 
+  /* ---- round 16: the music (the owner: "there is music only at the han; design game music"; game designer's brief). Music follows the
+     player, not the camera: every place has a cue (the han by day, by night, the fair, the map, the journey), and a window over the
+     scene only dims it (-4 dB, a low-pass). A cue is not a loop: a seeded walker writes 4-phrase periods over the makam (an opening
+     round the dominant, its variation, a higher answer, a cadence down to the karar), with a rest of drone and a free ney every few
+     minutes; each phrase is rendered offline one ahead (dry plus its own hall) and played back to back, so an hour never repeats.
+     A live drone (dem) under it all glides to each cue's karar. Plucked strings are Karplus-Strong in plain JS. Intensity 0-3 (from
+     the scene: a window, caravans out, a threat) adds the harmony, the plucks and the drums at the next phrase. Never reads S. ---- */
+  const CUE = {
+    day: { mk: 'hicaz', k: 146.83, bpm: 72, pb: 8, mv: .1, pv: .085, cv: .05, lp: 1150, rt: 2.4, wet: .3, pl: 'kanun', perc: 'sofyan', demK: 1 },
+    night: { mk: 'ussak', k: 146.83, bpm: 58, pb: 8, mv: .09, pv: .09, cv: .045, lp: 720, rt: 3.2, wet: .42, pl: 'ud', perc: null, rest: .3, demK: 1.1 },
+    fair: { mk: 'rast', k: 196, bpm: 132, pb: 16, mv: .1, pv: .07, cv: .045, lp: 1800, rt: 2, wet: .24, pl: 'kanun', perc: 'sofyanF', ost: 1, demK: .8 },
+    map: { mk: 'ussak', k: 110, bpm: 70, pb: 8, mv: .095, pv: .09, cv: .045, lp: 1300, rt: 2.8, wet: .36, pl: 'baglama', perc: 'kudum', demK: .9 },
+    yol: { mk: 'hicaz', k: 110, bpm: 92, pb: 16, mv: .09, pv: .075, cv: .035, lp: 1500, rt: 2.2, wet: .28, pl: 'baglama', perc: 'darbuka', ost: 2, bell: 1, demK: .8 },
+  };
+  const RHY = { 8: [[1.5, .5, 1, 1, 2, 2], [1, 1, 1, 1, 2, 2], [2, 1, 1, 1.5, .5, 2], [3, 1, 2, 2], [.5, .5, 1, 2, 1, 1, 2], [2, 2, 1, 1, 2]] };
+  // a seeded walker over the makam's degrees: kind 0 opening round the dominant, 1 its variation (same rhythm), 2 the higher answer, 3 the cadence
+  function melody(C, rn, kind, prev) {
+    const nb = C.pb, rhy = kind === 1 && prev ? prev.rh : [].concat(...Array.from({ length: nb / 8 }, () => RHY[8][Math.floor(rn() * RHY[8].length)]));
+    const dom = C.mk === 'rast' ? 4 : C.mk === 'ussak' ? 3 : 4, lo = kind === 2 ? dom - 1 : -1, hi = kind === 2 ? 8 : 6, goal = kind === 3 ? 0 : kind === 2 ? dom : dom - (rn() < .5 ? 0 : 1);
+    let d = kind === 1 && prev && prev.n[0] ? prev.n[0][0] : kind === 3 ? dom + 1 : kind === 2 ? dom + 1 : dom, b = 0; const n = [];
+    rhy.forEach((len, i) => { const left = rhy.length - 1 - i;
+      if (i) { const w = [[-2, .1], [-1, .32], [0, .1], [1, .32], [2, .16]], pull = Math.sign(goal - d); let r = rn() * 1.0, st = 0; for (const [s_, p] of w) { r -= p * (s_ * pull > 0 && left < 3 ? 1.8 : 1); if (r <= 0) { st = s_; break; } } d = Math.max(lo, Math.min(hi, d + st)); }
+      if (left === 1 && Math.abs(goal - d) > 1) d += Math.sign(goal - d); if (left === 0) d = goal;
+      if (!(C.rest && len >= 2 && rn() < C.rest && left > 0)) n.push([d, b, len]); b += len; });
+    return { n, rh: rhy };
+  }
+  // Karplus-Strong: a string plucked at f, its brightness (0-1) and decay; two courses detuned a little for the bağlama
+  function ksStr(sr, f, dur, bright, dec, rn, det = 0) {
+    const L = Math.floor(dur * sr), out = new Float32Array(L);
+    for (const df of det ? [1 - det, 1 + det] : [1]) { const N = Math.max(2, Math.round(sr / (f * df))), buf = new Float32Array(N); let pv = 0;
+      for (let i = 0; i < N; i++) { const x = rn() * 2 - 1; pv = pv + (x - pv) * (.25 + bright * .75); buf[i] = pv; }
+      let k = 0; for (let i = 0; i < L; i++) { const a = buf[k], b = buf[(k + 1) % N]; out[i] += a; buf[k] = (a + b) * .5 * dec; k = (k + 1) % N; } }
+    const fo = Math.min(L, Math.floor(sr * .05)); for (let i = 0; i < fo; i++) out[L - 1 - i] *= i / fo; return out;
+  }
+  const PLK = { kanun: [.85, .9965, 0, 1.4], ud: [.45, .9975, 0, 2.2], baglama: [.95, .997, .003, 1.6] };
+  function cueRender(name, k, int = 2, rest = false) {
+    const C = CUE[name], OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C || !OAC) return Promise.reject(new Error('no offline audio'));
+    const bt = 60 / C.bpm, L = C.pb * bt, T = C.rt + .6, sr = 22050; let oc; try { oc = new OAC(2, Math.ceil((L + T) * sr), sr) } catch (e) { return Promise.reject(e) }
+    let seed = (hs(name) ^ Math.imul(k + 1, 0x9E3779B1)) | 0; const rn = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const sc = MAKAM[C.mk], F = d => fq(C.k, sc, d), out = oc.createGain(); out.connect(oc.destination);
+    const nz = oc.createBuffer(1, sr * 2, sr); { const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rn() * 2 - 1; }
+    const rv = oc.createConvolver(), wet = oc.createGain(), n = Math.floor(C.rt * sr), ir = oc.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += (rn() * 2 - 1 - y) * .3; d[i] = y * Math.exp(-6.9 * i / n); } }
+    rv.buffer = ir; wet.gain.value = C.wet; out.connect(rv); rv.connect(wet); wet.connect(oc.destination);
+    const pn = (x, to) => { if (!oc.createStereoPanner) return to; const p = oc.createStereoPanner(); p.pan.value = x; p.connect(to); return p; };
+    const lpH = oc.createBiquadFilter(); lpH.type = 'lowpass'; lpH.frequency.value = C.lp; lpH.Q.value = .5; lpH.connect(out);
+    const pL = pn(-.4, lpH), pR = pn(.4, lpH), pN = pn(.12, out), pP = pn(-.25, out), pB = pn(.3, out);
+    // the period: phrase k is part k % 4 of a period (opening, variation, answer, cadence); its seed also seeds the one before it, for the variation
+    const kind = k % 4; let prev = null; if (kind === 1) { const s0 = seed; seed = (hs(name) ^ Math.imul(k, 0x9E3779B1)) | 0; prev = melody(C, rn, 0); seed = s0; }
+    const mel = rest ? { n: [] } : melody(C, rn, kind, prev);
+    // the harmony: a slow dyad held through the phrase (intensity 1+), fading into the next one
+    if (int >= 1 && !rest) { const ds = kind === 3 ? [0, 4] : kind === 2 ? [3, 7] : [0, 4]; ds.forEach(d => [[.9965, pL], [1.0035, pR]].forEach(([m, to]) => { const o = oc.createOscillator(), g = oc.createGain(); o.type = 'triangle'; o.frequency.value = F(d) * m; g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(C.cv, 1.2); g.gain.setValueAtTime(C.cv, L - .2); g.gain.linearRampToValueAtTime(0, L + 1.4); o.connect(g); g.connect(to); o.start(0); o.stop(L + 1.5); })); }
+    // the ney (always, unless the rest is a silence): a round tone, a breath on its attack, a scoop into each note, vibrato as it is held
+    const wave = oc.createPeriodicWave(new Float32Array(6), new Float32Array([0, 1, .3, .12, .06, .03])), lf = oc.createOscillator(); lf.frequency.value = 5.1; lf.start(0); lf.stop(L + T);
+    const ney = (d, t, len, lv) => { const f = F(d + 7), o = oc.createOscillator(), g = oc.createGain(), vg = oc.createGain();
+      o.setPeriodicWave(wave); o.frequency.setValueAtTime(f * .97, t); o.frequency.exponentialRampToValueAtTime(f, t + .08);
+      vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(11, t + Math.min(len, 1)); lf.connect(vg); vg.connect(o.detune);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + .12); g.gain.linearRampToValueAtTime(lv * .85, t + len); g.gain.linearRampToValueAtTime(0, t + len + .3); o.connect(g); g.connect(pN); o.start(t); o.stop(t + len + .35);
+      const b = oc.createBufferSource(), bf = oc.createBiquadFilter(), bg = oc.createGain(); b.buffer = nz; b.loop = true; bf.type = 'bandpass'; bf.frequency.value = f * 2.5; bf.Q.value = 1.2;
+      bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(lv * .55, t + .04); bg.gain.linearRampToValueAtTime(lv * .2, t + .25); bg.gain.setValueAtTime(lv * .2, t + len); bg.gain.linearRampToValueAtTime(0, t + len + .25); b.connect(bf); bf.connect(bg); bg.connect(pN); b.start(t, rn()); b.stop(t + len + .3); };
+    // the plucked string: the melody's long notes doubled an octave down at intensity 1+, and the cue's ostinato at 2+
+    const [br, dc, dt, dur] = PLK[C.pl] || PLK.kanun, cache = new Map();
+    const pluckS = (d, t, lv, to) => { const key = d; let s = cache.get(key); if (!s) { const a = ksStr(sr, F(d), dur, br, dc, rn, dt), ab = oc.createBuffer(1, a.length, sr); ab.copyToChannel(a, 0); cache.set(key, s = ab); } const b = oc.createBufferSource(), g = oc.createGain(); b.buffer = s; g.gain.value = lv; b.connect(g); g.connect(to); b.start(t); };
+    if (rest) { // a free ney over the drone, or nothing at all
+      if (rn() < .6) { let t = .8 + rn() * 1.2, d = 4; for (let i = 0; i < 4 && t < L - 1; i++) { const len = 1.4 + rn() * 2; ney(d, t, len, C.mv * .8); t += len + .4 + rn() * .8; d = Math.max(0, d - (rn() < .7 ? 1 : 0)); } }
+    } else {
+      mel.n.forEach(([d, b0, bl]) => ney(d, b0 * bt, bl * bt, C.mv));
+      if (int >= 1) mel.n.forEach(([d, b0, bl]) => { if (bl >= 1) pluckS(d, b0 * bt, C.pv * .8, pB); });
+      if (int >= 2 && C.ost) for (let i = 0; i < C.pb * (C.ost === 2 ? 2 : 1); i++) { const ps = C.ost === 2 ? [0, 2, 1, 2, 0, 3, 2, 1] : [0, 4, 2, 4, 0, 4, 3, 4], d = ps[i % 8] - (C.ost === 2 ? 7 : 0); pluckS(d, i * bt / (C.ost === 2 ? 2 : 1), C.pv * (i % 2 ? .55 : .8), pP); }
+      if (int >= 1 && !C.ost && C.pl === 'ud' && rn() < .7) [0, 2].forEach((q, i) => pluckS(q - 7, (i * 4 + 2) * bt, C.pv * .7, pP));
+    }
+    // the drums at intensity 2+: sofyan on the def (düm . tek ke), the darbuka's walk, the kudüm's pair every two beats
+    const drum = (t, f0, f1, lv, dec) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec * .45); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + .005); g.gain.exponentialRampToValueAtTime(.0004, t + dec); o.connect(g); g.connect(out); o.start(t); o.stop(t + dec + .05); };
+    const hit = (t, fr, ty, lv, dur) => { const s = oc.createBufferSource(), q = oc.createBiquadFilter(), h = oc.createGain(); s.buffer = nz; q.type = ty; q.frequency.value = fr; q.Q.value = 1.4; h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(lv, t + .003); h.gain.exponentialRampToValueAtTime(.0004, t + dur); s.connect(q); q.connect(h); h.connect(out); s.start(t, rn()); s.stop(t + dur + .05); };
+    if (int >= 2 && C.perc && !rest) for (let b0 = 0; b0 < C.pb; b0 += 4) { const t = b0 * bt;
+      if (C.perc === 'sofyan' || C.perc === 'sofyanF') { const k_ = C.perc === 'sofyanF' ? 1 : .8; drum(t, 130, 58, .3 * k_, .4); hit(t, 900, 'lowpass', .4 * k_, .09); hit(t + 2 * bt, 3000, 'bandpass', .26 * k_, .06); hit(t + 3 * bt, 3000, 'bandpass', .18 * k_, .05); }
+      else if (C.perc === 'darbuka') { drum(t, 150, 70, .26, .32); hit(t + 1.5 * bt, 4200, 'bandpass', .14, .04); hit(t + 2 * bt, 3600, 'bandpass', .22, .06); drum(t + 2.5 * bt, 150, 72, .16, .25); hit(t + 3 * bt, 4200, 'bandpass', .16, .05); hit(t + 3.5 * bt, 4600, 'bandpass', .1, .03); }
+      else if (C.perc === 'kudum') { drum(t, 110, 62, .22, .5); drum(t + 2 * bt, 260, 180, .12, .22); } }
+    if (int >= 3 && !rest) for (let b0 = 0; b0 < C.pb; b0 += 2) drum(b0 * bt, 70, 46, .16, .6);      // a threat: a low pulse under it all
+    if (C.bell && !rest) [[F(7) * 1.5, 0], [F(7) * 1.5, C.pb / 2 * bt]].forEach(([f, t]) => [[1, .05], [2.76, .022], [5.4, .01]].forEach(([m, a], i) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0003, t + 1.6 / (i + 1)); o.connect(g); g.connect(pR); o.start(t); o.stop(t + 1.7); }));
+    return render(oc).then(b => ({ b, L, k, cue: name }));
+  }
+  // the live side: a queue rendered one phrase ahead, sources started back to back, a live drone, the dimmer for windows
+  const MZ = { cue: null, next: 0, qs: {}, busy: 0, k: {}, int: 2, dim: 0, live: [], in: null, lp: null, dem: null, restAt: {}, ms: 0, fail: 0 };
+  function mzGraph() {
+    if (MZ.in) return; MZ.in = ctx.createGain(); MZ.lp = ctx.createBiquadFilter(); MZ.lp.type = 'lowpass'; MZ.lp.frequency.value = 20000; MZ.in.gain.value = 0; MZ.in.connect(MZ.lp); MZ.lp.connect(musB);
+    const lp = ctx.createBiquadFilter(), g = ctx.createGain(), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), o3 = ctx.createOscillator(); lp.type = 'lowpass'; lp.frequency.value = 380; g.gain.value = 0;
+    o1.type = 'sawtooth'; o2.type = 'triangle'; o3.type = 'sawtooth'; [o1, o2, o3].forEach(o => { o.connect(lp); o.start(); }); lp.connect(g); g.connect(MZ.in); MZ.dem = { o1, o2, o3, g };
+  }
+  function mzDem(name, lv) { const C = CUE[name], t = ctx.currentTime, f = fq(C.k, MAKAM[C.mk], -7); MZ.dem.o1.frequency.setTargetAtTime(f, t, .8); MZ.dem.o2.frequency.setTargetAtTime(f * 1.002, t, .8); MZ.dem.o3.frequency.setTargetAtTime(f * 1.4983, t, .8); MZ.dem.g.gain.setTargetAtTime(lv * .055 * C.demK, t, 1.2); }
+  function mzLoad(name) {
+    if (MZ.busy || MZ.fail > 3) return; MZ.busy = 1;
+    // each session starts somewhere else in the cue's endless piece (audio may use Math.random: it never reads S)
+    if (MZ.k[name] == null) MZ.k[name] = Math.floor(Math.random() * 1e4); const k = ++MZ.k[name];
+    // every 28-36 phrases (a few minutes) two phrases of rest: the drone and a free ney, or nothing
+    if (!MZ.restAt[name]) MZ.restAt[name] = 28 + (hs(name + k) % 9); const rest = k % MZ.restAt[name] === 0 || k % MZ.restAt[name] === 1;
+    const t0 = performance.now();
+    cueRender(name, k, MZ.int, rest).then(r => { MZ.busy = 0; MZ.ms = Math.round(performance.now() - t0); const q = MZ.qs[r.cue] || (MZ.qs[r.cue] = []); if (q.length < 2) q.push(r); }).catch(() => { MZ.busy = 0; MZ.fail++; });
+  }
+  function mzTick(want, name, int, dim) {
+    mzGraph(); const t = ctx.currentTime;
+    MZ.live = MZ.live.filter(s => t < s.end);
+    // a cue change: the phrases still sounding fade out over .8 s, the new cue starts after that (each cue keeps its own queue, so going back and forth costs no render)
+    if (name !== MZ.cue) { const had = !!MZ.cue; MZ.cue = name; for (const L of MZ.live) { L.g.gain.setTargetAtTime(0, t, .25); try { L.s.stop(t + 1.2) } catch (e) { } L.end = Math.min(L.end, t + 1.2); } MZ.next = had ? t + .8 : t + .3; }
+    // 1.75: the phrases measure ~5 dB under the old loops (snd-lab); a window over the scene dims and darkens them
+    MZ.int = int; MZ.in.gain.setTargetAtTime(want ? (dim ? 1.1 : 1.75) : 0, t, want ? 1 : .35); MZ.lp.frequency.setTargetAtTime(dim ? 1400 : 20000, t, .5);
+    mzDem(name, want ? 1 : 0);
+    if (!want) { MZ.next = 0; return; }
+    const q = MZ.qs[name] || (MZ.qs[name] = []);
+    if (q.length < 2) mzLoad(name);
+    if (q.length && t + .6 >= MZ.next) { const r = q.shift(), s = ctx.createBufferSource(), g = ctx.createGain(), st = Math.max(MZ.next, t + .05); s.buffer = r.b; s.connect(g); g.connect(MZ.in); s.start(st); s.onended = free(s, g); MZ.next = st + r.L; MZ.live.push({ s, g, end: st + r.b.duration }); }
+  }
   /* ---- pet voices: nine body plans; the size (g.boy) sets the register and the pace, youth lifts it a fifth ---- */
   const PETS = {
     kus: 'firtinakus safakkus yildizgezen kulkanat',
@@ -5881,17 +6075,15 @@ const SND = (() => {
     /* the pad, from sync() four times a second: want = the open han is showing (no tab window over it on a phone), night = NIGHT
        (0-1, with a little hysteresis), fair = the Panayır season or the Hanlar Yarışı race season. Fades in over ~3 s, out
        over ~1 s; a pad left quiet for a few seconds lets go of its source and remembers where it was. */
-    music(want, night = 0, fair = false) {
+    /* round 16: the music, from sync() four times a second: want = music may play (round 16: everywhere, a window only dims it),
+       night = NIGHT (with a little hysteresis), fair = the Panayır or the race season; o = { cue: 'map' | 'yol' | null, int 0-3, dim }.
+       The stingers keep reading MUS.v (day, night or fair). */
+    music(want, night = 0, fair = false, o = {}) {
       if (night > .6) MUS.night = true; else if (night < .45) MUS.night = false;
       const v = fair ? 'fair' : MUS.night ? 'night' : 'day'; MUS.v = v;
       if (!ctx || LAB || ctx.state !== 'running') return;
-      const t = ctx.currentTime, go = want && on && mus && !document.hidden, c = MUS.cur;
-      MUS.old = MUS.old.filter(p => { if (t >= p.stop) { padKill(p); return false } return true });
-      if (!go) { if (c && !c.stop) padFade(c, false, .4); else if (c && t >= c.stop) { padKill(c); MUS.cur = null; } return; }
-      if (c && c.v === v) { if (c.stop) padFade(c, true, 1.2); return; }
-      if (!MUS.buf[v]) { padLoad(v); return; }   // the old variant (if any) plays on until the new loop is ready
-      if (c) { padFade(c, false, 1.5); MUS.old.push(c); }
-      MUS.cur = padStart(v); padFade(MUS.cur, true, c ? 1.6 : 1.2);
+      const go = want && on && mus && !document.hidden, name = o.cue && CUE[o.cue] ? o.cue : v;
+      mzTick(go, name, o.int == null ? 2 : o.int, !!o.dim);
     },
     dbg: () => ({ state: ctx ? ctx.state : 'none', on, mus, v: MUS.v, cur: MUS.cur ? { v: MUS.cur.v, fading: !!MUS.cur.stop, g: +MUS.cur.g.gain.value.toFixed(3) } : null, old: MUS.old.length, bufs: Object.keys(MUS.buf), busy: { ...MUS.busy }, renderMs: MUS.ms || 0, bus: musB ? +musB.gain.value.toFixed(3) : null }),
     /* offline test render: fn(api) runs against an OfflineAudioContext with the same chain; resolves to the rendered AudioBuffer.
@@ -5903,7 +6095,8 @@ const SND = (() => {
       try { fn(api, oc) } finally { [ctx, master, musB, nb, pans, petT, MUS.stEnd, LAB] = keep; }
       return render(oc);
     },
-    padRender,
+    padRender, cueRender, mz: () => ({ cue: MZ.cue, q: (MZ.qs[MZ.cue] || []).length, live: MZ.live.length, k: { ...MZ.k }, int: MZ.int, ms: MZ.ms, fail: MZ.fail, next: MZ.next && ctx ? +(MZ.next - ctx.currentTime).toFixed(2) : 0 }),
+    cueTest(r) { const s = ctx.createBufferSource(); s.buffer = r.b; s.connect(musB); s.start(0); },
     padTest(r) { const s = ctx.createBufferSource(); s.buffer = r.b; s.loop = true; s.loopEnd = r.L; s.connect(musB); s.start(0); },
     ambient(wind, night, season) {
       if (!ok() || !amb) return; const t = ctx.currentTime;
@@ -5912,7 +6105,7 @@ const SND = (() => {
       if (night > .55 && t > nextCr) { nextCr = t + .35 + Math.random() * .9; const d = pan(), f = 4300 + Math.random() * 500; for (let i = 0; i < 3; i++) tone(f, t + i * .045, .03, .016, 'sine', d); }
       if (night < .35 && t > nextBird) { nextBird = t + 5 + Math.random() * 9; const d = pan(), f = 2300 + Math.random() * 900; tone(f, t, .14, .022, 'sine', d, f * 1.3); tone(f * 1.2, t + .18, .12, .018, 'sine', d, f * .95); }
       // the Panayır drums, unless the fair pad already carries its own def
-      if (season === 'panayir' && t > nextDrum && !(MUS.cur && MUS.cur.v === 'fair' && !MUS.cur.stop)) { nextDrum = t + 2.4; [0, .6, .9, 1.2].forEach((o, i) => api.drum(o, i ? .12 : .2)); }
+      if (season === 'panayir' && t > nextDrum && MZ.cue !== 'fair') { nextDrum = t + 2.4; [0, .6, .9, 1.2].forEach((o, i) => api.drum(o, i ? .12 : .2)); }
     },
   };
   return api;
@@ -5989,7 +6182,7 @@ function rebuildRooms(nr, ng) {
 const BST = { g: null, key: '' };
 function mergeBld() {
   const all = Object.entries(BLD), live = all.filter(([, B]) => B.shown && B.grow >= 1);
-  const key = live.map(([k]) => k).join('|');
+  const key = live.map(([k, B]) => k + (B.dx || B.dz ? '@' + B.dx + ',' + B.dz : '')).join('|');
   if (key === BST.key) return; BST.key = key;
   if (BST.g) { scene.remove(BST.g); BST.g.traverse(o => o.geometry && o.geometry.dispose()); BST.g = null; }
   const Lq = new Map(); BST.set = new Set();
@@ -6065,6 +6258,8 @@ function sync() {
   // plots: built, open (staked; scaffolded once the till can pay), or locked
   try { STATUS = bldStatus() } catch (e) { STATUS = [] }
   const plan = planOn();
+  const PV = typeof PLACEV !== 'undefined' && PLACEV && plan ? PLACEV : null;
+  for (const [k, B] of Object.entries(BLD)) { const o = bldOff(k, S_); bldMove(B, o[0], o[1]); }
   for (const x of STATUS) {
     const key = x.k === 'wing' ? 'w:' + x.id : x.n, B = BLD[key]; if (!B) continue;
     B.st = x.st; B.item = x;
@@ -6075,9 +6270,12 @@ function sync() {
     B.scaf.visible = !B.shown && next && !!x.ok;
     B.ghost.visible = !B.shown && plan;
     B.gm.material = next ? GHOST_NEXT : GHOST; B.gl.material = next ? GLINE_NEXT : GLINE;
+    if (PV && PV.k === key) { const f = FOOT[key], ok = !placeWhy(PV); B.ghost.visible = true; if (PV.def) B.ghost.position.set(B.dx, 0, B.dz); else B.ghost.position.set(GRID.x0 + GRID.c * PV.i - f[0], 0, GRID.z0 + GRID.c * PV.j - f[1]);
+      B.gm.material = ok ? GHOST_OK : GHOST_BAD; B.gl.material = ok ? GLINE_NEXT : GLINE_BAD; B.site.visible = false; B.scaf.visible = false; }
   }
   mergeBld();
-  HAN.smokeX = Object.keys(PLOT).filter(k => BLD[k] && BLD[k].shown && PLOT[k].smoke).map(k => PLOT[k]);
+  placeGrid(S_, plan, PV);
+  HAN.smokeX = Object.keys(PLOT).filter(k => BLD[k] && BLD[k].shown && PLOT[k].smoke).map(k => { const B = BLD[k], s0 = PLOT[k].smoke; if (!B.smk) B.smk = { smoke: s0.clone(), kind: PLOT[k].kind }; B.smk.smoke.set(s0.x + B.dx, s0.y, s0.z + B.dz); return B.smk; });
   const nStall = Math.min(STALLS.length, 3 + Object.keys(S_.visited || {}).length);
   STALLS.forEach((g, i) => g.visible = i < nStall);
   let ar = []; try { ar = allRoutes() } catch (e) { }
@@ -6090,11 +6288,64 @@ function sync() {
   marks(S_);
   SND.ambient(SEASON_FX[SEASON]?.wind || 0, NIGHT, SEASON);
   // the makam pad: only the open han (a tab window over a phone's scene silences it; a desktop's docked window does not)
-  try { const race = !!(S_.fair && S_.season && S_.fair.end - S_.season.n <= 0 && unlocked('fair')); SND.music(!WM.on && !view.covered, NIGHT, SEASON === 'panayir' || race); } catch (e) { }
+  // round 16: music everywhere; the map and the journey have their own cues, a window over the scene only dims it; intensity from what the han is doing
+  try { const race = !!(S_.fair && S_.season && S_.fair.end - S_.season.n <= 0 && unlocked('fair')), out = S_.cvs.some(c => c.trip), thr = !!(S_.threat && S_.threat.at > now());
+    let calm = planOn(); try { calm = calm || (typeof DECOV !== 'undefined' && !!DECOV) } catch (e) { }
+    SND.music(true, NIGHT, SEASON === 'panayir' || race, { cue: FOLLOW && JV.on ? 'yol' : WM.on ? 'map' : null, int: calm ? 0 : thr ? 3 : out || view.covered ? 2 : 1, dim: view.covered }); } catch (e) { }
 }
 const GUESTS = [];
 
 /* ---------- events: what changed since the last look ---------- */
+/* ---------- round 14: buildings where the player put them, and the grid of the han's land ---------- */
+const GHOST_OK = new THREE.MeshBasicMaterial({ color: 0x8ce07a, transparent: true, opacity: .38, depthWrite: false });
+const GHOST_BAD = new THREE.MeshBasicMaterial({ color: 0xff6a5a, transparent: true, opacity: .38, depthWrite: false });
+const GLINE_BAD = new THREE.LineBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: .9, depthWrite: false });
+/* a moved building's offset from where it was drawn: its chosen cell's corner less its old box corner (game tables FOOT, GRID) */
+function bldOff(k, S_) { const f = typeof FOOT !== 'undefined' && FOOT[k], p = f && S_ && S_.bpos && S_.bpos[k]; return p ? [GRID.x0 + GRID.c * p.i - f[0], GRID.z0 + GRID.c * p.j - f[1]] : [0, 0]; }
+function bldMove(B, dx, dz) {
+  if (B.dx === dx && B.dz === dz) return; B.dx = dx; B.dz = dz;
+  B.g.position.set(B.spec.x + dx, 0, B.spec.z + dz); B.ghost.position.set(dx, 0, dz); B.site.position.set(dx, 0, dz); B.scaf.position.set(dx, 0, dz);
+  if (B.pick) B.pick.position.set(B.pick0.x + dx, B.pick0.y, B.pick0.z + dz); B.c.set(B.c0.x + dx, 0, B.c0.z + dz);
+}
+/* the build view's ground: the land the han owns in cells (free pale, a road or the han red, another building brown, the chosen place
+   green or red), the land not owned yet under a cream paper sheet. One instanced mesh, rebuilt when anything it shows changes. */
+const PGRID = { m: null, key: '' };
+function placeGrid(S_, plan, PV) {
+  if (typeof GRID === 'undefined') return;
+  const N = GRID.nx * GRID.nz;
+  if (!PGRID.m) { const g = new THREE.PlaneGeometry(GRID.c * .92, GRID.c * .92); g.rotateX(-Math.PI / 2);
+    PGRID.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: .42, depthWrite: false, toneMapped: false }), N);
+    PGRID.m.userData.noPaper = true; PGRID.m.renderOrder = 2; PGRID.m.frustumCulled = false; PGRID.m.visible = false; scene.add(PGRID.m); }
+  if (!plan) { PGRID.m.visible = false; PGRID.key = ''; return; }
+  let lv = 0; try { lv = landLvl(); } catch (e) { }
+  const key = lv + '|' + (PV ? PV.k + ':' + PV.i + ':' + PV.j + ':' + PV.def : '') + '|' + JSON.stringify(S_.bpos || {}) + '|' + Object.keys(S_.built || {}).length;
+  PGRID.m.visible = true; if (key === PGRID.key) return; PGRID.key = key;
+  const Ln = LAND[lv], m = gMask(), occ = bOcc(PV ? PV.k : null), mine = new Set();
+  if (PV && PV.def) boxCells(bBox(PV.k)).forEach(c => mine.add(c));
+  else if (PV) { const [ni, nj] = bSize(PV.k); for (let j = PV.j; j < PV.j + nj; j++) for (let i = PV.i; i < PV.i + ni; i++) if (i >= 0 && j >= 0 && i < GRID.nx && j < GRID.nz) mine.add(i + j * GRID.nx); }
+  const ok = PV ? !placeWhy(PV) : false, M4_ = new THREE.Matrix4(), col = new THREE.Color();
+  let n = 0;
+  for (let j = 0; j < GRID.nz; j++) for (let i = 0; i < GRID.nx; i++) {
+    const c = i + j * GRID.nx, x = GRID.x0 + GRID.c * (i + .5), z = GRID.z0 + GRID.c * (j + .5), own = x > Ln[0] && x < Ln[2] && z > Ln[1] && z < Ln[3];
+    let h = -1;
+    if (mine.has(c)) h = ok ? 0x5fd35a : 0xff4a3a;
+    else if (!own) h = m[c] ? -1 : 0x9c7448;
+    else if (PV) h = m[c] ? 0xc0504a : occ.has(c) ? 0x8a6a4a : 0xfff7e0;
+    else if (!m[c]) h = occ.has(c) ? -1 : 0xfff7e0;
+    if (h < 0) continue;
+    M4_.makeTranslation(x, groundH(x, z) + .07, z); PGRID.m.setMatrixAt(n, M4_); PGRID.m.setColorAt(n, col.setHex(h)); n++;
+  }
+  PGRID.m.count = n; PGRID.m.instanceMatrix.needsUpdate = true; if (PGRID.m.instanceColor) PGRID.m.instanceColor.needsUpdate = true;
+  PGRID.m.material.opacity = PV ? .5 : .34;
+}
+/* a tap while placing: the ground point under it is the new place's centre (the game's own bpick) */
+const _pgp = new THREE.Vector3(), _pgpl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function placeTap(e) {
+  if (typeof PLACEV === 'undefined' || !PLACEV || !planOn()) return false;
+  ray.setFromCamera(ndc(e), camera);
+  if (ray.ray.intersectPlane(_pgpl, _pgp)) { ping(V3(_pgp.x, .4, _pgp.z)); act('bpick', { x: _pgp.x, z: _pgp.z }); }
+  return true;
+}
 function construct(B) {
   const p = B.c;
   for (let i = 0; i < 4; i++) setTimeout(() => FX.puff(V3(p.x + rnd(-B.w / 2, B.w / 2), 0, p.z + rnd(-B.d / 2, B.d / 2)), 16, 3), i * 260);
@@ -6180,7 +6431,7 @@ let markT = 0, markPlan = null;
 function marks(S_) {
   const t = performance.now(), plan = planOn(); if (t - markT < 900 && plan === markPlan) return; markT = t; markPlan = plan;
   const want = new Map();
-  if (JV.on) { for (const [k, m] of MARKS) { m.el.remove(); MARKS.delete(k); } return; }      // round 11: the journey shows no place of the han
+  if (JV.on || (typeof PLACEV !== 'undefined' && PLACEV)) { for (const [k, m] of MARKS) { m.el.remove(); MARKS.delete(k); } return; }      // round 11: the journey shows no place of the han
   if (artDeco(want, S_)) { /* Han düzenleme: no job marks while decorating */ } else if (plan) {
     // build view: every plot says what it is, and whether the han has it
     const goals = new Set(STATUS.filter(x => x.st === 'next' && !x.ok).sort((a, b) => a.cost - b.cost).slice(0, 2).map(x => x.n));
@@ -6437,6 +6688,17 @@ const VX = { x0: 0, x1: 0 };
 function viewX(dt) { if (!view.desk || !VX.x1) { VX.x0 = view.x0; VX.x1 = view.x1; return; } const k = 1 - Math.exp(-dt * 7); VX.x0 += (view.x0 - VX.x0) * k; VX.x1 += (view.x1 - VX.x1) * k; }
 let view = { top: 0, h: 400, bottom: 800, covered: false, paper: null, scroll: 0, x0: 0, x1: innerWidth, desk: false };
 const _ft = V3(), wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+/* round 16 (the owner: following was not fun; game designer's "edit it like a documentary"): on the journey the camera changes shot every
+   JSHP ms, picked from the trip's seed and the clock (the same minute gives the same shot); y is the yaw off the road, back looks at the
+   caravan itself instead of down the road. A rest at a place is a slow orbit. A player who moves the camera keeps that shot a while. */
+const JSHOT = [{ y: .32, p: 12, R: 13.5 }, { y: .62, p: 11, R: 9.5 }, { y: 1.5, p: 16, R: 9.5, back: 1 }, { y: -1.5, p: 16, R: 9.5, back: 1 }, { y: Math.PI - .42, p: 12, R: 10.5, back: 1 }, { y: .12, p: 24, R: 25 }];      // round 16: no shot under 11 deg: flatter, the sand's print streaks
+const JSHP = 16000, SHK = { k: -1, i: 0 };
+function jrShot(fol) {
+  if (fol.rest) return { y: .9 + (performance.now() / 1000 * .07) % (Math.PI * 2), p: 16, R: 9.5, back: 1 };
+  if (performance.now() - user.t < 25000) return JSHOT[SHK.i];
+  const k = Math.floor(Date.now() / JSHP); if (k !== SHK.k) { let i = ((k * 7 + (JV.seed || 0)) >>> 0) % JSHOT.length; if (i === SHK.i) i = (i + 1) % JSHOT.length; SHK.k = k; SHK.i = i; }
+  return JSHOT[SHK.i];
+}
 function updateCamera(dt) {
   const S_ = gs();
   // following a caravan: the camera rides behind and to the side of its leader, turning with the road
@@ -6447,16 +6709,18 @@ function updateCamera(dt) {
   const pr = (fol && JV.on && PRESET.journey) || PRESET[key] || PRESET.han;      // round 11: the journey is framed wider and lower, a view down the road
   // the player's own pan, kept inside the desert around the han
   if (!fol) { const bx = pr.t.x + user.pan.x, bz = pr.t.z + user.pan.z, d = Math.hypot(bx, bz - 18); if (d > 82) { user.pan.x = bx * 82 / d - pr.t.x; user.pan.z = 18 + (bz - 18) * 82 / d - pr.t.z; } }
-  const pMin = fol && JV.on ? 8 : 14;      // round 11: the journey may look along the road to the horizon
+  const pMin = fol && JV.on ? 5 : 14;      // round 11: the journey may look along the road to the horizon
   user.pitch = Math.min((84 - pr.pitch) * D2R, Math.max((pMin - pr.pitch) * D2R, user.pitch));
   let tgt = !fol && user.pan.lengthSq() > 1e-4 ? _pt.copy(pr.t).add(user.pan) : pr.t, R = view.desk && !fol ? pr.R * 1.12 : pr.R, yawT = pr.yaw * D2R; // a desktop screen shows a little more desert around the han
-  if (fol) { const lp = leaderPos(FOLLOW.i); _ft.copy(lp && lp.distanceTo(fol.p) < 60 ? lp : fol.p).setY(1.4); artAhead(_ft, fol); tgt = _ft; const yOff = JV.on ? .32 : .8;      // round 11: on the journey the camera rides nearer behind, looking down the road to the next place
+  let pPit = pr.pitch;
+  if (fol) { const sh = JV.on ? jrShot(fol) : null, lp = leaderPos(FOLLOW.i); _ft.copy(lp && lp.distanceTo(fol.p) < 60 ? lp : fol.p).setY(1.4); if (!sh || !sh.back) artAhead(_ft, fol); tgt = _ft; const yOff = sh ? sh.y : .8;      // round 11: on the journey the camera rides nearer behind, looking down the road to the next place; round 16: shots (jrShot)
+  if (sh) { R = sh.R; pPit = sh.p; }
   const fh = fol.look ?? fol.head; FOLLOW.yaw += wrapA(Math.atan2(-Math.cos(fh), -Math.sin(fh)) + yOff - FOLLOW.yaw) * Math.min(1, dt * (Math.abs(wrapA(Math.atan2(-Math.cos(fh), -Math.sin(fh)) + yOff - FOLLOW.yaw)) > 1 ? 2.6 : .7)); yawT = FOLLOW.yaw; }
   if (CINE) { if (performance.now() > CINE.until) CINE = null; else { tgt = CINE.t; R = CINE.R; } }
   const live = performance.now() - user.t < 260, k = 1 - Math.exp(-dt * (live ? 16 : fol ? 3.2 : CINE && CINE.k ? CINE.k : 2.6));      // a cine may ask for a faster move (the return's beat)
   camS.t.lerp(tgt, k);
   camS.yaw += wrapA(yawT + user.yaw - camS.yaw) * k;
-  camS.pitch = lerp(camS.pitch, Math.min(84 * D2R, Math.max(pMin * D2R, pr.pitch * D2R + user.pitch)), k);
+  camS.pitch = lerp(camS.pitch, Math.min(84 * D2R, Math.max(pMin * D2R, pPit * D2R + user.pitch)), k);
   camS.R = lerp(camS.R, R * user.zoom, k);
   const W = innerWidth, H = innerHeight, x0 = VX.x0, Wv = Math.max(160, VX.x1 - VX.x0);
   // when following, frame the caravan in the open band between the HUD and the follow panel (on a desktop the panel sits bottom left, out of the way)
@@ -6521,6 +6785,7 @@ const ndc = e => new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY /
 const pickable = () => PICK.filter(m => { const k = m.userData.key; if (!k) return !planOn(); const B = BLD[k]; return B && (B.shown || B.st === 'next' || planOn()); });
 function tap(e) {
   if (WM.on) { wmTap(e); return; }
+  if (placeTap(e)) return;
   const now_ = performance.now();
   if (now_ - lastTap < 320) { userReset(); lastTap = 0; return; }
   lastTap = now_;
@@ -6529,7 +6794,7 @@ function tap(e) {
   if (!planOn()) {
     const bodies = []; for (const a of AG.values()) if (a.o.root.visible) bodies.push(a.o.body.children[0]);
     const hc = ray.intersectObjects(bodies, false)[0];
-    if (hc) { const a = [...AG.values()].find(x => x.o.body.children[0] === hc.object); if (a) { ping(hc.point); artSkill(a); SND.pet(a.c.sp, a.c.g && a.c.g.boy, a.young); if (a.mode === 'road' && a.r && (!FOLLOW || FOLLOW.i !== a.r.ci)) { follow(a.r.ci); return; } act('open', { id: String(a.id) }); return; } }
+    if (hc) { const a = [...AG.values()].find(x => x.o.body.children[0] === hc.object); if (a) { ping(hc.point); artSkill(a); SND.pet(a.c.sp, a.c.g && a.c.g.boy, a.young); if (a.mode === 'road' && a.r && (!FOLLOW || FOLLOW.i !== a.r.ci)) { follow(a.r.ci); return; } if (a.mode === 'road' && FOLLOW && typeof petQuip === 'function') { const q = petQuip(a.c, a.r.j); if (q) toast(q); return; } act('open', { id: String(a.id) }); return; } }
   }
   const hb = ray.intersectObjects(pickable(), false).sort((a, b) => (a.object.userData.key ? 0 : 1) - (b.object.userData.key ? 0 : 1) || a.distance - b.distance)[0];
   if (hb) { ping(hb.point); act(hb.object.userData.go.act, hb.object.userData.go); }
@@ -6576,7 +6841,11 @@ function roadTarget(cvi, j, S_) {
   /* round 11 (the journey): a trip long enough walks at JPACE; the han shows the first jrHand() metres of its road, past that the caravan is
      on its journey (drawn only while followed; otherwise it waits out of sight at the road's last shown point, gone) */
   const jo = PAPER.on && typeof jrnOf === 'function' ? jrnOf(cv.trip, now()) : null;      // ?nopaper keeps the old road
-  if (jo) { const s = Math.max(0, jo.s - (jo.out ? 1 : -1) * j * 3.6); if (JV.on && JV.ci === cvi) return jrPose(s, jo.out);
+  if (jo) { const s = Math.max(0, jo.s - (jo.out ? 1 : -1) * j * 3.6);
+    if (JV.on && JV.ci === cvi) { if (jo.dw < 0 || !j) { const P = jrPose(s, jo.out); if (jo.dw >= 0) P.rest = 1; return P; }
+      /* round 16: resting at a place, the team gathers in a half ring round the leader, facing it (both sides, the second row further out) */
+      const P = jrPose(jo.s, jo.out), k = j - 1, sd = k % 2 ? 1 : -1, row = Math.floor(k / 2), an = P.head + Math.PI + sd * (1.35 - .3 * row), rr = 4.4 + 1.7 * row, x = P.p.x + Math.cos(an) * rr, z = P.p.z + Math.sin(an) * rr;
+      return { p: V3(x, 0, z), head: Math.atan2(P.p.z - z, P.p.x - x), look: P.look, rest: 1 }; }
     const c = curveOf(cv.trip.route); if (!c) return null; const Lq = c.getLength(), hd = jrHand(cv.trip.route), k = Math.min(s, hd) / Lq, tg = c.getTangentAt(k);
     return { p: c.getPointAt(k), head: Math.atan2(tg.z, tg.x) + (jo.out ? 0 : Math.PI), gone: s > hd }; }
   const c = curveOf(cv.trip.route); if (!c) return null;
@@ -6612,6 +6881,8 @@ function updateAgents(dt, t) {
         steer(a, dt, speed); walking = true;
         if (far < .5) { let dh = rt.head - a.head; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.head += dh * Math.min(1, dt * 4); }
         if (far > 1 && Math.random() < dt * 2 && a.pos.distanceTo(camera.position) < 170) PX.emit(a.pos.x, .3, a.pos.z, rnd(-.3, .3), .4, rnd(-.3, .3), 1.4, .6, 2.2, .35, C_DUST, 0, 1);
+        if (rt.rest && far < .4) walking = false;      // round 16: a rest at a place: they stand (and at night lie down by the fire)
+        a.lie = lerp(a.lie || 0, rt.rest && far < .6 && NIGHT > .55 ? 1 : 0, Math.min(1, dt * 2));
       } else walking = true;
     } else {
       a.lie = lerp(a.lie, (a.mode === 'rest' || a.mode === 'nest') && a.wait > 0 ? 1 : 0, Math.min(1, dt * 3));
@@ -6753,15 +7024,16 @@ function folHUD(force) {
   const nowT = now(), span = Math.max(1, t.end - t.start), hz = r.safe ? [] : (t.haz || []).map(h => ({ h, tz: hazAt(t, h), o: hazOutcome(t, null, h.k) })).filter(x => x.o).sort((a, b) => a.tz - b.tz);
   const seen = hz.filter(x => nowT >= x.tz || t.arrived), next = hz.find(x => nowT < x.tz && !t.arrived), last = seen.filter(x => x.o.o !== 'none').pop(), strip = last && nowT - last.tz < .12 * span ? last : null;
   const jh = typeof jrnHTML === 'function' ? jrnHTML(t) : '';
-  const sig = [jh, t.ev && t.ev.id, Lq.length, Math.floor(p * 40), seen.length, strip ? strip.h.k : '', team.map(([, c]) => c.name + lvOf(c) + ':' + (c.spt || 0)).join(), others.join()].join('|');
+  const sig = [JV.on ? 1 : 0, FOLLOW.open ? 1 : 0, jh, t.ev && t.ev.id, Lq.length, Math.floor(p * 40), seen.length, strip ? strip.h.k : '', team.map(([, c]) => c.name + lvOf(c) + ':' + (c.spt || 0)).join(), others.join()].join('|');
   if (!force && sig === FOLLOW.sig) return; FOLLOW.sig = sig;
   const phase = p < .5 ? L`${r.city || ''} yolunda` : L('Dönüş yolunda');
   const log = [[0, '', L`Kervan yola çıktı: hedef ${r.city || ''}, ${r.good || L('mal')} yüklü.`], ...Lq.map(l => [.5, l[0] || '', l[1]]), ...seen.filter(x => x.o.o !== 'none').map(x => [(x.tz - t.start) / span, x.o.line[0], x.o.line[1]])];
   if (p >= .5) log.push([.5, '', L`${r.city || ''} çarşısına varıldı; kervan dönüşte.`]);
   log.sort((a, b) => a[0] - b[0]);
-  FOL.innerHTML = `<div class="fc" role="region" aria-label="${L`Kervan takibi`}">
+  const cmp = JV.on && !FOLLOW.open && !ev;      // round 16: on the journey the closed panel also hides the team row, so the scene gets most of the screen (the summary line opens it)
+  FOL.innerHTML = `<div class="fc${cmp ? ' jvc' : ''}" role="region" aria-label="${L`Kervan takibi`}">
     <div class="fh"><div class="ft"><span class="eyebrow">${S_.cvs.length > 1 ? `${L`${i + 1}. kervan`} · ` : ''}${L('izleniyor')}</span><b>${r.name || ''} → ${r.city || ''}</b><span class="small muted">${phase} · <span data-left="${t.end}"></span></span>${jh}</div>
-      ${others.length ? `<button class="btn small" data-act="follow" data-i="${others[0]}">${L`Sonraki`}</button>` : ''}<button class="btn small ghost" data-act="unfollow" aria-label="${L`Takibi bırak`}">${L`Bırak`}</button></div>
+${others.length ? `<button class="btn small" data-act="follow" data-i="${others[0]}">${L`Sonraki`}</button>` : ''}<button class="btn small ghost" data-act="unfollow" aria-label="${L`Takibi bırak`}">${L`Bırak`}</button></div>
     <div class="fbar"><i style="width:${Math.round(p * 100)}%"></i>${hz.map(x => `<span class="hzt${seen.includes(x) ? ' ' + (x.o.o === 'bad' ? 'bad' : 'ok') : ''}" style="left:${Math.round(c01((x.tz - t.start) / span) * 1000) / 10}%" title="${HZN[x.h.k]}"></span>`).join('')}<span class="dot" style="left:${Math.round(p * 100)}%"></span></div>
     ${next ? `<div class="hzn small muted">${L`Yolda ${HZN[next.h.k]} bekleniyor`} · <span data-left="${next.tz}"></span></div>` : ''}
     <div class="fteam">${team.map(([sl, c]) => `<button class="fm" data-act="open" data-id="${c.id}"><b>${c.name}</b><small>${ROLE_OF(sl)} · ${L`Sv ${lvOf(c)}`}${c.spt ? ' ●' : ''}</small></button>`).join('')}</div>
@@ -6771,7 +7043,7 @@ function folHUD(force) {
 }
 // visitors of the road: thieves, a raiding band, a sand djinn, a light fountain, travellers
 const EVA = new Map(), FADE = [];
-const EVK = { ...ART_EVK, pusu: 'raid', harac: 'raid', kacakci: 'thief', kumduvari: 'sandwall', yolcu: 'traveler', tuccar: 'traveler', serapsehir: 'fountain', kayip: 'fountain' };
+const EVK = { ...ART_EVK, pusu: 'raid', harac: 'raid', ambk: 'raid', ambs: 'thief', kacakci: 'thief', kumduvari: 'sandwall', yolcu: 'traveler', tuccar: 'traveler', serapsehir: 'fountain', kayip: 'fountain' };
 const evKind = id => { try { return (EVENTS[id] && EVENTS[id].fx3) || EVK[id] || null } catch (e) { return null } };
 const CLOAK_M = new THREE.MeshStandardMaterial({ color: 0x33263f, roughness: .9, flatShading: FLATSH });
 const MOUNT_M = new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: .9, flatShading: FLATSH });
@@ -6953,7 +7225,7 @@ function hcObs(S_) {
 function hcLayout(S_) {
   const list = []; S_.cvs.forEach((cv, i) => { if (cv.report && !cv.trip) list.push(i); });
   let gd = 0; try { gd = guards().length; } catch (e) { }
-  const key = list.map(i => i + ':' + hcStar(i, S_) + ':' + hcR(hcStar(i, S_)).toFixed(2)).join('|') + '/' + S_.cvs.length + '/' + gd + '/' + (S_.deco || []).map(d => d.t).join(',') + '/' + Object.values(BLD).filter(B => B.shown).length;
+  const key = list.map(i => i + ':' + hcStar(i, S_) + ':' + hcR(hcStar(i, S_)).toFixed(2)).join('|') + '/' + S_.cvs.length + '/' + gd + '/' + (S_.deco || []).map(d => d.t).join(',') + '/' + Object.values(BLD).filter(B => B.shown).map(B => B.c.x.toFixed(1) + ',' + B.c.z.toFixed(1)).join(';');
   if (key === HC.layK && HC.lay) return HC.lay;
   const obs = hcObs(S_), st = {}, all = [], z0 = ZF + PD + .95;
   const hit = (x, z, pr) => obs.some(o => Math.hypot(x - o.x, z - o.z) < o.r + pr + .12);
@@ -7167,6 +7439,27 @@ function wmBeastGeo() {
 }
 function wmBannerGeo() { const pg_ = artMapBanner(); if (pg_) return pg_; return mergeGeos([colorize(new THREE.CylinderGeometry(.12, .12, 6, 4).applyMatrix4(M4(0, 3, 0)), hex(0x4a3020)), colorize(new THREE.BoxGeometry(.12, 1.8, 2.6).applyMatrix4(M4(0, 5, 1.35)), hex(0xffffff))]); }
 const WM_PARTY = 6, WM_PMAX = 48;
+/* the ground's heights and colours (round 16: shared with the far land round the sheet, so the two meet without a seam) */
+const WMC = { cS: hex(0xf3d6a2), cL: hex(0xe8b77c), cHi: hex(0xfce9c4), cRock: hex(0xd88a5a), cGrey: hex(0xbcae9f), cSalt: hex(0xfffaf0), cGlass: hex(0xa6f2e8), cGreen: hex(0x6fc24e), cSnow: hex(0xf4f8fb), cSea: hex(0x3fb6d0) };
+function wmGround(g, hf) {
+  const P = g.attributes.position, col = new Float32Array(P.count * 3), tmp = new THREE.Color(), C = WMC;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), z = P.getZ(i), h = hf(x, z); P.setY(i, h);
+    tmp.copy(C.cS); if (h < 0) tmp.lerp(C.cL, Math.min(1, -h / 4)); else tmp.lerp(C.cHi, Math.min(1, h / 8) * .6);
+    if (h > 9) tmp.lerp(x < 0 && z > -300 ? C.cRock : C.cGrey, sm(9, 22, h));
+    const dK = Math.hypot(x + 150, z + 112); if (dK < 70) tmp.lerp(C.cRock, (1 - sm(25, 70, dK)) * .45);
+    const dT = Math.hypot(x - 190, z + 60); if (dT < 110) tmp.lerp(C.cSalt, (1 - sm(40, 110, dT)) * .85);
+    const dC = Math.hypot(x - 110, z + 270); if (dC < 120) tmp.lerp(C.cGlass, (1 - sm(40, 120, dC)) * (.6 + .3 * Math.sin(x * .3) * Math.sin(z * .27)));
+    const dO = Math.min(Math.hypot(x, z), Math.hypot(x + 72, z - 34)); if (dO < 40) tmp.lerp(C.cGreen, (1 - sm(10, 40, dO)) * .7);
+    if (z < -400) tmp.lerp(C.cSnow, sm(-400, -520, z) * (h > 4 ? 1 : .55));
+    if (x > wmCoast(z) - 20) tmp.lerp(C.cSea, sm(wmCoast(z) - 20, wmCoast(z) + 10, x));
+    tmp.offsetHSL(0, 0, Math.sin(x * .21 + z * .17) * Math.sin(x * .07 - z * .11) * .025);
+    col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+  }
+  g.computeVertexNormals();
+  { const Nn = g.attributes.normal, Ls = V3(-.55, .75, -.35).normalize(); for (let i = 0; i < Nn.count; i++) { const ny = Nn.getY(i), d = Nn.getX(i) * Ls.x + ny * Ls.y + Nn.getZ(i) * Ls.z, k = .74 + .4 * Math.max(0, d) - .3 * (1 - ny); col[i * 3] *= k; col[i * 3 + 1] *= k; col[i * 3 + 2] *= k; } }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
 function wmBuild() {
   const S_ = wmS(); if (!S_) return false;
   const sc = WM.scene = new THREE.Scene();
@@ -7186,27 +7479,11 @@ function wmBuild() {
   roads.forEach(rd => { const p = wmPath(rd.a, rd.b, rd.k), n = Math.ceil(p.len / 5); rd.pts = []; for (let i = 0; i <= n; i++) { const q = p.getPointAt(i / n); rd.pts.push(q); if (rd.far == null) { const key = Math.floor(q.x / 24) * 100003 + Math.floor(q.z / 24); let a = WM_RG.get(key); if (!a) WM_RG.set(key, a = []); a.push(q.x, q.z); } } });
   // the ground
   const N = LOW ? 120 : 160, SZ = 1500, g = new THREE.PlaneGeometry(SZ, SZ, N, N); g.rotateX(-Math.PI / 2); g.translate(0, 0, -150);
-  const P = g.attributes.position, col = new Float32Array(P.count * 3), tmp = new THREE.Color();
-  const cS = hex(0xf3d6a2), cL = hex(0xe8b77c), cHi = hex(0xfce9c4), cRock = hex(0xd88a5a), cGrey = hex(0xbcae9f), cSalt = hex(0xfffaf0), cGlass = hex(0xa6f2e8), cGreen = hex(0x6fc24e), cSnow = hex(0xf4f8fb), cSea = hex(0x3fb6d0);
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), z = P.getZ(i), h = wmH(x, z); P.setY(i, h);
-    tmp.copy(cS); if (h < 0) tmp.lerp(cL, Math.min(1, -h / 4)); else tmp.lerp(cHi, Math.min(1, h / 8) * .6);
-    if (h > 9) tmp.lerp(x < 0 && z > -300 ? cRock : cGrey, sm(9, 22, h));
-    const dK = Math.hypot(x + 150, z + 112); if (dK < 70) tmp.lerp(cRock, (1 - sm(25, 70, dK)) * .45);
-    const dT = Math.hypot(x - 190, z + 60); if (dT < 110) tmp.lerp(cSalt, (1 - sm(40, 110, dT)) * .85);
-    const dC = Math.hypot(x - 110, z + 270); if (dC < 120) tmp.lerp(cGlass, (1 - sm(40, 120, dC)) * (.6 + .3 * Math.sin(x * .3) * Math.sin(z * .27)));
-    const dO = Math.min(Math.hypot(x, z), Math.hypot(x + 72, z - 34)); if (dO < 40) tmp.lerp(cGreen, (1 - sm(10, 40, dO)) * .7);
-    if (z < -400) tmp.lerp(cSnow, sm(-400, -520, z) * (h > 4 ? 1 : .55));
-    if (x > wmCoast(z) - 20) tmp.lerp(cSea, sm(wmCoast(z) - 20, wmCoast(z) + 10, x));
-    tmp.offsetHSL(0, 0, Math.sin(x * .21 + z * .17) * Math.sin(x * .07 - z * .11) * .025);
-    col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
-  }
-  g.computeVertexNormals();
-  { const Nn = g.attributes.normal, Ls = V3(-.55, .75, -.35).normalize(); for (let i = 0; i < Nn.count; i++) { const ny = Nn.getY(i), d = Nn.getX(i) * Ls.x + ny * Ls.y + Nn.getZ(i) * Ls.z, k = .74 + .4 * Math.max(0, d) - .3 * (1 - ny); col[i * 3] *= k; col[i * 3 + 1] *= k; col[i * 3 + 2] *= k; } }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  wmGround(g, wmH);
   sc.add(new THREE.Mesh(g, artMapGround(g) || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
   const sea = new THREE.Mesh(...artPP('mapSea', [new THREE.PlaneGeometry(900, 1700), new THREE.MeshStandardMaterial({ color: 0x2bbce6, roughness: .18, metalness: .05, transparent: true, opacity: .9, emissive: 0x0a4a66, emissiveIntensity: .3 })]));
   sea.rotation.x = -Math.PI / 2; sea.position.set(740, -2.2, -150); sc.add(sea); WM.sea = sea;
+  if (typeof artMapRing === 'function') artMapRing(sc);      // round 16: the land and the sea go on past the sheet
   // the roads: yours warm and wide, the rivals' thin and pale
   const ribbon = (list, w, c, fade) => { const pos = [], cl = [], idx = [], cc = hex(c); let o = 0; list.forEach(rd => { const n = rd.pts.length; rd.v0 = o; rd.vn = n * 2; for (let i = 0; i < n; i++) { const p = rd.pts[i], q = rd.pts[Math.min(n - 1, i + 1)], p0 = rd.pts[Math.max(0, i - 1)], dx = q.x - p0.x, dz = q.z - p0.z, Lq = Math.hypot(dx, dz) || 1, nx = -dz / Lq * w, nz = dx / Lq * w; [-1, 1].forEach(s => { const x = p.x + nx * s, z = p.z + nz * s; pos.push(x, Math.max(wmH(x, z), -1.6) + .45, z); cl.push(cc.r, cc.g, cc.b); if (fade) cl.push(1); }); if (i < n - 1) { const a = o + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } o += n * 2; }); const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(cl, fade ? 4 : 3)); gg.setIndex(idx); gg.computeVertexNormals(); const m = new THREE.Mesh(gg, artMapRoad(gg, list) || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide })); sc.add(m); return m; };
   WM.rrList = roads.filter(r => !r.me); WM.rr = ribbon(WM.rrList, 1.6, 0xd9bb8c, true); WM.rrKey = ''; ribbon(roads.filter(r => r.me && r.far == null), 1.8, 0xb98450);
@@ -7230,6 +7507,11 @@ function wmBuild() {
   // bandit bands and wild herds roam on their own
   WM.bands = [[-150, -190], [70, -230], [-40, -300], [230, -230]].map(([x, z], i) => ({ c: V3(x, 0, z), p: V3(x, 0, z), a: i * 1.7, r: 26 + i * 6 }));
   WM.herds = [[-110, -60, 0x8fe8ff], [150, -150, 0xffd38a], [-30, -380, 0xc6a8ff], [60, 60, 0xa8ffb0]].map(([x, z, c], i) => ({ c: V3(x, 0, z), p: V3(x, 0, z), a: i * 2.3, col: hex(c) }));
+  /* round 16 (a living map): wild herds are paper beasts of their own colours, eight of them near the oases and the dunes; neutral trade
+     caravans walk the roads between places all the time (only a picture: not parties, not tappable, never in WM_PARTIES) */
+  { const rh = srand(1607), HC = [0xb89a72, 0xa88a66, 0xc4a680, 0x9a7a5a, 0xd2b48c]; WM.herds = [[-110, -60], [150, -150], [-30, -380], [60, 60], [-260, 80], [240, 40], [-330, -300], [20, 240]].map(([x, z], i) => ({ c: V3(x, 0, z), p: V3(x, 0, z), a: i * 2.3, col: hex(HC[i % HC.length]), n: 4 + (i % 3), r: 22 + rh() * 18 }));
+    const CL = [0xe8dcc0, 0xc9a77a, 0x8fb3a6, 0xb98a7a, 0xa9a0c4, 0xd6c27a]; WM.trade = roads.filter(r => r.far == null).map((r, i) => { let L_ = 0; for (let k = 1; k < r.pts.length; k++) L_ += r.pts[k].distanceTo(r.pts[k - 1]); return { pts: r.pts, L: L_, ph: rh(), v: 3.2 + rh() * 2.4, n: 2 + (i % 2), col: CL[i % CL.length] }; }).filter((r, i) => i % 2 === 0).slice(0, 12); }
+  if (typeof artMapLife === 'function') artMapLife(sc, places);
   wmLabels();
   WM.built = true; return true;
 }
@@ -7329,8 +7611,15 @@ function wmUpdate(dt, t, nowMs) {
   }
   // bandits circle the dangerous roads; when you hire them they ride after the rival's caravan instead
   for (const b of WM.bands) { b.a += dt * .08; b.p.set(b.c.x + Math.cos(b.a) * b.r, 0, b.c.z + Math.sin(b.a * 1.3) * b.r * .7); for (let j = 0; j < 4 && bi < WM_PMAX * WM_PARTY; j++) { const x = b.p.x + Math.cos(j * 1.6) * 5, z = b.p.z + Math.sin(j * 1.6) * 5; put(WM.beast, bi++, x, Math.max(wmH(x, z), -1.6) + Math.abs(Math.sin(t * 7 + j)) * .5, z, -b.a * 1.3, 1.6 * zk, 0x3a2a26); } if (fi < WM_PMAX) put(WM.flag, fi++, b.p.x, Math.max(wmH(b.p.x, b.p.z), -1.6), b.p.z, -b.a, 1.7 * zk, 0x7a1f1a); }
-  for (const hd of WM.herds) { hd.a += dt * .05; hd.p.set(hd.c.x + Math.cos(hd.a) * 30, 0, hd.c.z + Math.sin(hd.a * .8) * 24); for (let j = 0; j < 4 && gi < 24; j++) { const x = hd.p.x + Math.cos(j * 2.1 + hd.a) * 7, z = hd.p.z + Math.sin(j * 2.1 + hd.a) * 7; put(WM.glow, gi++, x, Math.max(wmH(x, z), -1.6) + Math.abs(Math.sin(t * 3 + j)) * .8, z, hd.a + j, (1.4 + .2 * j) * zk, hd.col.getHex()); } }
-  WM.beast.count = bi; WM.flag.count = fi; WM.ring.count = ri; WM.glow.count = gi;
+  const BMAX = WM_PMAX * WM_PARTY;
+  for (const hd of WM.herds) { hd.a += dt * .035; hd.p.set(hd.c.x + Math.cos(hd.a) * hd.r, 0, hd.c.z + Math.sin(hd.a * .8) * hd.r * .8); for (let j = 0; j < hd.n && bi < BMAX; j++) { const x = hd.p.x + Math.cos(j * 2.1 + hd.a * .3) * (5 + j * 1.6), z = hd.p.z + Math.sin(j * 2.1 + hd.a * .3) * (5 + j * 1.6); put(WM.beast, bi++, x, Math.max(wmH(x, z), -1.6) + Math.abs(Math.sin(t * 2.2 + j * 1.3)) * .25, z, -hd.a * .8 - Math.PI / 2 + j * .2, (1.1 + .1 * (j % 3)) * zk, hd.col.getHex()); } }
+  /* round 16: trade caravans (a picture only) walk every road there and back */
+  for (const tr of WM.trade || []) { if (fi >= WM_PMAX || bi > BMAX - 4) break; const u0 = ((t * tr.v / tr.L + tr.ph) % 2), u = u0 < 1 ? u0 : 2 - u0, n = tr.pts.length - 1, f = u * n, k0 = Math.min(n - 1, Math.floor(f)), a = tr.pts[k0], b = tr.pts[k0 + 1], fr = f - k0;
+    const x0 = a.x + (b.x - a.x) * fr, z0 = a.z + (b.z - a.z) * fr, hd = Math.atan2(b.x - a.x, b.z - a.z) + (u0 < 1 ? 0 : Math.PI), sx = Math.sin(hd), sz = Math.cos(hd), k = 1.35 * zk;
+    for (let j = 0; j < tr.n; j++) { const back = (j + 1) * 3.4 * k, x = x0 - sx * back, z = z0 - sz * back; put(WM.beast, bi++, x, Math.max(wmH(x, z), -1.6) + Math.abs(Math.sin(t * 6 + j)) * .35, z, hd - Math.PI / 2, k * 1.05, 0xe2cca4); }
+    put(WM.flag, fi++, x0, Math.max(wmH(x0, z0), -1.6), z0, hd, k * .9, tr.col); }
+  WM.beast.count = bi; WM.flag.count = fi; WM.ring.count = ri; WM.glow.count = gi; WM.glow.visible = gi > 0;
+  if (typeof artMapLifeTick === 'function') artMapLifeTick(dt, t);
   [WM.beast, WM.flag, WM.ring, WM.glow].forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 }
 /* ---------- the map camera: look down at the desert, drag to pan, pinch or wheel to zoom ---------- */
@@ -7346,10 +7635,10 @@ function wmCamera(dt) {
   const W = innerWidth, H = innerHeight, sh = Math.max(120, view.h), offY = -view.top + view.scroll * .35, cam = WM.cam, x0 = VX.x0, Wv = Math.max(160, VX.x1 - VX.x0);
   const aspect = Wv / sh, vf = cam.fov * D2R, hf = 2 * Math.atan(Math.tan(vf / 2) * aspect), dist = WM.R / Math.tan(Math.min(vf, hf) / 2), p = WM.pitch, y = WM.yaw;
   cam.position.set(WM.t.x + Math.sin(y) * Math.cos(p) * dist, WM.t.y + Math.sin(p) * dist, WM.t.z + Math.cos(y) * Math.cos(p) * dist);
-  cam.lookAt(WM.t); cam.aspect = aspect; cam.far = dist * 4 + 1500; WM.scene.fog.near = dist * 1.6; WM.scene.fog.far = dist * 3.4; cam.setViewOffset(Wv, sh, -x0, offY, W, H); cam.updateProjectionMatrix();
+  cam.lookAt(WM.t); cam.aspect = aspect; cam.far = dist * 4 + 1500; WM.scene.fog.near = dist * 1.25; WM.scene.fog.far = dist * 3; cam.setViewOffset(Wv, sh, -x0, offY, W, H); cam.updateProjectionMatrix();
 }
 function wmPan(dx, dy) { WM.goal = null; const k = WM.R * .0028, c = Math.cos(WM.yaw), s = Math.sin(WM.yaw); WM.t.x -= (dx * c + dy * s / Math.sin(WM.pitch)) * k; WM.t.z -= (-dx * s + dy * c / Math.sin(WM.pitch)) * k; }
-function wmZoom(f) { WM.goal = null; WM.R = Math.max(70, Math.min(820, WM.R * f)); }
+function wmZoom(f) { WM.goal = null; WM.R = Math.max(70, Math.min(600, WM.R * f)); }      // round 16: was 820; the world now goes on past the sheet, and further out the towns were a 60 px cluster
 function wmTap(e) {
   const S_ = wmS(); if (!S_ || !WM.built) return;
   const x0 = e.clientX, y0 = e.clientY, scr = p => { _wp.copy(p).project(WM.cam); return [(_wp.x * .5 + .5) * innerWidth, (-_wp.y * .5 + .5) * innerHeight]; };
@@ -7425,7 +7714,7 @@ function lensRender() {
   // (a close look gets relief: the blur fades out as the player zooms in, as the kit's close-ups drop it)
   // build mode and decoration mode look straight down to place things: everything stays sharp there (edge line only, no blur pass)
   let deco = false; try { deco = typeof DECOV !== 'undefined' && !!DECOV } catch (e) { }
-  const fol = lastView === 'follow', zk = fol ? .6 : planOn() || deco ? 0 : sm(.5, .95, camS.R / PRESET.han.R);
+  const fol = lastView === 'follow', zk = fol ? (JV.on ? .6 * sm(10, 20, camS.R) : .6) : planOn() || deco ? 0 : sm(.5, .95, camS.R / PRESET.han.R);
   LZ.f.copy(camS.t); if (!fol) LZ.f.set(camS.t.x, 3, camS.t.z + 14 * Math.min(1, camS.R / PRESET.han.R));
   _lzp.copy(LZ.f).applyMatrix4(camera.matrixWorldInverse); const fz = -_lzp.z; _lzp.project(camera);
   const U = LZ.mB.uniforms, sh = Math.min(w, h), pitch = Math.max(.35, camS.pitch);
@@ -10711,6 +11000,24 @@ const EN={
 "Göçer Obası":"Nomad Camp",
 "Tuz Kuyusu":"Salt Well",
 "Şu an: {0}":"Now: {0}",
+"Mola: {0}":"Resting: {0}",
+"Rüzgâr dönüyor; ben yolu bulurum.":"The wind is turning; I'll find the way.",
+"Bu taşları geçen sefer de gördüm.":"I saw these stones last time too.",
+"Kestirmeyi biliyorum, bana güvenin.":"I know a shortcut, trust me.",
+"Yük ağır ama sırtım geniş.":"The load is heavy, but my back is broad.",
+"Bir sandık daha olsa onu da taşırdım.":"I'd carry one more crate if you asked.",
+"Şehirde bu mallar iyi para eder.":"These goods will sell well in the city.",
+"Kayalıkların ardına göz kulak oluyorum.":"I'm keeping an eye on those rocks.",
+"Kimse bu kervana yaklaşamaz.":"Nobody gets near this caravan.",
+"Gece nöbeti benden.":"I'll take the night watch.",
+"Kumun altında su kokusu var.":"I smell water under the sand.",
+"Matarayı bitirmeyin, kuyu uzak.":"Don't finish the flask, the well is far.",
+"Burada bir pınar olmalı.":"There must be a spring here.",
+"Biraz soluklanalım.":"Let's catch our breath.",
+"Şuraya bir bakın!":"Look over there!",
+"Burası güzel yer.":"This is a nice spot.",
+"Han göründü mü?":"Can you see the han yet?",
+"Eve dönüş hep daha kısa gelir.":"The way home always feels shorter.",
 "Sırada: {0}":"Next: {0}",
 "Hanın bu tarayıcıda ve han kodunla sunucuda saklanıyor.":"Your han is saved in this browser and, with your han code, on the server.",
 "Bu cihazdaki han sunucuya yazıldı.":"This device's han was saved to the server.",
@@ -10803,7 +11110,6 @@ const EN={
 "Senden intikam alabilir":"May take revenge on you",
 "Anlaşma":"Pact",
 "Dost":"Friend",
-"{0}. sezon · Kasa: {1} · Nöbet: {2}":"Season {0} · Cashbox: {1} · Guard: {2}",
 "Anlaşma teklif ediyor: dört gün aranızda pusu olmaz.":"Offers a pact: no ambushes between you for four days.",
 "İntikam al":"Take revenge",
 "Pusu kur":"Set an ambush",
@@ -10852,7 +11158,88 @@ const EN={
 "Anlaşma kuruldu: {0}.":"Pact made: {0}.",
 "Anlaşma teklifin gitti: {0}.":"Your pact offer was sent: {0}.",
 "Teklifi geri çevirdin: {0}.":"You turned down the offer: {0}.",
-"Bağlantı yok; olmadı.":"No connection; that didn't work."
+"Bağlantı yok; olmadı.":"No connection; that didn't work.",
+"Arazi":"Land",
+"Taşı":"Move",
+"Arazinin dışında. Araziyi genişlet ya da içeride bir yer seç.":"Outside your land. Expand the land or pick a spot inside it.",
+"Burası yol, han ya da pazar: yapı konmaz.":"That's a road, the han or the market: nothing can be built there.",
+"Burada başka bir yapı var.":"Another building stands here.",
+"Arazinin kenarı.":"The edge of the land.",
+"Yeni yer seçildi: {0}.":"New spot chosen: {0}.",
+"Arazi genişledi: {0}. halka senin.":"Land expanded: ring {0} is yours.",
+"Hanın arazisi":"The han's land",
+"halka":"ring",
+"{0} × {1} m":"{0} × {1} m",
+"arazin":"your land",
+"sonraki halka":"next ring",
+"Yapıları arazinin içinde istediğin yere koyarsın: Yapılar'da bir yapıya dokun, “Taşı” de, yerini seç. Yollar, han, pazar ve vaha boş kalır.":"You can put buildings anywhere on your land: in Build, tap one, choose “Move” and pick its spot. Roads, the han, the market and the oasis stay clear.",
+"Sonraki halka bütün yönlerde yer açar; bazı büyük yapılar ancak orada sığar.":"The next ring opens room on every side; some big buildings only fit there.",
+"Araziyi genişlet · {0}":"Expand the land · {0}",
+"Bütün arazi senin.":"All the land is yours.",
+"Bu yapı arazine sığmıyor: araziyi genişlet ya da içeride bir yer seç.":"This building doesn't fit on your land: expand the land or pick a spot inside it.",
+"Bu yapının yerinde başka bir yapı var: yeni bir yer seç.":"Another building stands on this one's spot: pick a new spot.",
+"Yerleştir: {0}":"Place: {0}",
+"Burası uygun. Ekrana dokunup yer değiştirebilirsin.":"This spot works. Tap the screen to move it elsewhere.",
+"Buraya koy":"Put it here",
+"Rehber bir şey sezdi":"The guide sensed something",
+"İleride kıpırtı var; pusu olabilir. Yer: {0}.":"Something is moving ahead; it could be an ambush. Place: {0}.",
+"Dolan, yoldan sap":"Go around, leave the road",
+"pusudan büyük ihtimalle kurtulursun":"you'll most likely slip past the ambush",
+"Kervan yoldan saptı; pusunun yanından sessizce geçti.":"The caravan left the road and slipped quietly past the ambush.",
+"Kervan dolandı, ama pusudakiler izini buldu.":"The caravan went around, but the ambushers found its trail.",
+"Devam et":"Keep going",
+"pusu varsa yolunu keser":"if there's an ambush, it blocks the road",
+"Kervan yoluna devam etti.":"The caravan kept going.",
+"Yol kesildi":"The road is blocked",
+"Yolu bir komşu hanın adamları kesti. Yer: {0}. Yolu kesen: {1}.":"A neighbor han's men blocked the road. Place: {0}. Blocked by: {1}.",
+"Yolu bir komşu hanın adamları kesti. Yer: {0}.":"A neighbor han's men blocked the road. Place: {0}.",
+"Yol harcı öde":"Pay the road toll",
+"Harç ödendi; kervan yoluna devam etti.":"The toll was paid; the caravan went on.",
+"Karşı koy":"Fight back",
+"ganimet +{0}":"loot +{0}",
+"Pusu dağıtıldı; geride bıraktıkları kervana kaldı: {0} akçe. Bekçi: {1}.":"The ambush was broken up; what they left behind went to the caravan: {0} akçe. Guard: {1}.",
+"Karşı konamadı; yükün bir kısmı gitti. Bekçi: {0}.":"The fight was lost; part of the load is gone. Guard: {0}.",
+"Bekçisiz kervan karşı koyamadı; yükün bir kısmı gitti.":"With no guard the caravan couldn't fight back; part of the load is gone.",
+"Pusu sezildi":"Ambush sensed",
+"Bu yolda pusu sezildi":"An ambush was sensed on this road",
+"Başka yola gidebilir, kervana güçlü bir bekçi ve rehber koyabilir ya da yine de yollayabilirsin. Rehber pusuyu yolda sezerse kervan dolanabilir.":"You can take another road, give the caravan a strong guard and guide, or send it anyway. If the guide senses the ambush on the road, the caravan can go around it.",
+"Kulede hareket görüldü":"Movement was seen from the tower",
+"Çarşıda söylenti dolaşıyor":"There's a rumor in the bazaar",
+"Dost bir han haber yolladı":"A friendly han sent word",
+"Bir şey sezildi":"Something was sensed",
+"{0}: pusu kurulmuş. Yol: {1} · yer: {2} · {3} daha bekler.":"{0}: an ambush is set. Road: {1} · place: {2} · it waits {3} more.",
+"{0}: pusu izi var. Yol: {1} · yer: {2}.":"{0}: signs of an ambush. Road: {1} · place: {2}.",
+"{0}: bir yolda pusu olabilir. Yol: {1}.":"{0}: there may be an ambush on a road. Road: {1}.",
+"Pusunun arkasında: {0}.":"Behind the ambush: {0}.",
+"Pusun bir kervanı buldu: {0} akçe kazandın, peşin de geri geldi. Yol: {1} · hedef: {2}.":"Your ambush caught a caravan: you won {0} akçe and got your stake back. Road: {1} · target: {2}.",
+"Kervanın bekçisi pusunu dağıttı; peşin gitti. Hedef: {0}.":"The caravan's guard broke up your ambush; your stake is lost. Target: {0}.",
+"Kervan pusunun yanından geçti; peşin geri geldi. Hedef: {0}.":"The caravan slipped past your ambush; your stake came back. Target: {0}.",
+"Pusuna kimse gelmedi; peşin geri geldi. Yol: {0} · hedef: {1}.":"Nobody came by your ambush; your stake came back. Road: {0} · target: {1}.",
+"Pusu bozuldu; peşin geri geldi. Hedef: {0}.":"The ambush fell through; your stake came back. Target: {0}.",
+"<b>Pusu sezildi<\/b> · {0}":"<b>Ambush sensed<\/b> · {0}",
+"Hana pusu artık kurulmuyor; kervanın yoluna kurulur.":"You no longer ambush a han; ambushes are set on a caravan's road.",
+"Bu han o yola son günlerde çıkmadı.":"This han hasn't used that road lately.",
+"Bu hanın yollarında zaten bir pusu var.":"There's already an ambush on this han's roads.",
+"yollarında zaten bir pusu var":"there's already an ambush on its roads",
+"{0}. sezon · Bekçi: {1} · Rehber: {2}":"Season {0} · Guard: {1} · Guide: {2}",
+"Pusun bir kervanla karşılaştı; sonucu bekleniyor. Hedef: {0}.":"Your ambush met a caravan; waiting for the outcome. Target: {0}.",
+"Pusun bekliyor: <span data-left=\"{0}\"><\/span> daha. Yol: {1} · hedef: {2}.":"Your ambush is waiting: <span data-left=\"{0}\"><\/span> more. Road: {1} · target: {2}.",
+"Pusu dağıtıldı":"Ambush broken up",
+"Kervan kurtuldu":"The caravan got away",
+"Pusuya kimse gelmedi":"Nobody came",
+"Pusu bozuldu":"Ambush fell through",
+"Yol pususu":"Road ambush",
+"Hangi yol? Bu hanın son gittiği şehirler:":"Which road? The cities this han went to lately:",
+"Ne kadar gizli?":"How well hidden?",
+"Sade":"Plain",
+"Derin":"Deep",
+"Çok derin":"Very deep",
+"Nerede?":"Where?",
+"Yolun başında":"Early on the road",
+"Şehre yakın":"Near the city",
+"Pusu 12 saat bekler; o yola ilk çıkan kervanı keser. Gizlendikçe kulesi, rehberi ve dostları seni zor sezer; şehre yakın pusuyu rehber geç fark eder. Kervan harç öderse ya da karşı koyamazsa peşin geri gelir ve en çok {0} akçe kazanırsın; bekçisi seni dağıtırsa peşin gider; kimse gelmezse peşin geri gelir.":"The ambush waits 12 hours and stops the first caravan on that road. The better hidden it is, the harder their tower, guide and friends sense you; a guide notices an ambush near the city late. If the caravan pays the toll or loses the fight, your stake comes back and you win up to {0} akçe; if its guard breaks you up, the stake is lost; if nobody comes, the stake comes back.",
+"Bu han son günlerde bir şehre mal satmamış; pusu kuracak yol yok.":"This han hasn't sold in any city lately; there's no road to ambush.",
+"Pusu kuruldu; 12 saat bekler. Yol: {0} · hedef: {1}.":"Ambush set; it waits 12 hours. Road: {0} · target: {1}."
 };/*EN*/
 const I18N_MISS=new Set(),LK=new WeakMap();
 function L(s,...v){
@@ -12632,7 +13019,7 @@ function depart(){
   S.cvs[S.ci].lastS=S.season.n;
   S.trip={route:S.route,members,cost:cv.cost,expect:cv.expect,start:now(),end:now()+cv.dur*MIN/S.speed,crowd:cv.crowd,load:cv.load,long:cv.long,rush:cv.rush,wantS:S.season.n,want:cityWant(S.route)===cv.load&&!S.cvs.some((x,i)=>i!==S.ci&&x.trip&&x.trip.route===S.route&&x.trip.want),fm:Object.fromEntries(Object.values(cv.m).map(c=>[c.id,fatMul(c)]))};
   if(S.w&&!ROUTES[S.route].safe)S.w.lastCity=S.route;
-  scheduleEvents(S.trip);hazDraw(S.trip);if(cv.rush)S.offer=null;if(cv.stake&&S.akce<.3*cv.cost&&booted)toast(L('Kasada pek akçe kalmadı: bu yük kötü giderse peşin ödediğin de gider.'));
+  scheduleEvents(S.trip);hazDraw(S.trip);nbDepart(S.trip);if(cv.rush)S.offer=null;if(cv.stake&&S.akce<.3*cv.cost&&booted)toast(L('Kasada pek akçe kalmadı: bu yük kötü giderse peşin ödediğin de gider.'));
   toast(S.tut&&!S.tut.done?L`Kervan yola çıktı: ${ROUTES[S.route].city}`:L`Kervan ${ROUTES[S.route].city} yoluna çıktı. Erzak: ${fmtN(cv.cost)} akçe.`);
 }
 /* ================= P8: the road's hazards, drawn at departure =================
@@ -12727,7 +13114,7 @@ function resolveTrip(){
   if(team.length)lines.push(['',L`Ekip bu seferden ${xpT} deneyim kazandı${md.xp?` ${L`(yol olaylarından +${md.xp})`}`:''}.`]);xpL.forEach(l=>lines.push(l));
   /* a disaster: the caravan comes home broken (keep under DIS_KEEP), stops for a quarter of the trip (15-90 min) and the member of the hazard
      that hit hardest is hurt for half the usual time; the first six trips are spared. A.rescue pays the erzak again to clear the stop */
-  let dis=null;if(!r.safe&&S.stats.trips>=6&&keep<DIS_KEEP){const hb=HZ?HZK.filter(k=>HZ[k]&&HZ[k].o==='bad'):[],hz=(hb.length?hb:HZK).slice().sort((a,b)=>hb.length?cv.loss[b]-cv.loss[a]:cv.ch[b]*(1-cv.p[b])-cv.ch[a]*(1-cv.p[a]))[0],mem=cv.m[HZROLE[hz]],cvs=S.cvs[S.ci],stop=clamp((t.end-t.start)*.25,15*MIN/S.speed,90*MIN/S.speed);
+  let dis=null;if(!r.safe&&S.stats.trips>=6&&keep/(md.ambF||1)<DIS_KEEP){const hb=HZ?HZK.filter(k=>HZ[k]&&HZ[k].o==='bad'):[],hz=(hb.length?hb:HZK).slice().sort((a,b)=>hb.length?cv.loss[b]-cv.loss[a]:cv.ch[b]*(1-cv.p[b])-cv.ch[a]*(1-cv.p[a]))[0],mem=cv.m[HZROLE[hz]],cvs=S.cvs[S.ci],stop=clamp((t.end-t.start)*.25,15*MIN/S.speed,90*MIN/S.speed);
     cvs.stuck=now()+stop;cvs.stuckC=Math.max(1,t.cost||0);S.stats.dis=(S.stats.dis||0)+1;dis={until:cvs.stuck,cost:cvs.stuckC};lines.unshift(['bad',L`Felaket: kervan dağıldı. Toparlanması ${fmtT(stop)} sürer.`]);
     if(mem&&!isHurt(mem)){mem.hurtUntil=now()+hurtMs()/2/S.speed;mem.hurtWhy=L('Felakette yaralandı.');lines.push(['bad',L`${mem.name} yaralandı; ${perk('sifa')?L('iki'):L('dört')} saat dinlenmesi gerek.`])}}
   S.akce+=profit;led('sefer',profit);S.seasonInc=(S.seasonInc||0)+profit;S.stats.trips++;guildTick('trip',t.route);
@@ -12747,6 +13134,17 @@ const m=(cond,a,b)=>cond?a:b;
 /* 0–2 per trip. Each offers two choices; at least one leans on a caravan member's stats.
    The caravan keeps moving; if it reaches the city first it waits there for the player's answer. */
 const EVENTS={
+ /* round 15, yol pususu: a neighbour's lurk on this road (t.amb, from the server at departure); never drawn by the pool (w 0) */
+ ambs:{title:L('Rehber bir şey sezdi'),w:()=>0,auto:0,
+   t:()=>{const a=S.trip&&S.trip.amb;return L`İleride kıpırtı var; pusu olabilir. Yer: ${a?a.pl:''}.`},
+   o:[{n:L('Dolan, yoldan sap'),fx:t=>({sure:[L('pusudan büyük ihtimalle kurtulursun'),yolF(.25)]}),run:T=>{const a=S.trip.amb;T.slow(.25);if(a&&a.ud<NBC.dodge){a.av=1;return['ok',L('Kervan yoldan saptı; pusunun yanından sessizce geçti.')]}return['bad',L('Kervan dolandı, ama pusudakiler izini buldu.')]}},
+      {n:L('Devam et'),fx:()=>({sure:[L('pusu varsa yolunu keser')]}),run:()=>['',L('Kervan yoluna devam etti.')]}]},
+ ambk:{title:L('Yol kesildi'),w:()=>0,auto:0,
+   t:()=>{const a=S.trip&&S.trip.amb;return a&&a.nm?L`Yolu bir komşu hanın adamları kesti. Yer: ${a.pl}. Yolu kesen: ${HN(a.nm)}.`:L`Yolu bir komşu hanın adamları kesti. Yer: ${a?a.pl:''}.`},
+   o:[{n:L('Yol harcı öde'),fx:t=>{const x=ambFee(t,NBC.toll*LOSE_K);return{cost:[L`${cargo(t,NBC.toll)} gider`,...(x>0?[L`${fmtN(x)} akçe`]:[])]}},run:T=>{const a=S.trip.amb;ambPay(NBC.toll*LOSE_K);T.lose(NBC.toll);S.trip.mods.ambF=1-Math.min(.9,NBC.toll*LOSE_K);if(a){a.o='toll';a.v=Math.round((S.trip.expect||0)*NBC.toll*LOSE_K);nbAmbRep(a)}return['',L('Harç ödendi; kervan yoluna devam etti.')]}},
+      {n:L('Karşı koy'),fx:t=>{const x=ambFee(t,NBC.lose*LOSE_K);return{win:[L`ganimet +${fmtN(Math.round(NBC.loot*tradeAvg()))}`],lose:[L`${cargo(t,NBC.lose)} gider`,...(x>0?[L`${fmtN(x)} akçe`]:[])]}},chk:['bekci','ces+guc',r=>(r.bandit||30)+15],be:.6,
+       run:(T,ok,nm)=>{const a=S.trip.amb;if(ok){const g=Math.round(NBC.loot*tradeAvg());S.akce+=g;led('pusug',g);if(a){a.o='win';nbAmbRep(a)}return['ok',L`Pusu dağıtıldı; geride bıraktıkları kervana kaldı: ${fmtN(g)} akçe. Bekçi: ${nm}.`]}
+         ambPay(NBC.lose*LOSE_K);T.lose(NBC.lose);S.trip.mods.ambF=1-Math.min(.9,NBC.lose*LOSE_K);if(a){a.o='lose';a.v=Math.round((S.trip.expect||0)*NBC.lose*LOSE_K);nbAmbRep(a)}return['bad',nm?L`Karşı konamadı; yükün bir kısmı gitti. Bekçi: ${nm}.`:L('Bekçisiz kervan karşı koyamadı; yükün bir kısmı gitti.')]}}]},
  pusu:{title:L('Pusu'),w:r=>r.bandit>=45?2:r.bandit>0?1:0,
    t:()=>L('Kayalıkların ardından ok sesleri geliyor. Pusu olabilir.'),
    o:[{n:L('Geri dön, uzun geçitten git'),fx:t=>({pay:toll(t,.2),sure:[L('risk yok')]}),run:T=>{const a=T.toll(.2);return['',L`Kervan geri dönüp uzun geçide saptı; kimse ok yemedi. Geçit yolu ${fmtN(a)} akçeye mal oldu.`]}},
@@ -13792,8 +14190,8 @@ function hanParts(){
     :`<div class="empty">${L`Avlu boş. Ömrünü dolduran petler burada dinlenir. Sefere çıkmazlar ama her biri son bir kez damızlık olabilir: soyu emekliyle birlikte kaybolmaz.`}</div>`;
   return{eggs,nest,ups,staff,avlu};
 }
-V.han=()=>{if(BCTX&&!MAPV&&!LISTW&&!HANW){const b=bctxHTML();if(b)return b;BCTX=null}if(MAPV)return LISTW?worldHTML():modeBar('map');if(PLANV)return LISTW?planHTML():modeBar('plan');if(DECOV)return decoBar();return HANW?hanFeed():hanHome()};
-function modeBar(k){const mv=k==='map';return `<div class="gobar mbar"><div class="in"><span class="nx">${mv?L('Çöl haritası'):L('Yapılar')}<b>${winSub(k)}</b></span><button class="btn" data-act="listw">${L`Liste`}</button><button class="btn pri" data-act="${mv?'wmap':'plan'}">${L`Hana dön`}</button></div></div>`}
+V.han=()=>{if(BCTX&&!MAPV&&!LISTW&&!HANW){const b=bctxHTML();if(b)return b;BCTX=null}if(MAPV)return LISTW?worldHTML():modeBar('map');if(PLANV)return PLACEV?placeBar():LISTW?planHTML():modeBar('plan');if(DECOV)return decoBar();return HANW?hanFeed():hanHome()};
+function modeBar(k){const mv=k==='map';return `<div class="gobar mbar${mv?'':' pmb'}"><div class="in"><span class="nx">${mv?L('Çöl haritası'):L('Yapılar')}<b>${winSub(k)}</b></span>${mv?'':`<button class="btn" data-act="landsheet">${L`Arazi`}</button>`}<button class="btn" data-act="listw">${L`Liste`}</button><button class="btn pri" data-act="${mv?'wmap':'plan'}">${L`Hana dön`}</button></div></div>`}
 function hanHome(){const Lq=todoItems(),fd=S.tut&&!S.tut.done?firstDayHTML():'';
   /* round 5: on the first day the coach's step and the yellow button agree: the row the coach points at moves to the front, never past a hot row */
   {const m=fd&&/^\[data-act=(\w+)\]$/.exec(S.tut.q||''),j=m?Lq.findIndex((h,k)=>k<Lq.ready&&h.includes(`data-act="${m[1]}"`)):-1;if(j>0&&!/class="todo hot/.test(Lq[0]))Lq.unshift(...Lq.splice(j,1))}
@@ -13836,6 +14234,7 @@ function todoItems(){
   {const sk=owned().filter(isSick);if(sk.length)add(3,`<button class="todo" data-act="treatall"><b>${sk.length>1?L`${sk.length} hasta pet`:L`Hasta: ${sk[0].name}`}</b><span>${L`Tedavi et · ${fmtN(treatSum(sk))} ak.`}</span></button>`)}
   if(S.threat){const th=S.threat;add(1,`<button class="todo hot" data-act="threat"><b>${L`Gece baskın bekleniyor`}</b><span>${L`<span data-left="${th.at}"></span> sonra`}</span></button>`)}
   if(S.nb&&S.nb.thr){const th=S.nb.thr;add(1,`<button class="todo hot" data-act="nbthr"><b>${L`Pusu geliyor`}</b><span>${L`<span data-left="${th.at}"></span> sonra`}</span></button>`)}
+  if(S.nb&&(S.nb.rum||[]).length){const r=S.nb.rum[0];add(2,`<button class="todo" data-act="nbopen"><b>${L`Pusu sezildi`}</b><span>${ROUTES[r.route]?ROUTES[r.route].city:''}</span></button>`)}
   if(S.nb&&(S.nb.list||[]).some(x=>x.pqIn))add(2,`<button class="todo" data-act="nbopen"><b>${L`Anlaşma teklifi`}</b><span>${L`Komşu hanlar`}</span></button>`);
   /* Ulu Kervan: the chapter end waits to be read; the goal is ready and a caravan is home */
   if(unlocked('ulu')){const U=uluS(),Lq=U.last;if(Lq&&!Lq.seen)add(1,`<button class="todo hot" data-act="uluend"><b>${Lq.ok?L`${uluTitle(Lq.ch)} Akkum Kapısı'na vardı`:L`${uluTitle(Lq.ch)} geri döndü`}</b><span>${Lq.ok?L('Han Kitabı'):L('Sonuç')}</span></button>`);
@@ -14018,11 +14417,15 @@ function plansAllSheet0(){if(!S.planSlots)S.planSlots=S.cvs.map(cv=>({slots:{...
 /* round 3: a once-a-season check before a caravan leaves (per caravan: cv.warnS): a bandit road (bandit >= 30) with no bekçi in the slot or
    covering it, or a second caravan of yours to the same city (it sells at half price). Only on a real screen (REALDOM), so the sim bot never
    waits. Hooked in goNow, A.depart and A.plansgo (sendall goes through the plan window); "Yine de yolla" marks the season and sends. */
-function sendWarn(c){if(!REALDOM)return null;const cv=S.cvs[S.ci],r=ROUTES[S.route];if(!cv||!r||r.safe||cv.warnS===S.season.n)return null;
+function sendWarn(c){if(!REALDOM)return null;const cv=S.cvs[S.ci],r=ROUTES[S.route];if(!cv||!r||r.safe)return null;
+  {const rm=nbRumFor(S.route);if(rm&&cv.warnA!==rm.id)return{bek:false,crowd:false,free:false,amb:rm}}if(cv.warnS===S.season.n)return null;
   const bek=r.bandit>=30&&!c.m.bekci&&!c.cov.bekci,crowd=c.crowd>0;if(!bek&&!crowd)return null;
   const used=new Set(S.cvs.flatMap((x,i)=>i===S.ci?[]:Object.values(x.slots))),free=owned().some(x=>SP[x.sp].role.includes('bekci')&&!x.busy&&!isHurt(x)&&!isGuard(x)&&!used.has(x.id));
   return{bek,crowd,free}}
 function sendWarnSheet(w,via){const r=ROUTES[S.route];
+  if(w.amb)return `<div class="eyebrow">${r.name} → ${r.city}</div><h2 style="margin:0">${L`Bu yolda pusu sezildi`}</h2><p style="margin:0">${nbRumLine(w.amb)}</p>
+   <p class="small muted" style="margin:0">${L`Başka yola gidebilir, kervana güçlü bir bekçi ve rehber koyabilir ya da yine de yollayabilirsin. Rehber pusuyu yolda sezerse kervan dolanabilir.`}</p>
+   <div class="row"><button class="btn pri" style="flex:1" data-act="warnroute">${L('Yolu değiştir')}</button><button class="btn" style="flex:1" data-act="warngo" data-v="${via}">${L('Yine de yolla')}</button></div>`;
   return `<div class="eyebrow">${r.name} → ${r.city}</div><h2 style="margin:0">${w.bek?L('Bekçisiz yola çıkıyorsun'):L('Aynı şehre ikinci kervan')}</h2>
    ${w.bek?`<p style="margin:0">${w.free?L('Bu yolda eşkıya var. Bekçi yoksa kervan soyulabilir. Yine de yolla ya da bir bekçi koy.'):L('Bu yolda eşkıya var. Bekçi yoksa kervan soyulabilir. Boşta bekçin yok: yine de yollayabilir ya da yolu değiştirebilirsin.')}</p>`:''}
    ${w.crowd?`<p style="margin:0">${L('Başka bir kervanın da bu şehre gidiyor: ikincisi yarı fiyat alır.')}</p>`:''}
@@ -14624,7 +15027,7 @@ const XSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6
 const REALDOM=typeof window!=='undefined'&&typeof window.addEventListener==='function';
 let HANW=false,LISTW=false,WTOP=0,BCTX=null;
 /* a tapped building: its name and two or three big buttons where the next-step bar was; the scene stays lit */
-const ICB={info:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#5aa8f0"/><path d="M12 11v6" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.7" fill="#fff"/></svg>',
+const ICB={mv:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3.2 3.4h-2.2v4.1h4.1V7.8l3.4 3.2-3.4 3.2v-2.2h-4.1v4.1h2.2L12 21.5l-3.2-3.4h2.2v-4.1H6.9v2.2L3.5 13l3.4-3.2v2.2h4.1V7.8H8.8z" fill="#ffc23d" stroke="#8a5a14" stroke-width="1.1" stroke-linejoin="round"/></svg>',info:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#5aa8f0"/><path d="M12 11v6" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.7" fill="#fff"/></svg>',
  up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5l6-6 6 6" stroke="#3b1d00" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12.5 6.5L18 12l-5.5 5.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const BGO={'Doğu kanadı':['tab','kervan',L('Kervanlar')],'Batı kanadı':['tab','kervan',L('Kervanlar')],'Kervanbaşı okulu':['tab','kervan',L('Kervanlar')],'Tuz Ambarı':['tab','kervan',L('Kervanlar')],'Kanyon Karakolu':['tab','kervan',L('Kervanlar')],'Sırça Kapı':['tab','kervan',L('Kervanlar')],
@@ -14636,8 +15039,8 @@ function bctxHTML(){const n=BCTX&&BCTX.n;if(!n)return'';let name,sub,main='',hav
     if(c!=null)main=`<button class="bcb pri" data-act="bup" data-k="${k}" ${S.akce<c?'disabled':''}>${ICB.up}<span>${L`Geliştir`}</span><small>${fmtN(c)}</small></button>`}
   else{const x=bldStatus().find(y=>y.n===n);if(!x)return'';name=LN(x.n);have=x.st==='var';sub=have?L('hanında var'):x.st==='next'?L('açık arsa'):L('kilitli');
     if(x.st==='next')main=`<button class="bcb pri" data-act="bbuy" data-k="${x.k}" data-id="${x.id||''}" data-n="${x.n}" ${x.ok?'':'disabled'}>${ICB.up}<span>${L`Yaptır`}</span><small>${fmtN(x.cost)}</small></button>`}
-  const go=have&&BGO[n];
-  return `<div class="bctx"><div class="bcn"><b>${name}</b><span>${sub}</span><button class="bcx" data-act="bctxoff" aria-label="${L`Kapat`}">${XSVG}</button></div><div class="bcr"><button class="bcb" data-act="bsheet" data-n="${n}">${ICB.info}<span>${L`Bilgi`}</span></button>${main}${go?`<button class="bcb" data-act="${go[0]}"${go[1]?` data-tab="${go[1]}"`:''}>${ICB.go}<span>${go[2]}</span></button>`:''}</div></div>`}
+  const go=have&&BGO[n],mv=bMovable(n)?`<button class="bcb" data-act="bplace" data-n="${n}">${ICB.mv}<span>${L`Taşı`}</span></button>`:'';
+  return `<div class="bctx"><div class="bcn"><b>${name}</b><span>${sub}</span><button class="bcx" data-act="bctxoff" aria-label="${L`Kapat`}">${XSVG}</button></div><div class="bcr"><button class="bcb" data-act="bsheet" data-n="${n}">${ICB.info}<span>${L`Bilgi`}</span></button>${main}${mv}${go&&!mv?`<button class="bcb" data-act="${go[0]}"${go[1]?` data-tab="${go[1]}"`:''}>${ICB.go}<span>${go[2]}</span></button>`:''}</div></div>`}
 function vTop(){$('#view').scrollTop=0;WTOP=1}
 /* windows: every tab but Han opens as a game window over the han; Han itself is the scene, and its feed opens as the "Şimdi" window */
 function winKey(){return S.tab!=='han'?S.tab:MAPV?(LISTW?'map':''):PLANV?(LISTW?'plan':''):HANW?'han':''}
@@ -14666,7 +15069,7 @@ function sheetFoot(pn){if(!REALDOM)return;const b=pn.querySelector('.pnb'),f=pn.
 let navG=false;
 function navOpen(){return !$('#sheet').hidden||S.tab!=='han'||!!BCTX||HANW||LISTW||MAPV||PLANV||document.body.classList.contains('follow')}
 function navSync(){if(!REALDOM||typeof history==='undefined')return;try{if(navOpen()&&!navG){history.pushState({akkum:1},'');navG=true}}catch(e){}}
-function navBack(){if(!$('#sheet').hidden)A.close();else if(BCTX)BCTX=null;else if(document.body.classList.contains('follow')&&A.unfollow)A.unfollow();else if(LISTW)LISTW=false;else if(HANW)HANW=false;else if(PLANV)PLANV=false;else if(MAPV)MAPV=false;else if(S.tab!=='han')A.tab({tab:'han'});restoreCi();save();render()}
+function navBack(){if(!$('#sheet').hidden)A.close();else if(PLACEV)A.bplaceoff();else if(BCTX)BCTX=null;else if(document.body.classList.contains('follow')&&A.unfollow)A.unfollow();else if(LISTW)LISTW=false;else if(HANW)HANW=false;else if(PLANV)PLANV=false;else if(MAPV)MAPV=false;else if(S.tab!=='han')A.tab({tab:'han'});restoreCi();save();render()}
 if(REALDOM)document.addEventListener('click',e=>{if(PAYON&&e.target.closest&&e.target.closest('#pay'))PAYON.until=0},true);
 if(REALDOM){window.addEventListener('popstate',()=>{navG=false;if(navOpen())navBack()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navOpen()){e.preventDefault();navBack()}})}
 /* desktop: a wide landscape screen docks the tab windows on the right, keeps the scene live beside them and turns the nav into a rail;
@@ -14712,7 +15115,7 @@ function stageHTML(){
   const sub2=mv?L`${S.w?S.w.hans.length:0} rakip han · ${wCities().length} şehir`:pv?L`${BUILD.filter(bBuilt).length}/${BUILD.length} yapı · ${Object.keys(S.wings).length}/${WING_ORDER.length} kanat`:sub;
   return `<div class="stage"><div class="shud"><button class="sch" data-act="season" aria-label="${L`Mevsim: ${s.n}, ${S.season.n}. sezon${kitOn()?L(', kıtlık'):''}`}"><span class="si">${SEASON_IC[s.id]||''}</span><span>${S.tut&&!S.tut.done?`<b>${L`${S.season.n}. sezon`}</b><small><span data-left="${S.season.end}"></span></small>`:`<b>${s.n}</b><small>${kitOn()?`<em class="kit">${L`Kıtlık`}</em>`:L`${S.season.n}. sezon`} · <span data-left="${S.season.end}"></span></small>`}</span></button><div class="sbtns">${t==='han'||DESK?`<button class="sch tool${pv?' on':''}" data-act="plan" aria-pressed="${pv}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 9L4 16l4 4 7-7"/></svg></span><b>${L`Yapılar`}</b></button>${true?`<button class="sch tool${mv?' on':''}" data-act="wmap" aria-pressed="${mv}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><b>${L`Harita`}</b></button>`:''}`:''}<button class="sch round" data-act="ses" aria-pressed="${sesOn()}" aria-label="${sesOn()?L('Sesi kapat'):L('Sesi aç')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${sesOn()?'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg></button></div></div>${loc?`<div class="sloc"><span class="eyebrow">${loc[1]}</span><b>${loc[0]}</b>${sub2?`<span>${sub2}</span>`:''}</div>`:''}</div>`;
 }
-function render(){if(S.tab!=='han'){PLANV=false;MAPV=false;DECOV=false;DECOPICK=null;DECOSEL=null}document.body.classList.toggle('decov',!!DECOV);document.body.dataset.tab=S.tab;document.body.classList.toggle('planv',!!PLANV);document.body.classList.toggle('mapv',!!MAPV);BARMAX=Math.max(130,...Object.values(S.cr).flatMap(c=>Object.values(eff(c))));
+function render(){if(S.tab!=='han'){PLANV=false;MAPV=false;DECOV=false;DECOPICK=null;DECOSEL=null}if(!PLANV)PLACEV=null;document.body.classList.toggle('decov',!!DECOV);document.body.dataset.tab=S.tab;document.body.classList.toggle('planv',!!PLANV);document.body.classList.toggle('mapv',!!MAPV);BARMAX=Math.max(130,...Object.values(S.cr).flatMap(c=>Object.values(eff(c))));
   $('#akce').classList.toggle('debt',S.debt>0);$('#akce span').textContent=S.akce>=1e6?(S.akce/1e6).toFixed(2).replace('.',DECS)+L(' Mn'):fmtN(S.akce);
   $('#ahir').textContent=S.akce>=1e6?`${owned().length}/${ahirCap()}`:L`Ahır ${owned().length}/${ahirCap()}`;
   $('#speed').textContent=`×${S.speed}`;
@@ -14893,7 +15296,7 @@ const A={
   slotclear:d=>{S.slots[d.s]=null;closeSheet()},
   depart:()=>{const c=caravan(S.route,false),sw=sendWarn(c);if(sw){sheet(sendWarnSheet(sw,'dep'));return'keep'}const nw=nightAsk(c);if(nw){sheet(nightSheet(nw,'dep'));return'keep'}depart();S.tab='han'},
   nightgo:d=>{S.long=+d.l?1:0;if(d.v==='go'){goNow(true);if(S.trip)S.tab='han';return}closeSheet();if(caravan(S.route,false).ok){depart();S.tab='han'}},
-  warngo:d=>{if(d.v==='plans'){(d.is||'').split(',').forEach(i=>{const cv=S.cvs[+i];if(cv)cv.warnS=S.season.n});return A.plansgo({ok:1})}const cv=S.cvs[S.ci];if(cv)cv.warnS=S.season.n;if(d.v==='go'){goNow();if(S.trip)S.tab='han';return}return A.depart()},
+  warngo:d=>{if(d.v==='plans'){(d.is||'').split(',').forEach(i=>{const cv=S.cvs[+i];if(cv)cv.warnS=S.season.n});return A.plansgo({ok:1})}const cv=S.cvs[S.ci];if(cv){cv.warnS=S.season.n;const rm=nbRumFor(S.route);if(rm)cv.warnA=rm.id}if(d.v==='go'){goNow();if(S.trip)S.tab='han';return}return A.depart()},
   warnbek:()=>{S.tab='kervan';sheet(slotSheet('bekci'));return'keep'},
   warnroute:()=>{closeSheet();S.tab='kervan'},
   warnplan:()=>{sheet(plansAllSheet());return'keep'},
@@ -14966,14 +15369,33 @@ const JRN={
 const JRN_FAR=[[L('Yıldız Kuyusu'),'well'],[L('Kırık Minare'),'ruin'],[L('Rüzgâr Taşları'),'cairns'],[L('Ay Çukuru'),'craters'],[L('Hurma Vahası'),'grove'],[L('Kızıl Kemer'),'arch'],[L('Göçer Obası'),'tents'],[L('Tuz Kuyusu'),'salt']];
 const jrnList=id=>{if(JRN[id])return JRN[id];let h=7;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;const o=[];for(let i=0;i<5;i++)o.push([(i+1)/6,...JRN_FAR[(h+i*3)%JRN_FAR.length]]);return o};
 /* where a caravan is on its road: s metres from the han (out, then back), L metres to the city, the places, the last passed and the next */
-const jrnOf=(t,nw)=>{const T=Math.max(1,t.end-t.start)/1000,Th=T/2;if(Th<JSHORT)return null;const e=Math.min(1,Math.max(0,(nw-t.start)/1000/T))*T,out=e<Th,L_=JPACE*Th,s=out?JPACE*e:Math.max(0,JPACE*(T-e)),ls=jrnList(t.route);
-  let cur=-1,nx=-1;if(out){for(let i=0;i<ls.length;i++){if(ls[i][0]*L_<=s)cur=i;else{nx=i;break}}}else{for(let i=ls.length-1;i>=0;i--){if(ls[i][0]*L_>=s)cur=i;else{nx=i;break}}}
-  return{out,s,L:L_,u:s/L_,ls,cur,nx}};
+/* round 16 (the owner: following was not fun; game designer): the caravan stops at each place for a rest (JDW s, at most a quarter of the
+   leg in all) and walks a little faster between, so the road and the trip time stay; dw is the rest's progress (0..1, -1 walking), di its place */
+const JDW=85;
+const jrnOf=(t,nw)=>{const T=Math.max(1,t.end-t.start)/1000,Th=T/2;if(Th<JSHORT)return null;const e=Math.min(1,Math.max(0,(nw-t.start)/1000/T))*T,out=e<Th,L_=JPACE*Th,ls=jrnList(t.route),n=ls.length;
+  const Dw=Math.min(JDW,.25*Th/Math.max(1,n)),v=L_/(Th-n*Dw),pos=i=>out?ls[i][0]*L_:L_-ls[n-1-i][0]*L_;      // a place's distance along this leg
+  let x=out?e:e-Th,d=0,dw=-1,di=-1;
+  for(let i=0;i<=n;i++){const p=i<n?pos(i):L_,ar=(p-(i?pos(i-1):0))/v;if(i===n||x<ar){d=(i?pos(i-1):0)+Math.min(x,ar)*v;break}x-=ar;if(x<Dw){d=p;dw=x/Dw;di=out?i:n-1-i;break}x-=Dw}
+  d=Math.min(L_,d);const s=out?d:Math.max(0,L_-d);
+  let cur=-1,nx=-1;if(out){for(let i=0;i<n;i++){if(ls[i][0]*L_<=s)cur=i;else{nx=i;break}}}else{for(let i=n-1;i>=0;i--){if(ls[i][0]*L_>=s)cur=i;else{nx=i;break}}}
+  if(dw>=0){cur=di;nx=out?(di+1<n?di+1:-1):(di-1>=0?di-1:-1)}
+  return{out,s,L:L_,u:s/L_,ls,cur,nx,dw,di,dl:dw>=0?Math.round((1-dw)*Dw):0,v}};
 /* the follow panel's line: the place they are at (within 120 m), and the next one with its countdown (the city on the way out, the han back) */
 const jrnHTML=t=>{const j=jrnOf(t,now());if(!j)return'';const r=(typeof tripRN==='function'?tripRN(t):ROUTES[t.route])||{},near=j.ls.find(c=>Math.abs(c[0]*j.L-j.s)<120),nxs=j.nx>=0?j.ls[j.nx][0]*j.L:j.out?j.L:0,d=Math.abs(nxs-j.s);
-  const nxn=j.nx>=0?j.ls[j.nx][1]:j.out?(r.city||''):L('Han'),tz=Math.round((now()+d/JPACE*1000)/5000)*5000;
+  const nxn=j.nx>=0?j.ls[j.nx][1]:j.out?(r.city||''):L('Han'),tz=Math.round((now()+(j.dl+d/(j.v||JPACE))*1000)/5000)*5000;
+  if(j.dw>=0)return `<span class="fpl small"><b>${L`Mola: ${j.ls[j.di][1]}`}</b> · ${L`Sırada: ${nxn}`} · <span data-left="${tz}"></span></span>`;
   if(!near&&d<=130)return'';
   return `<span class="fpl small">${near?`<b>${L`Şu an: ${near[1]}`}</b>`:''}${near&&d>130?' · ':''}${d>130?`${L`Sırada: ${nxn}`} · <span data-left="${tz}"></span>`:''}</span>`};
+/* round 16: tapping a pet while following its caravan: it does its skill and says one line by its role and what the caravan is doing
+   (resting at a place, on the way out, on the way back); picked by the minute so two taps in a row may differ. UI only. */
+const PQUIP={
+ rehber:[L('Rüzgâr dönüyor; ben yolu bulurum.'),L('Bu taşları geçen sefer de gördüm.'),L('Kestirmeyi biliyorum, bana güvenin.')],
+ yuk:[L('Yük ağır ama sırtım geniş.'),L('Bir sandık daha olsa onu da taşırdım.'),L('Şehirde bu mallar iyi para eder.')],
+ bekci:[L('Kayalıkların ardına göz kulak oluyorum.'),L('Kimse bu kervana yaklaşamaz.'),L('Gece nöbeti benden.')],
+ sucu:[L('Kumun altında su kokusu var.'),L('Matarayı bitirmeyin, kuyu uzak.'),L('Burada bir pınar olmalı.')]};
+const PQREST=[L('Biraz soluklanalım.'),L('Şuraya bir bakın!'),L('Burası güzel yer.')],PQBACK=[L('Han göründü mü?'),L('Eve dönüş hep daha kısa gelir.')];
+const petQuip=c=>{if(!c)return'';const cv=S.cvs.find(x=>x.trip&&Object.values(x.trip.members||{}).includes(c.id));if(!cv)return'';const t=cv.trip,sl=Object.keys(t.members).find(k=>t.members[k]===c.id),rl=(SLOTS.find(x=>x[0]===sl)||[])[1],j=jrnOf(t,now()),m=Math.floor(now()/60000)+c.id;
+  const ls=j&&j.dw>=0?PQREST:j&&!j.out&&m%2?PQBACK:PQUIP[rl]||PQREST;return `${c.name}: ${ls[m%ls.length]}`};
 /* watching a caravan: the scene's camera follows it down the road, the panel tells what happens */
 A.wclose=()=>{if(S.tab!=='han')A.tab({tab:'han'});else if(LISTW)LISTW=false;else HANW=false};
 A.listw=()=>{LISTW=true;BCTX=null;WTOP=1};
@@ -15226,6 +15648,7 @@ function advance(){const gch=guestTick();
     S.cvs.forEach((cv,i)=>{const t=cv.trip;if(!t)return;
       if(t.ev)due(t.ev.at+12*HOUR/S.speed,()=>{S.ci=i;const arr=t.arrived;answerEvent(autoPick(i),true);if(arr){resolveTrip();away.trips++}});
       if(t.arrived)return;
+      if(t.amb&&!t.amb.done&&!t.ev){const a=t.amb;if(a.sc&&!a.sd)due(a.sc,()=>{S.ci=i;a.sd=1;t.ev={id:'ambs',at:now()}});else due(a.at,()=>{S.ci=i;a.done=1;if(a.av){a.o='dodge';nbAmbRep(a)}else t.ev={id:'ambk',at:now()}})}
       if(!t.ev&&t.evq&&t.evq.length)due(t.evq[0],()=>{S.ci=i;t.evq.shift();fireEvent()});
       due(t.end,()=>{S.ci=i;if(t.ev){t.arrived=true;t.evq=[];away.events++}else{resolveTrip();away.trips++}})});
     if(S.w)S.w.hans.forEach(h=>h.cv.forEach(cv=>due(cv.st==='go'?cv.m:cv.e,()=>wStep(h,cv))));
@@ -15342,6 +15765,84 @@ function tick(){
   }
   save();render();payTick();
 }
+
+/* ================= YERLEŞİM VE ARAZİ =================
+   Round 14 (the owner: "I didn't like the building part at all; something like the base-building games; isn't our area too narrow?";
+   game designer and technical artist). A 4 m grid over the flat ground round the han (GRID: x -58..54, z -70..74). The han, its two
+   wings and dome court, the three road wings (ambar, karakol, kapı), the gate avenue with the caravans' line, the stalls, the roads and
+   the oasis are fixed (gMask). The other 16 buildings (FOOT, their boxes as the paper builders draw them) can stand on any free cells of
+   the land the han owns: three nested rectangles (LAND), the first owned from the start, the next bought (landPrice, ledger 'yapi').
+   S.bpos[name] = {i, j}, the cell of a moved building's north-west corner; absent = its old place, so old saves, the sim and RENDERHASH are
+   unchanged (no migrate() default on purpose). S.land is the bought level; landLvl() also counts what the built buildings already need.
+   Rules: A.bmove checks bOkAt (grid, land, mask, other buildings). The land only gates the buttons (A.bbuy asks for a free place inside the
+   land before building): A.exp and the sim bot are untouched. The scene (module) moves each building by its offset and draws the grid. */
+const GRID={x0:-58,z0:-70,c:4,nx:28,nz:36};
+const FOOT={'Lonca odası':[-31.85,30.15,-20.15,39.2],'Rasathane':[22,-45,32,-35],'Hamam':[-37.2,-27.2,-24.8,-15.693],'Gözcü kulesi':[-29.2391,-43.2391,-22.7609,-36.7609],
+  'Elçilik':[21.15,30.15,31,39.07],'Göç defteri':[-50.5348,-19.3425,-37.4652,-4.4],'Yarış locası':[-39.6,53.48,-12.4,72.8],'Altın ocağı':[29.0056,-23.2,36.7,-15.1979],
+  'Soy kütüğü':[-10.8,29.2,-7.2,33.35],'Damızlık ağılı':[-48.29,3.11,-35.71,12.92],'Soy sarayı':[-9.72,-49.35,9.72,-36.3],'Bedesten':[19.65,62.15,36.35,70.9237],
+  'Bilgeler odası':[-18,-48,-10,-39.55],'Açık artırma evi':[42.05,60.05,49.95,68.7],'Kervanbaşı okulu':[-50.08,27,-37.85,42.68]};
+const LAND=[[-42,-46,42,46],[-50,-58,50,62],[-58,-70,54,74]],LANDP=[0,.5,1.2];
+const GROADS=[[[0,24],[0,46],[-16,52],[-40,52],[-58,40],[-70,20]],[[-58,40],[-62,10],[-66,-30],[-70,-80]],[[0,46],[16,52],[40,52],[58,40],[66,14],[72,-20]],[[58,40],[64,10],[58,-40],[46,-110]]];
+const GWING=[[37.8,-5.5,51.13,6.02],[-58,13,-48,20.8],[58.4,21.44,71.6,26.56]];
+let GMASK=null;
+const gCell=(i,j)=>[GRID.x0+GRID.c*(i+.5),GRID.z0+GRID.c*(j+.5)];
+const segDist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
+/* 1 = never buildable: the han and its wings, the gate avenue and the caravans' line, the stalls, the oasis, the road wings, the roads */
+const gMask=()=>{if(GMASK)return GMASK;const m=new Uint8Array(GRID.nx*GRID.nz);
+  for(let j=0;j<GRID.nz;j++)for(let i=0;i<GRID.nx;i++){const [x,z]=gCell(i,j);
+    m[i+j*GRID.nx]=(x>-35&&x<35&&z>-35&&z<26)||(x>-20&&x<20&&z>=26&&z<51)||(x>15&&x<46&&z>42&&z<62)||Math.hypot(x+56,z-68)<14
+      ||GWING.some(b=>x>b[0]-3&&x<b[2]+3&&z>b[1]-3&&z<b[3]+3)||GROADS.some(l=>l.some((p,k)=>k&&segDist(x,z,l[k-1],p)<7))?1:0}
+  return GMASK=m};
+const bMovable=k=>!!FOOT[k];
+/* a building's box now: its old one, or the same size from its cell */
+const bBox=k=>{const f=FOOT[k];if(!f)return null;const p=S.bpos&&S.bpos[k];if(!p)return f.slice();const x=GRID.x0+GRID.c*p.i,z=GRID.z0+GRID.c*p.j;return[x,z,x+f[2]-f[0],z+f[3]-f[1]]};
+const bSize=k=>{const f=FOOT[k];return[Math.ceil((f[2]-f[0])/GRID.c-1e-6),Math.ceil((f[3]-f[1])/GRID.c-1e-6)]};
+const boxCells=b=>{const c=GRID.c,out=[],i0=Math.floor((b[0]-GRID.x0)/c+1e-6),i1=Math.ceil((b[2]-GRID.x0)/c-1e-6)-1,j0=Math.floor((b[1]-GRID.z0)/c+1e-6),j1=Math.ceil((b[3]-GRID.z0)/c-1e-6)-1;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(i>=0&&j>=0&&i<GRID.nx&&j<GRID.nz)out.push(i+j*GRID.nx);return out};
+/* cells taken by every other building that stands or has a chosen place */
+const bOcc=skip=>{const o=new Set();for(const k in FOOT){if(k===skip||!(S.built&&S.built[k])&&!(S.bpos&&S.bpos[k]))continue;boxCells(bBox(k)).forEach(c=>o.add(c))}return o};
+/* other buildings' boxes, and whether two boxes overlap (the grid colours cells, but buildings are judged by their real boxes,
+   so two old places that share a cell do not clash; touching is allowed) */
+const bOthers=skip=>Object.keys(FOOT).filter(k=>k!==skip&&((S.built&&S.built[k])||(S.bpos&&S.bpos[k]))).map(bBox);
+const boxHit=(a,b,g=0)=>a[0]<b[2]+g&&a[2]>b[0]-g&&a[1]<b[3]+g&&a[3]>b[1]-g;
+const inLand=(b,L,tol=0)=>b[0]>=L[0]-tol&&b[1]>=L[1]-tol&&b[2]<=L[2]+tol&&b[3]<=L[3]+tol;
+const landNeed=()=>{let n=0;for(const k in FOOT)if(S.built&&S.built[k]){const b=bBox(k);let l=0;while(l<LAND.length-1&&!inLand(b,LAND[l],1))l++;n=Math.max(n,l)}return n};
+const landLvl=()=>Math.min(LAND.length-1,Math.max(S.land||0,landNeed()));
+const landPrice=()=>{const l=landLvl()+1;return l<LAND.length?Math.round(LANDP[l]*tradeAvg()/100)*100:0};
+/* '' = the building fits at cell i,j; else why not: grid (off the grid), land (outside the han's land), mask (a road, the han, the stalls...), occ (another building) */
+const bOkAt=(k,i,j)=>{if(!FOOT[k])return'fixed';const [ni,nj]=bSize(k);if(i<0||j<0||i+ni>GRID.nx||j+nj>GRID.nz)return'grid';
+  const L=LAND[landLvl()],m=gMask(),f=FOOT[k],x0=GRID.x0+GRID.c*i,z0=GRID.z0+GRID.c*j,bx=[x0,z0,x0+f[2]-f[0],z0+f[3]-f[1]];let why='';
+  for(let jj=j;jj<j+nj&&!why;jj++)for(let ii=i;ii<i+ni;ii++){const c=ii+jj*GRID.nx,[x,z]=gCell(ii,jj);if(x<L[0]||x>L[2]||z<L[1]||z>L[3]){why='land';break}if(m[c]){why='mask';break}}
+  return why||(bOthers(k).some(b=>boxHit(bx,b))?'occ':'')};
+/* can the building be built where it stands now (its old place needs only the land and no other building on it) */
+const bSpotWhy=k=>{if(!FOOT[k])return'';const p=S.bpos&&S.bpos[k];if(p)return bOkAt(k,p.i,p.j);const b=bBox(k);if(!inLand(b,LAND[landLvl()],1))return'land';
+  return bOthers(k).some(o=>boxHit(b,o))?'occ':''};
+const bCellOf=k=>{const b=bBox(k);return[Math.round((b[0]-GRID.x0)/GRID.c),Math.round((b[1]-GRID.z0)/GRID.c)]};
+const bWhyTxt=w=>({land:L('Arazinin dışında. Araziyi genişlet ya da içeride bir yer seç.'),mask:L('Burası yol, han ya da pazar: yapı konmaz.'),occ:L('Burada başka bir yapı var.'),grid:L('Arazinin kenarı.')})[w]||'';
+/* placing: PLACEV = {k, i, j, buy} while the player picks a spot in the build view */
+let PLACEV=null;
+A.bmove=d=>{const k=d.k,i=+d.i,j=+d.j;if(!FOOT[k]||bOkAt(k,i,j))return'keep';S.bpos=S.bpos||{};S.bpos[k]={i,j}};
+A.bplace=d=>{const k=d.n;if(!FOOT[k])return'keep';const [i,j]=bCellOf(k);PLACEV={k,i,j,buy:d.buy?1:0,def:S.bpos&&S.bpos[k]?0:1};PLANV=true;MAPV=false;LISTW=false;HANW=false;BCTX=null;S.tab='han';closeSheet()};
+A.bpick=d=>{if(!PLACEV)return'keep';const f=FOOT[PLACEV.k],w=f[2]-f[0],dd=f[3]-f[1];PLACEV.i=Math.round((+d.x-w/2-GRID.x0)/GRID.c);PLACEV.j=Math.round((+d.z-dd/2-GRID.z0)/GRID.c);PLACEV.def=0};
+A.bnudge=d=>{if(!PLACEV)return'keep';PLACEV.i+=+d.di||0;PLACEV.j+=+d.dj||0;PLACEV.def=0};
+/* why the place being chosen does not work: its old place (def) needs only the land and no other building on it */
+const placeWhy=P=>P.def?bSpotWhy(P.k):bOkAt(P.k,P.i,P.j);
+A.bplaceok=()=>{const P=PLACEV;if(!P)return'keep';const w=placeWhy(P);if(w){toast(bWhyTxt(w));return'keep'}if(!P.def)A.bmove({k:P.k,i:P.i,j:P.j});PLACEV=null;BCTX={n:P.k};
+  toast(L`Yeni yer seçildi: ${LN(P.k)}.`)};
+A.bplaceoff=()=>{const P=PLACEV;PLACEV=null;if(P)BCTX={n:P.k}};
+A.landsheet=()=>{sheet(landSheet());return'keep'};
+A.landbuy=()=>{const p=landPrice(),l=landLvl();if(!p)return'keep';if(S.akce<p){toast(L('Kasada yeterli akçe yok.'));return'keep'}S.akce-=p;led('yapi',-p);S.land=l+1;closeSheet();
+  toast(L`Arazi genişledi: ${l+2}. halka senin.`)};
+const landSheet=()=>{const l=landLvl(),p=landPrice(),L0=LAND[l],w=L0[2]-L0[0],d=L0[3]-L0[1];
+  return `<div class="eyebrow">${L`Yapılar`}</div><h2 style="margin:0">${L`Hanın arazisi`}</h2>
+   <div class="stg">${stt(`${l+1}/${LAND.length}`,L('halka'))}${stt(L`${w} × ${d} m`,L('arazin'))}${p?stt(fmtN(p),L('sonraki halka'),S.akce>=p?'':'down'):''}</div>
+   <p style="margin:0">${L`Yapıları arazinin içinde istediğin yere koyarsın: Yapılar'da bir yapıya dokun, “Taşı” de, yerini seç. Yollar, han, pazar ve vaha boş kalır.`}</p>
+   ${p?`<p class="small muted" style="margin:0">${L`Sonraki halka bütün yönlerde yer açar; bazı büyük yapılar ancak orada sığar.`}</p><div class="row"><button class="btn pri" data-act="landbuy" ${S.akce>=p?'':'disabled'}>${L`Araziyi genişlet · ${fmtN(p)}`}</button></div>`:`<p class="small muted" style="margin:0">${L`Bütün arazi senin.`}</p>`}`};
+/* the buttons that build ask for a free place inside the land first (the page only: A.exp itself, the rule the sim bot uses, is unchanged) */
+{const _exp=A.exp;A.exp=d=>{if(REALDOM&&d&&d.k==='bld'){const x=d.n?bldOffer(d.n):nextBld(),w=x&&bSpotWhy(x.n);
+  if(w){A.bplace({n:x.n,buy:1});toast(w==='land'?L('Bu yapı arazine sığmıyor: araziyi genişlet ya da içeride bir yer seç.'):L('Bu yapının yerinde başka bir yapı var: yeni bir yer seç.'));return}}return _exp(d)}}
+const placeBar=()=>{const P=PLACEV;if(!P)return'';const w=placeWhy(P);
+  return `<div class="gobar mbar pbar"><div class="in"><span class="nx">${L`Yerleştir: ${LN(P.k)}`}<b>${w?bWhyTxt(w):L('Burası uygun. Ekrana dokunup yer değiştirebilirsin.')}</b></span>${w==='land'&&landPrice()?`<button class="btn" data-act="landsheet">${L`Arazi`}</button>`:''}<button class="btn" data-act="bplaceoff">${L`Vazgeç`}</button><button class="btn pri" data-act="bplaceok" ${w?'disabled':''}>${L`Buraya koy`}</button></div></div>`};
 
 /* ================= SAVE TRANSFER =================
    The only save is localStorage['akkum-v1'] in this browser. Defter -> Han kayıtları exports it as a file or as a code
@@ -15484,7 +15985,39 @@ A.kodpush=()=>{if(!REALDOM||!KOD)return'keep';KODC=null;closeSheet();kodUp(false
    the sim and RENDERHASH are unchanged). Events from the inbox wait in S.nb.q and are applied once each, in time order, by
    nbApply() at the end of advance(), so a closed game catches up like every other rule. The network side (nbSync from tick(),
    every NBC.gap) needs REALDOM. */
-const NBC={stake:.05,stakeRv:.03,bounty:.05,rvX:1.5,cap:.05,loss:.1,lossF:.25,gift:.01,minN:8,gap:2*MIN};
+const NBC={floor:.6,feeV:.0015,stake:.05,stakeRv:.03,bounty:.05,rvX:1.5,cap:.05,loss:.1,lossF:.25,gift:.01,minN:8,gap:2*MIN,
+  depthC:[0,.5,1.2],farC:.3,toll:.08,lose:.2,loot:.01,dodge:.7};
+let NBAMB=null;
+/* ---- round 15, yol pususu (the owner: "raid the caravan, not the han"; game designer's detection spec). A lurk waits 12 h on a road a
+   neighbour sold on lately, at a journey place (f = its share of the road's outbound places). Sensing is layered and never certain: before
+   departure the han's Gözcü kulesi (by where it stands: nbCover), the friendship of that road's city and friendly neighbours give the
+   server's rumours (S.nb.rum, grades 1 road, 2 place, 3 place and hour); on the road the caravan's rehber and bekçi may sense it a place
+   earlier (EVENTS.ambs: dodge 70%). The meeting is EVENTS.ambk (toll 12% of the load, or fight: 30% lost or a small loot). The server
+   holds the attacker's concealment and every roll; nbDepart asks it when a caravan leaves and freezes t.amb; the result goes back in the
+   next sync (S.nb.ambq). Akçe never moves between players; the attacker's stake and bounty are its own. ---- */
+const nbAmbStake=(rv,d,f)=>Math.round((rv?NBC.stakeRv:NBC.stake)*tradeAvg()*(1+(NBC.depthC[d]||0)+(f?NBC.farC:0)));
+const NBWEST=['koy','kizil','kanyon'];
+/* how well the han's Gözcü kulesi covers a road: by the angle between the tower and the road's exit seen from the han's centre, and its distance */
+const nbCover=id=>{if(!(S.built&&S.built['Gözcü kulesi'])||typeof bBox!=='function')return 0;const b=bBox('Gözcü kulesi'),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2+5,
+  e=NBWEST.includes(id)?[-58,45]:[58,45],a1=Math.atan2(z,x),a2=Math.atan2(e[1],e[0]);let dA=Math.abs(a1-a2)*180/Math.PI;if(dA>180)dA=360-dA;
+  return Math.round(clamp(1.15-dA/120,.25,1)*(.8+.2*Math.min(1,Math.hypot(x,z)/60))*100)/100};
+const nbBest=(role,k)=>Math.max(0,...owned().filter(c=>SP[c.sp].role.includes(role)).map(c=>eff(c)[k]));
+const nbRumFor=id=>S.nb&&(S.nb.rum||[]).find(r=>r.route===id);
+const nbRumLine=r=>{const R_=ROUTES[r.route],city=R_?R_.city:r.route,src={tower:L('Kulede hareket görüldü'),city:L('Çarşıda söylenti dolaşıyor'),friend:L('Dost bir han haber yolladı')}[r.src]||L('Bir şey sezildi');
+  const ls=typeof jrnList==='function'?jrnList(r.route):[],pl=r.f!=null&&ls.length?ls[Math.min(ls.length-1,Math.floor(r.f*ls.length))][1]:'';
+  const base=r.g>=3&&pl&&r.until?L`${src}: pusu kurulmuş. Yol: ${city} · yer: ${pl} · ${fmtT(Math.max(0,r.until-Date.now()))} daha bekler.`:r.g>=2&&pl?L`${src}: pusu izi var. Yol: ${city} · yer: ${pl}.`:L`${src}: bir yolda pusu olabilir. Yol: ${city}.`;
+  return r.who?base+' '+L`Pusunun arkasında: ${HN(r.who)}.`:base};
+/* a caravan leaves: ask the server whether a lurk waits on its road (the page only; the sim and a game without neighbours never ask) */
+const nbDepart=t=>{if(!REALDOM||!nbOn()||!KOD||!kodUrl()||!t||t.ulu||!ROUTES[t.route]||ROUTES[t.route].safe||typeof jrnOf!=='function'||!jrnOf(t,t.start))return;
+  const m=k=>S.cr[t.members&&t.members[k]],rr=m('rehber')?eff(m('rehber')).hiz:0,bc=m('bekci')?eff(m('bekci')).ces:0;
+  nbPost('nbdep',{route:t.route,start:t.start,end:t.end,rr,bc}).then(({s,j})=>{const a=s===200&&j&&j.amb;if(!a||!S.cvs.some(cv=>cv.trip===t)||t.arrived)return;
+    const ls=jrnList(t.route),ix=Math.min(ls.length-1,Math.floor((+a.f||0)*ls.length)),half=(t.end-t.start)/2;
+    t.amb={id:a.id,nm:a.nm||'',p:a.p||'',rv:a.rv?1:0,pl:ls[ix][1],at:Math.max(now()+2000,Math.round(t.start+half*ls[ix][0])),sc:a.scout&&ix>=1?Math.max(now()+1000,Math.round(t.start+half*ls[ix-1][0])):0,ud:+a.ud||0,o:'',v:0};
+    save()}).catch(()=>{})};
+/* a hit on a small trip still stings a little: a burned fee up to NBC.feeV × tradeAvg, less what the load lost, only from the kasa above the reserve (economy designer) */
+const ambFee=(t,f)=>{const ta=tradeAvg(),lost=Math.round((t.expect||0)*f);return Math.max(0,Math.min(Math.round(NBC.feeV*ta)-lost,Math.round(S.akce-.6*ta)))};
+const ambPay=f=>{const x=ambFee(S.trip,f);if(x>0){S.akce-=x;led('pusu',-x)}return x};
+const nbAmbRep=a=>{if(!S.nb||!a)return;(S.nb.ambq=S.nb.ambq||[]).push({id:a.id,o:a.o,v:a.v||0})};
 let NBBUSY=0,NBERR=0,NBT=0;
 const nbNew=me=>({on:1,p:me.p,nm:me.nm,list:[],q:[],done:[],pend:[],thr:null,out:null,last:null,sh:0,mu:0,sent:0,at:0,rt:[],cue:{}});
 const nbOn=()=>!!(S&&S.nb&&S.nb.on);
@@ -15492,7 +16025,10 @@ const nbMax=()=>Math.round(Math.min(NBC.loss*tradeAvg(),NBC.lossF*raidExp()));
 const nbStake=rv=>Math.round((rv?NBC.stakeRv:NBC.stake)*tradeAvg());
 const nbGiftC=()=>Math.round(NBC.gift*tradeAvg());
 const nbWho=x=>x&&x.nm?HN(x.nm):L('bir komşu han');
-const nbLine=r=>{const nm=nbWho(r);if(r.side==='v')return r.r==='hit'?(r.y?L`Pusu seni buldu: ${fmtN(r.x)} akçe gitti; sigorta ${fmtN(r.y)} akçe ödedi. Pusucu: ${nm}.`:L`Pusu seni buldu: ${fmtN(r.x)} akçe gitti. Pusucu: ${nm}.`)
+const nbLine=r=>{const nm=nbWho(r);if(r.kind==='amb'){const city=ROUTES[r.route]?ROUTES[r.route].city:'';
+    return r.r==='hit'?L`Pusun bir kervanı buldu: ${fmtN(r.x)} akçe kazandın, peşin de geri geldi. Yol: ${city} · hedef: ${nm}.`:r.r==='repel'?L`Kervanın bekçisi pusunu dağıttı; peşin gitti. Hedef: ${nm}.`
+      :r.r==='dodge'?L`Kervan pusunun yanından geçti; peşin geri geldi. Hedef: ${nm}.`:r.r==='expired'?L`Pusuna kimse gelmedi; peşin geri geldi. Yol: ${city} · hedef: ${nm}.`:L`Pusu bozuldu; peşin geri geldi. Hedef: ${nm}.`}
+  if(r.side==='v')return r.r==='hit'?(r.y?L`Pusu seni buldu: ${fmtN(r.x)} akçe gitti; sigorta ${fmtN(r.y)} akçe ödedi. Pusucu: ${nm}.`:L`Pusu seni buldu: ${fmtN(r.x)} akçe gitti. Pusucu: ${nm}.`)
   :r.r==='repel'?L`Pusu püskürtüldü. Pusucu: ${nm}.`:r.r==='empty'?L`Pusu kasada bir şey bulamadı. Pusucu: ${nm}.`:L`Pusu iptal edildi: dostluk ya da anlaşma işe yaradı. Pusucu: ${nm}.`;
   return r.r==='hit'?L`Pusu tuttu: ${fmtN(r.x)} akçe kazandın, peşin de geri geldi. Hedef: ${nm}.`:r.r==='repel'?L`Pusu püskürtüldü; peşin gitti. Hedef: ${nm}.`
   :r.r==='empty'?L`Kasa boştu; peşin geri geldi. Hedef: ${nm}.`:L`Pusu iptal edildi; peşin geri geldi. Hedef: ${nm}.`};
@@ -15501,6 +16037,10 @@ const nbDo=e=>{const N=S.nb,b=e.b||{},ta=tradeAvg();
   if(e.k==='warn'){N.thr={id:b.pid,p:b.from&&b.from.p,nm:b.from&&b.from.nm,at:b.at};payoff('nbthr','','',{});S.news.unshift(L`Pusu bekleniyor. Pusucu: ${nbWho(b.from)}.`);return}
   if(e.k==='res'&&b.side==='v'){if(N.thr&&N.thr.id===b.pid)N.thr=null;const r={side:'v',r:b.r,nm:b.from&&b.from.nm,x:0,y:0,at:e.ts};
     if(b.r==='hit'){const x=Math.round(clamp(+b.f||0,0,1)*nbMax()),y=S.ins?Math.round(x*RAID.insC):0;S.akce-=x-y;led('pusu',-(x-y));r.x=x;r.y=y}
+    N.last=r;payoff('nbres','','',{});S.news.unshift(nbLine(r));return}
+  if(e.k==='res'&&b.side==='a'&&b.kind==='amb'){const o=N.out&&N.out.id===b.pid?N.out:null,st=o?o.stake:nbStake(b.rv);if(o)N.out=null;const r={side:'a',kind:'amb',r:b.r,nm:b.to&&b.to.nm,route:b.route,x:0,y:0,st,at:e.ts};
+    if(b.r==='hit'){const fl=b.fl==null?1:clamp(+b.fl||0,0,1),bo=Math.min(Math.round(NBC.cap*ta),Math.max(Math.round(NBC.floor*fl*st),Math.round(.5*clamp(+b.fx||0,0,.3)*ta*(b.rv?NBC.rvX:1))));S.akce+=st+bo;led('pusug',st+bo);r.x=bo}
+    else if(b.r!=='repel'){S.akce+=st;led('pusug',st)}
     N.last=r;payoff('nbres','','',{});S.news.unshift(nbLine(r));return}
   if(e.k==='res'&&b.side==='a'){const o=N.out&&N.out.id===b.pid?N.out:null,st=o?o.stake:nbStake(b.rv);if(o)N.out=null;const r={side:'a',r:b.r,nm:b.to&&b.to.nm,x:0,y:0,st,at:e.ts};
     if(b.r==='hit'){const bo=Math.min(Math.round(NBC.cap*ta),Math.round(NBC.bounty*clamp(+b.f||0,0,1)*ta*(b.rv?NBC.rvX:1)));S.akce+=st+bo;led('pusug',st+bo);r.x=bo}
@@ -15520,36 +16060,41 @@ const nbCue=()=>{const N=S.nb,r=N&&N.rt&&N.rt[0];if(!r||!ROUTES[r])return;const 
   (N.list||[]).forEach(x=>{if((x.rt||[]).includes(r)&&N.cue[x.p]!==d){N.cue[x.p]=d;S.news.unshift(L`Bir komşu han da bu şehre mal satıyor: ${ROUTES[r].city}. Komşu: ${HN(x.nm)}.`)}})};
 /* network */
 const nbPost=(op,o)=>kodPost(op,{c:KOD.c,...o});
-const nbCardOf=()=>({n:S.season.n,hn:S.exp||0,ks:S.akce/tradeAvg(),gb:blockP(),ins:S.ins?1:0,ta:tradeAvg(),rt:(S.nb&&S.nb.rt)||[]});
+const nbCardOf=()=>{const rs=allRoutes().filter(id=>ROUTES[id]&&!ROUTES[id].safe);return{n:S.season.n,hn:S.exp||0,ks:S.akce/tradeAvg(),gb:blockP(),ins:S.ins?1:0,ta:tradeAvg(),rt:(S.nb&&S.nb.rt)||[],
+  tc:Object.fromEntries(rs.map(id=>[id,nbCover(id)])),fl:Object.fromEntries(rs.map(id=>[id,frLvl(id)])),rr:nbBest('rehber','hiz'),bc:nbBest('bekci','ces'),wx:S.season&&/ruzgar|eskiya/.test(S.season.id)?.8:1.1}};
 const nbTake=j=>{const N=S.nb;if(!N||!j||!j.me)return;N.p=j.me.p;N.nm=j.me.nm;N.sh=j.me.shield||0;N.mu=j.me.muted?1:0;N.sent=j.me.sent?1:0;N.list=Array.isArray(j.list)?j.list:[];N.at=Date.now();
-  const o=j.me.out;if(o)N.out=Object.assign(N.out&&N.out.id===o.id?N.out:{stake:nbStake(o.rv)},{id:o.id,p:o.p,nm:o.nm,at:o.at,rv:o.rv});
-  (j.ev||[]).forEach(e=>{if(e&&e.id&&!N.done.includes(e.id)&&!N.q.some(x=>x.id===e.id))N.q.push(e)});nbCue()};
+  const o=j.me.out;if(o){const id=o.kind==='amb'?'a'+o.id:o.id;N.out=Object.assign(N.out&&N.out.id===id?N.out:{stake:nbStake(o.rv)},{id,p:o.p,nm:o.nm,at:o.at,rv:o.rv,kind:o.kind||'han',route:o.route||'',eng:o.eng||0})}
+  (j.ev||[]).forEach(e=>{if(e&&e.id&&!N.done.includes(e.id)&&!N.q.some(x=>x.id===e.id))N.q.push(e)});nbCue();
+  /* rumours: a new one (or a sharper grade) is one strip line and one news line */
+  const rum=Array.isArray(j.rum)?j.rum:[];N.rumS=N.rumS||{};rum.forEach(r=>{const k=r.id+':'+r.g+(r.who?'w':'');if(N.rumS[r.id]===k)return;N.rumS[r.id]=k;const t=nbRumLine(r);S.news.unshift(t);payoff('nb',L`<b>Pusu sezildi</b> · ${ROUTES[r.route]?ROUTES[r.route].city:''}`,'nbopen',{})});N.rum=rum};
 const nbRender=()=>{if(booted&&$('#sheet').hidden&&(S.tab==='yonetim'||atHan()))render()};
-const nbSync=()=>{if(!REALDOM||!kodUrl()||!KOD||!nbOn()||NBBUSY)return;NBBUSY=1;NBT=Date.now();const ack=S.nb.pend.slice();
-  nbPost('nbsync',{card:nbCardOf(),ack}).then(({s,j})=>{if(!nbOn())return;
-    if(s===200){S.nb.pend=S.nb.pend.filter(x=>!ack.includes(x));nbTake(j);NBERR=0;save();nbRender();return}
+const nbSync=()=>{if(!REALDOM||!kodUrl()||!KOD||!nbOn()||NBBUSY)return;NBBUSY=1;NBT=Date.now();const ack=S.nb.pend.slice(),amb=(S.nb.ambq||[]).slice();
+  nbPost('nbsync',{card:nbCardOf(),ack,amb}).then(({s,j})=>{if(!nbOn())return;
+    if(s===200){S.nb.pend=S.nb.pend.filter(x=>!ack.includes(x));S.nb.ambq=(S.nb.ambq||[]).filter(x=>!amb.includes(x));nbTake(j);NBERR=0;save();nbRender();return}
     if(s===404)return nbPost('nbjoin',{card:nbCardOf()}).then(({s:s2,j:j2})=>{if(s2===200&&nbOn()){S.nb.pend=[];nbTake(j2);NBERR=0;save();nbRender()}else NBERR=1});
     NBERR=1}).catch(()=>{NBERR=1}).finally(()=>{NBBUSY=0})};
 const nbTick=()=>{if(REALDOM&&nbOn()&&KOD&&kodUrl()&&Date.now()-NBT>=NBC.gap)nbSync()};
-const nbErr=e=>({out:L('Pusun zaten yolda.'),today:L('Bugünkü pusunu kurdun; yarın yine kurabilirsin.'),list:L('Bu han bugün komşun değil.'),shield:L('Bu han korunuyor.'),recent:L('Bu han yakında pusu yedi; biraz bekle.'),
+const nbErr=e=>({old:L('Hana pusu artık kurulmuyor; kervanın yoluna kurulur.'),road:L('Bu han o yola son günlerde çıkmadı.'),lurked:L('Bu hanın yollarında zaten bir pusu var.'),out:L('Pusun zaten yolda.'),today:L('Bugünkü pusunu kurdun; yarın yine kurabilirsin.'),list:L('Bu han bugün komşun değil.'),shield:L('Bu han korunuyor.'),recent:L('Bu han yakında pusu yedi; biraz bekle.'),
   away:L('Bu han uzun süredir uğramadı.'),pact:L('Anlaşmanız var; pusu kurulmaz.'),friend:L('Dostsunuz; pusu kurulmaz.'),early:L('8. sezondan önce pusu yok.'),early2:L('Bu han henüz 8. sezonda değil.'),
   muted:L('Önce pusu sonucu hanına işlensin: oyunu bir süre açık tut.'),gift:L('Bu hana iki günde bir hediye gönderebilirsin.'),pact1:L('Zaten bir anlaşman var.'),pact2:L('Bu hanın başka bir anlaşması var.'),
   open:L('Aranızda açık bir pusu var.'),asked:L('Teklifin zaten gitti.'),noask:L('Teklif artık geçerli değil.')})[e]||L('Olmadı. Biraz sonra yine dene.');
 /* views */
 const nbKB=()=>[L('boş'),L('orta'),L('dolu')],nbGB=()=>[L('zayıf'),L('orta'),L('güçlü')];
-const nbRow=x=>{const N=S.nb,why={early:L('henüz 8. sezonda değil'),away:L('uzun süredir uğramadı'),shield:L('korunuyor'),recent:L('yakında pusu yedi'),pact:L('anlaşmanız var'),friend:L('dostsunuz')}[x.why]||'';
+const nbRow=x=>{const N=S.nb,why={early:L('henüz 8. sezonda değil'),away:L('uzun süredir uğramadı'),shield:L('korunuyor'),recent:L('yakında pusu yedi'),pact:L('anlaşmanız var'),friend:L('dostsunuz'),lurked:L('yollarında zaten bir pusu var')}[x.awhy!=null?x.awhy:x.why]||'';
   const mine=N.out?L('pusun zaten yolda'):N.sent?L('bugünkü pusunu kurdun'):N.mu?L('önce pusu sonucu işlensin'):'',can=!why&&!mine;
   const chips=[x.rv?`<span class="trait">${L`İntikam hakkın var`}</span>`:'',x.rvIn?`<span class="trait">${L`Senden intikam alabilir`}</span>`:'',x.pa?`<span class="trait">${L`Anlaşma`}</span>`:x.fr?`<span class="trait">${L`Dost`}</span>`:''].join('');
   const b=(a,k,t,dis,c='')=>`<button class="btn small${c}" style="flex:1;min-height:44px" data-act="${a}"${k?` data-k="${k}"`:''} data-p="${x.p}"${dis?' disabled':''}>${t}</button>`;
-  return `<div class="card stack" style="gap:6px"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${HN(x.nm)}</b><span class="small muted">${L`${x.n}. sezon · Kasa: ${nbKB()[x.kb]||''} · Nöbet: ${nbGB()[x.gbb]||''}`}</span></div>${chips?`<div class="row" style="gap:4px;flex-wrap:wrap">${chips}</div>`:''}
+  return `<div class="card stack" style="gap:6px"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${HN(x.nm)}</b><span class="small muted">${L`${x.n}. sezon · Bekçi: ${nbGB()[x.bkb]||'?'} · Rehber: ${nbGB()[x.rb]||'?'}`}</span></div>${chips?`<div class="row" style="gap:4px;flex-wrap:wrap">${chips}</div>`:''}
    ${x.pqIn?`<p class="small" style="margin:0">${L`Anlaşma teklif ediyor: dört gün aranızda pusu olmaz.`}</p><div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbact','pactok',L`Kabul et`,0,' pri')}${b('nbact','pactno',L`Geri çevir`)}</div>`:''}
-   <div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbpusu','',x.rv?L('İntikam al'):L('Pusu kur'),!can,can?' pri':'')}${b('nbact','gift',L`Hediye`,x.gift||S.akce<nbGiftC())}${b('nbact','pact',x.pq?L('Teklif gitti'):L('Anlaşma'),x.pa||x.pq||x.pqIn,' ghost')}</div>
+   <div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbamb','',x.rv?L('İntikam al'):L('Pusu kur'),!can,can?' pri':'')}${b('nbact','gift',L`Hediye`,x.gift||S.akce<nbGiftC())}${b('nbact','pact',x.pq?L('Teklif gitti'):L('Anlaşma'),x.pa||x.pq||x.pqIn,' ghost')}</div>
    ${can?'':`<p class="small muted" style="margin:0">${L`Pusu kurulamaz: ${why||mine}.`}</p>`}</div>`};
 const nbHTML=()=>{if(!kodUrl())return'';const N=S.nb;
   if(!nbOn()){if(S.season.n<NBC.minN)return `<details class="fold"><summary>${L`Komşu hanlar · ${NBC.minN}. sezonda açılır`}</summary><p class="small muted" style="margin:6px 0 0">${L`Çöldeki öbür hanlarla komşu olursun: pusu, hediye, anlaşma.`}</p></details>`;
     return `<section><h2>${L`Komşu hanlar`}</h2><div class="card stack" style="gap:8px"><p style="margin:0">${L`Çöldeki öbür hanlarla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.`}</p><button class="btn pri" style="min-height:44px" data-act="nbjoin">${L`Katıl`}</button></div></section>`}
   const top=[N.thr?`<button class="todo hot" data-act="nbthr"><b>${L`Pusu geliyor`}</b><span>${L`<span data-left="${N.thr.at}"></span> sonra`}</span></button>`:'',
-    N.out?`<p class="small" style="margin:0">${L`Pusun yolda: <span data-left="${N.out.at}"></span> sonra varır. Hedef: ${nbWho(N.out)}.`}</p>`:'',
+    N.out&&N.out.kind==='amb'?`<p class="small" style="margin:0">${N.out.eng?L`Pusun bir kervanla karşılaştı; sonucu bekleniyor. Hedef: ${nbWho(N.out)}.`:L`Pusun bekliyor: <span data-left="${N.out.at}"></span> daha. Yol: ${ROUTES[N.out.route]?ROUTES[N.out.route].city:''} · hedef: ${nbWho(N.out)}.`}</p>`
+    :N.out?`<p class="small" style="margin:0">${L`Pusun yolda: <span data-left="${N.out.at}"></span> sonra varır. Hedef: ${nbWho(N.out)}.`}</p>`:'',
+    ...(N.rum||[]).map(r=>`<p class="small" style="margin:0;color:var(--rose)">${nbRumLine(r)}</p>`),
     N.sh>Date.now()?`<p class="small muted" style="margin:0">${L`Hanın korunuyor: <span data-left="${N.sh}"></span> boyunca kimse pusu kuramaz.`}</p>`:'',
     N.mu?`<p class="small" style="margin:0;color:var(--rose)">${L`Bir pusu sonucu hanına işlenmedi; oyunu bir süre açık tut.`}</p>`:'',
     NBERR?`<p class="small muted" style="margin:0">${L`Komşulara ulaşılamadı: internet yok ya da sunucu yanıt vermedi.`}</p>`:''].join('');
@@ -15563,7 +16108,7 @@ const nbThrSheet=()=>{const th=S.nb&&S.nb.thr;if(!th)return'';const g=guards(),g
    ${S.ins?`<p class="small" style="margin:0">${L`Sigortan gidenin %${Math.round(RAID.insC*100)} kadarını öder.`}</p>`:''}
    <div class="row">${g.length?'':`<button class="btn" data-act="guardauto" ${gc?'':'disabled'}>${L`Nöbetçi koy`}</button>`}<button class="btn${m?' pri':''}" data-act="sar">${L`Sarrafa yatır`}</button>${row&&!row.gift&&!row.fr&&!row.pa?`<button class="btn" data-act="nbact" data-k="gift" data-p="${th.p}" ${S.akce>=nbGiftC()?'':'disabled'}>${L`Hediye · ${fmtN(nbGiftC())}`}</button>`:''}</div>`};
 const nbResSheet=()=>{const r=S.nb&&S.nb.last;if(!r)return'';
-  const t=r.side==='v'?(r.r==='hit'?L('Pusu seni buldu'):r.r==='repel'?L('Pusu püskürtüldü'):r.r==='empty'?L('Pusu boş döndü'):L('Pusu iptal edildi')):(r.r==='hit'?L('Pusu tuttu'):r.r==='repel'?L('Pusu püskürtüldü'):r.r==='empty'?L('Kasa boştu'):L('Pusu iptal edildi'));
+  const t=r.kind==='amb'?(r.r==='hit'?L('Pusu tuttu'):r.r==='repel'?L('Pusu dağıtıldı'):r.r==='dodge'?L('Kervan kurtuldu'):r.r==='expired'?L('Pusuya kimse gelmedi'):L('Pusu bozuldu')):r.side==='v'?(r.r==='hit'?L('Pusu seni buldu'):r.r==='repel'?L('Pusu püskürtüldü'):r.r==='empty'?L('Pusu boş döndü'):L('Pusu iptal edildi')):(r.r==='hit'?L('Pusu tuttu'):r.r==='repel'?L('Pusu püskürtüldü'):r.r==='empty'?L('Kasa boştu'):L('Pusu iptal edildi'));
   const stg=r.side==='v'&&r.r==='hit'?`<div class="stg">${stt(fmtN(r.x),L('giden'),'down')}${r.y?stt('+'+fmtN(r.y),L('sigortadan'),'up'):''}${stt('−'+fmtN(r.x-r.y),L('kasadan çıkan'),'down')}</div>`
     :r.side==='a'&&r.r==='hit'?`<div class="stg">${stt('+'+fmtN(r.x),L('kazanç'),'up')}${stt('+'+fmtN(r.st),L('peşin geri'),'up')}</div>`:'';
   const rv=r.side==='v'&&r.r==='hit';
@@ -15576,7 +16121,25 @@ const nbPusuSheet=p=>{const x=S.nb&&(S.nb.list||[]).find(y=>y.p===p);if(!x)retur
    <div class="stg">${stt(fmtN(st),L('peşin'))}${stt(nbKB()[x.kb]||'',L('kasası'))}${stt(nbGB()[x.gbb]||'',L('nöbeti'))}</div>
    <p class="small" style="margin:0">${L`Pusu 3 ile 24 saat arasında varır; komşu önceden haber alır, nöbetçi koyabilir ya da hediye gönderip dost olabilir. Tutarsa peşin geri gelir ve en çok ${fmtN(Math.round(NBC.cap*tradeAvg()))} akçe kazanırsın. Püskürtülürse peşin gider. Kasası boşsa peşin geri gelir.`}</p>
    <div class="row"><button class="btn pri" data-act="nbpusugo" data-p="${p}" ${S.akce>=st?'':'disabled'}>${L`Pusu kur · ${fmtN(st)}`}</button></div>`};
+const nbAmbSheet=()=>{const P=NBAMB,x=P&&S.nb&&(S.nb.list||[]).find(y=>y.p===P.p);if(!x)return'';
+  const rs=(x.rt||[]).filter(id=>ROUTES[id]&&!ROUTES[id].safe),r=rs.includes(P.r)?P.r:rs[0],st=nbAmbStake(x.rv,P.d,P.f);
+  const seg=(k,v,t)=>`<button class="${(k==='d'?P.d:P.f)===v?'on':''}" data-act="nbambsel" data-k="${k}" data-v="${v}">${t}</button>`;
+  return `<div class="eyebrow">${L`Komşu hanlar`}</div><h2 style="margin:0">${x.rv?L('İntikam pususu'):L('Yol pususu')}</h2>
+   <p style="margin:0">${L`Hedef: ${HN(x.nm)}.`}</p>
+   ${rs.length?`<div class="small muted">${L`Hangi yol? Bu hanın son gittiği şehirler:`}</div><div class="row" style="gap:6px;flex-wrap:wrap">${rs.map(id=>`<button class="btn small${id===r?' pri':''}" style="min-height:44px" data-act="nbambsel" data-k="r" data-v="${id}">${ROUTES[id].city}</button>`).join('')}</div>
+   <div class="small muted">${L`Ne kadar gizli?`}</div><div class="seg">${seg('d',0,L('Sade'))}${seg('d',1,L('Derin'))}${seg('d',2,L('Çok derin'))}</div>
+   <div class="small muted">${L`Nerede?`}</div><div class="seg">${seg('f',0,L('Yolun başında'))}${seg('f',1,L('Şehre yakın'))}</div>
+   <p class="small" style="margin:0">${L`Pusu 12 saat bekler; o yola ilk çıkan kervanı keser. Gizlendikçe kulesi, rehberi ve dostları seni zor sezer; şehre yakın pusuyu rehber geç fark eder. Kervan harç öderse ya da karşı koyamazsa peşin geri gelir ve en çok ${fmtN(Math.round(NBC.cap*tradeAvg()))} akçe kazanırsın; bekçisi seni dağıtırsa peşin gider; kimse gelmezse peşin geri gelir.`}</p>
+   <div class="row"><button class="btn pri" data-act="nbambgo" ${S.akce>=st?'':'disabled'}>${L`Pusu kur · ${fmtN(st)}`}</button></div>`
+   :`<p style="margin:0">${L`Bu han son günlerde bir şehre mal satmamış; pusu kuracak yol yok.`}</p>`}`};
 /* actions */
+A.nbamb=d=>{if(!nbOn())return'keep';const x=(S.nb.list||[]).find(y=>y.p===d.p);if(!x)return'keep';NBAMB={p:d.p,r:((x.rt||[]).filter(id=>ROUTES[id]&&!ROUTES[id].safe))[0]||'',d:0,f:0};sheet(nbAmbSheet());return'keep'};
+A.nbambsel=d=>{if(!NBAMB)return'keep';if(d.k==='r')NBAMB.r=d.v;else NBAMB[d.k]=+d.v;sheet(nbAmbSheet());return'keep'};
+A.nbambgo=()=>{const P=NBAMB;if(!REALDOM||!nbOn()||NBBUSY||!P)return'keep';const x=S.nb.list.find(y=>y.p===P.p);if(!x||!P.r)return'keep';const st=nbAmbStake(x.rv,P.d,P.f);
+  if(S.akce<st){toast(L('Kasada yeterli akçe yok.'));return'keep'}
+  NBBUSY=1;nbPost('nbamb',{to:P.p,route:P.r,depth:P.d,far:P.f}).then(({s,j})=>{if(s===200&&nbOn()){S.akce-=st;led('pusu',-st);S.nb.out={id:'a'+j.id,kind:'amb',p:x.p,nm:x.nm,route:P.r,at:j.until,stake:st,rv:j.rv,eng:0};S.nb.sent=1;NBAMB=null;closeSheet();save();render();
+      toast(L`Pusu kuruldu; 12 saat bekler. Yol: ${ROUTES[P.r].city} · hedef: ${HN(x.nm)}.`)}else toast(nbErr(j&&j.e))})
+    .catch(()=>toast(L('Bağlantı yok, pusu kurulmadı.'))).finally(()=>{NBBUSY=0;NBT=0});return'keep'};
 A.nbjoin=()=>{if(!REALDOM||!kodUrl()||NBBUSY||nbOn()||S.season.n<NBC.minN)return'keep';NBBUSY=1;let made='';
   (KOD?Promise.resolve():kodMake().then(c=>{made=c})).then(()=>nbPost('nbjoin',{card:nbCardOf()})).then(({s,j})=>{
     if(s!==200||!j||!j.me){toast(L('Komşulara katılamadın. Biraz sonra yine dene.'));return}
