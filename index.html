@@ -10811,8 +10811,8 @@ const EN={
 "Teklif gitti":"Offer sent",
 "Pusu kurulamaz: {0}.":"No ambush: {0}.",
 "Komşu hanlar · {0}. sezonda açılır":"Neighbor hans · opens in season {0}",
-"Gerçek oyuncuların hanlarıyla komşu olursun: pusu, hediye, anlaşma.":"You become neighbors with real players' hans: ambushes, gifts, pacts.",
-"Gerçek oyuncuların hanlarıyla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende. Akçe oyuncudan oyuncuya geçmez.":"Become neighbors with real players' hans: set ambushes, send gifts, make pacts. An ambush only takes from the cashbox; pets, eggs and staff are safe. Akçe never passes from player to player.",
+"Çöldeki öbür hanlarla komşu olursun: pusu, hediye, anlaşma.":"You become neighbors with the other hans of the desert: ambushes, gifts, pacts.",
+"Çöldeki öbür hanlarla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.":"Become neighbors with the other hans of the desert: set ambushes, send gifts, make pacts. An ambush only takes from the cashbox; pets, eggs and staff are safe.",
 "Katıl":"Join",
 "Pusun yolda: <span data-left=\"{0}\"><\/span> sonra varır. Hedef: {1}.":"Your ambush is on its way: arrives in <span data-left=\"{0}\"><\/span>. Target: {1}.",
 "Hanın korunuyor: <span data-left=\"{0}\"><\/span> boyunca kimse pusu kuramaz.":"Your han is protected: no one can ambush it for <span data-left=\"{0}\"><\/span>.",
@@ -10822,7 +10822,7 @@ const EN={
 "Komşular yükleniyor…":"Loading neighbors…",
 "Senin hanın: {0}":"Your han: {0}",
 "Pusucu: {0}. Geliş zamanı: <span data-left=\"{1}\"><\/span> sonra.":"Ambusher: {0}. Arrives in <span data-left=\"{1}\"><\/span>.",
-"Bu bir oyuncunun hanı. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende. Hediye gönderirsen dost olursunuz ve pusu iptal olur.":"This is a player's han. An ambush only takes from the cashbox; pets, eggs and staff are safe. Send a gift and you become friends, which calls the ambush off.",
+"Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende. Hediye gönderirsen dost olursunuz ve pusu iptal olur.":"An ambush only takes from the cashbox; pets, eggs and staff are safe. Send a gift and you become friends, which calls the ambush off.",
 "Sigortan gidenin %{0} kadarını öder.":"Your insurance pays {0}% of what's taken.",
 "Hediye · {0}":"Gift · {0}",
 "Pusu seni buldu":"The ambush got you",
@@ -15475,7 +15475,8 @@ A.kodpush=()=>{if(!REALDOM||!KOD)return'keep';KODC=null;closeSheet();kodUp(false
 
 /* ================= KOMŞU HANLAR =================
    Round 13 (the owner: "the game lacks rivalry between players; not simultaneous"; game-designer spec, economy-designer limits).
-   Up to three real players' hans as neighbours, beside the five AI rivals (S.w untouched). Needs the han code server (KOD_URL)
+   Up to three neighbours beside the five AI rivals (S.w untouched): real players' hans first, the server's bots (one set per han,
+   looking and acting like players, the owner's choice) fill the rest; the client never tells them apart. Needs the han code server (KOD_URL)
    and a code; opt-in from season 8 (İşler → Komşu hanlar → Katıl, which takes a code silently when the device has none).
    Akçe never moves between players: the stake, a victim's loss and a gift are burned here, the refund and the bounty are minted
    here, each bounded by this han's own tradeAvg. The server (tools/kod-worker.js, nb*) keeps the cards, the matching, the pusus,
@@ -15545,8 +15546,8 @@ const nbRow=x=>{const N=S.nb,why={early:L('henüz 8. sezonda değil'),away:L('uz
    <div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbpusu','',x.rv?L('İntikam al'):L('Pusu kur'),!can,can?' pri':'')}${b('nbact','gift',L`Hediye`,x.gift||S.akce<nbGiftC())}${b('nbact','pact',x.pq?L('Teklif gitti'):L('Anlaşma'),x.pa||x.pq||x.pqIn,' ghost')}</div>
    ${can?'':`<p class="small muted" style="margin:0">${L`Pusu kurulamaz: ${why||mine}.`}</p>`}</div>`};
 const nbHTML=()=>{if(!kodUrl())return'';const N=S.nb;
-  if(!nbOn()){if(S.season.n<NBC.minN)return `<details class="fold"><summary>${L`Komşu hanlar · ${NBC.minN}. sezonda açılır`}</summary><p class="small muted" style="margin:6px 0 0">${L`Gerçek oyuncuların hanlarıyla komşu olursun: pusu, hediye, anlaşma.`}</p></details>`;
-    return `<section><h2>${L`Komşu hanlar`}</h2><div class="card stack" style="gap:8px"><p style="margin:0">${L`Gerçek oyuncuların hanlarıyla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende. Akçe oyuncudan oyuncuya geçmez.`}</p><button class="btn pri" style="min-height:44px" data-act="nbjoin">${L`Katıl`}</button></div></section>`}
+  if(!nbOn()){if(S.season.n<NBC.minN)return `<details class="fold"><summary>${L`Komşu hanlar · ${NBC.minN}. sezonda açılır`}</summary><p class="small muted" style="margin:6px 0 0">${L`Çöldeki öbür hanlarla komşu olursun: pusu, hediye, anlaşma.`}</p></details>`;
+    return `<section><h2>${L`Komşu hanlar`}</h2><div class="card stack" style="gap:8px"><p style="margin:0">${L`Çöldeki öbür hanlarla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.`}</p><button class="btn pri" style="min-height:44px" data-act="nbjoin">${L`Katıl`}</button></div></section>`}
   const top=[N.thr?`<button class="todo hot" data-act="nbthr"><b>${L`Pusu geliyor`}</b><span>${L`<span data-left="${N.thr.at}"></span> sonra`}</span></button>`:'',
     N.out?`<p class="small" style="margin:0">${L`Pusun yolda: <span data-left="${N.out.at}"></span> sonra varır. Hedef: ${nbWho(N.out)}.`}</p>`:'',
     N.sh>Date.now()?`<p class="small muted" style="margin:0">${L`Hanın korunuyor: <span data-left="${N.sh}"></span> boyunca kimse pusu kuramaz.`}</p>`:'',
@@ -15558,7 +15559,7 @@ const nbThrSheet=()=>{const th=S.nb&&S.nb.thr;if(!th)return'';const g=guards(),g
   return `<div class="eyebrow">${L`Komşu hanlar`}</div><h2 style="margin:0">${L`Pusu geliyor`}</h2>
    <p style="margin:0">${L`Pusucu: ${nbWho(th)}. Geliş zamanı: <span data-left="${th.at}"></span> sonra.`}</p>
    <div class="stg">${stt(fmtN(S.akce),L('kasada'))}${stt(fmtN(m),L('en çok gidebilir'),m?'down':'up')}${stt(pct(Math.round(blockP(g.length?null:gc?1:0)*100)),g.length?L('püskürtme şansı'):L('nöbetçi koyarsan'))}</div>
-   <p style="margin:0">${L`Bu bir oyuncunun hanı. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende. Hediye gönderirsen dost olursunuz ve pusu iptal olur.`}</p>
+   <p style="margin:0">${L`Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende. Hediye gönderirsen dost olursunuz ve pusu iptal olur.`}</p>
    ${S.ins?`<p class="small" style="margin:0">${L`Sigortan gidenin %${Math.round(RAID.insC*100)} kadarını öder.`}</p>`:''}
    <div class="row">${g.length?'':`<button class="btn" data-act="guardauto" ${gc?'':'disabled'}>${L`Nöbetçi koy`}</button>`}<button class="btn${m?' pri':''}" data-act="sar">${L`Sarrafa yatır`}</button>${row&&!row.gift&&!row.fr&&!row.pa?`<button class="btn" data-act="nbact" data-k="gift" data-p="${th.p}" ${S.akce>=nbGiftC()?'':'disabled'}>${L`Hediye · ${fmtN(nbGiftC())}`}</button>`:''}</div>`};
 const nbResSheet=()=>{const r=S.nb&&S.nb.last;if(!r)return'';
