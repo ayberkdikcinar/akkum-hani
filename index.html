@@ -789,6 +789,10 @@ html:not(.desk) .gobar.pmb .in{flex-wrap:wrap;row-gap:8px}html:not(.desk) .gobar
 @keyframes bootbar{from{transform:translateX(0)}to{transform:translateX(100%)}}
 body.rdy #boot,body.no3d #boot{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 @media (prefers-reduced-motion:reduce){#boot i::before{animation:none;width:100%}}
+/* round 17: the star row and the goods that go along */
+.stars{display:flex;gap:6px}.stars button{flex:1;min-height:46px;border:0;border-radius:12px;background:var(--panel);color:var(--dim);font-size:24px;line-height:1;cursor:pointer}.stars button.on{color:#f0a020}.stars button.lk{opacity:.4}
+.stv{color:#e0940f;letter-spacing:0}.gdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.route.gdc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:60px;padding:7px 10px}.gdc b{display:block}.gdc b::first-letter{text-transform:uppercase}.gdc.l2 b+span{color:var(--good)}.gdc.l0 b+span{color:var(--dim)}
 /* payoff strip: under the top bar, over the han, the tab windows and the detail windows; one line and a Bak button */
 #pay{position:fixed;z-index:32;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 8px 7px 12px;border-radius:16px;
   background:linear-gradient(180deg,#30405f,#1c253d);border:2px solid #ffc23d;box-shadow:0 4px 0 #0e1527,0 12px 28px rgba(0,0,0,.45);color:var(--fg);font:600 15px/1.25 var(--fb);pointer-events:auto}
@@ -2248,10 +2252,11 @@ function artPackLoad() {
 }
 function artPackGeo(load, w, top, bl, sled) {
   const key = load + '|' + w.toFixed(2) + '|' + top + '|' + bl + (sled ? '|s' : ''); let g = ART.pkG.get(key); if (g) return g;
-  const P = ART.pk, parts = [], sold = load.endsWith('-'), id = sold ? load.slice(0, -1) : load;
+  const P = ART.pk, parts = [], sold = load.endsWith('-'), [id, stq] = (sold ? load.slice(0, -1) : load).split('*'), str = +stq || 1;
   if (bl && P.blanket) parts.push([P.blanket, new THREE.Matrix4().makeScale(1, 1, w / .5)]);
   if (!sold && P[id + '_side']) { parts.push([P[id + '_side'], M4(0, 0, -(w - .05))]); parts.push([P[id + '_side'], M4(0, 0, w - .05, 0, Math.PI, 0)]); }
-  if (!sold && top && P[id + '_top']) parts.push([P[id + '_top'], M4(0, 0, 0)]);
+  if (!sold && top && P[id + '_top']) { parts.push([P[id + '_top'], M4(0, 0, 0)]); if (str >= 3) parts.push([P[id + '_top'], M4(0, .2 + .06 * (str - 3), 0)]); }   // round 17: a higher stack for more stars
+  if (!sold && str >= 2 && P[id + '_side']) { const e = .08 + .05 * str; parts.push([P[id + '_side'], M4(.06, .12, -(w - .05) - e)]); if (str >= 4) parts.push([P[id + '_side'], M4(-.06, .12, w - .05 + e, 0, Math.PI, 0)]); }
   if (!sold && !bl) parts.push([new THREE.BoxGeometry(.07, .05, w * 2), M4(-.13, .02, 0), 0x8a6a44], [new THREE.BoxGeometry(.07, .05, w * 2), M4(.13, .02, 0), 0x8a6a44]);  // ropes over a shell
   if (sled && !sold) {     // a sled: a board on two tall runners that curl up in front (painted, so they read on sand) and pale tow ropes
     parts.push([new THREE.BoxGeometry(1.6, .1, w * 2 + .5), M4(0, -.66, 0), 0xc49a5c]);
@@ -2684,7 +2689,7 @@ function artTick(list, S_, dt, t) {
   artPalmSway(); artPre(S_); artDecoTick(S_, t); artDecoPush(list, dt); if (!WM.on) ART.mapFit = false;
   for (const a of ART.demo) { pose(a, !!a.walking, dt, t); if (a.pack && a.pk !== a.pack) artPack(a, a.pack); if (a.loop && a.o.art && a.o.art.skT <= 0) artSkill(a); }
   ART.want.clear(); const nw = now();
-  S_.cvs.forEach(cv => { const tr = cv.trip; if (!tr || tr.arrived) return; const k = (LOADS[tr.load] ? tr.load : 'kaba') + (nw < (tr.start + tr.end) / 2 ? '' : '-'); for (const sl in tr.members) if (sl.startsWith('yuk')) ART.want.set(tr.members[sl], k); });
+  S_.cvs.forEach(cv => { const tr = cv.trip; if (!tr || tr.arrived) return; const k = (LOADS[tr.load] ? tr.load : 'kaba') + (tr.st > 1 ? '*' + tr.st : '') + (nw < (tr.start + tr.end) / 2 ? '' : '-'); for (const sl in tr.members) if (sl.startsWith('yuk')) ART.want.set(tr.members[sl], k); });
   if (ART.want.size) artPackLoad();
   for (const a of list) { const k = a.mode === 'road' ? ART.want.get(a.id) || '' : ''; if (k !== (a.pk || '')) artPack(a, k); }
 }
@@ -6244,7 +6249,7 @@ function mergeBld() {
 }
 function sync() {
   const S_ = gs(); if (!S_) return;
-  const role = roleOf(S_), all = owned();
+  const role = roleOf(S_), all = owned().filter(c => c.busy !== 'esc');
   const cap = LOW ? 26 : 38, capCourt = LOW ? 12 : 16;
   const free = all.filter(c => !role.has(c.id)).sort((a, b) => a.id - b.id).slice(0, cap);
   const want = new Set([...all.filter(c => role.has(c.id)).map(c => c.id), ...free.map(c => c.id)]);
@@ -7097,7 +7102,7 @@ ${others.length ? `<button class="btn small" data-act="follow" data-i="${others[
 }
 // visitors of the road: thieves, a raiding band, a sand djinn, a light fountain, travellers
 const EVA = new Map(), FADE = [];
-const EVK = { ...ART_EVK, pusu: 'raid', harac: 'raid', ambk: 'raid', ambs: 'thief', kacakci: 'thief', kumduvari: 'sandwall', yolcu: 'traveler', tuccar: 'traveler', serapsehir: 'fountain', kayip: 'fountain' };
+const EVK = { ...ART_EVK, pusu: 'raid', harac: 'raid', bas: 'raid', ambk: 'raid', ambs: 'thief', kacakci: 'thief', kumduvari: 'sandwall', yolcu: 'traveler', tuccar: 'traveler', serapsehir: 'fountain', kayip: 'fountain' };
 const evKind = id => { try { return (EVENTS[id] && EVENTS[id].fx3) || EVK[id] || null } catch (e) { return null } };
 const CLOAK_M = new THREE.MeshStandardMaterial({ color: 0x33263f, roughness: .9, flatShading: FLATSH });
 const MOUNT_M = new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: .9, flatShading: FLATSH });
@@ -10314,7 +10319,6 @@ const EN={
 "{0}Yolu ve yükü sen seç. ▲ iyi gün, ▼ kötü gün; özel yükün peşini kötü günde geri alamazsın.":"{0}You choose the road and the cargo. ▲ good day, ▼ bad day; a bad day loses the upfront for special cargo.",
 "{0} yuva boş kaldı. ":"{0} {0|slot|slots} left empty. ",
 "{0} üye bitkin. ":"{0} {0|member is|members are} exhausted. ",
-"Yük§cargo":"Cargo",
 "Umutlu %130":"Hopeful 130%",
 "<b>{0}<\/b>: yavrular çoğunlukla <b class=\"tabular\">{1}–{2}<\/b>. Bir yavrunun ikisini de geçme şansı <b class=\"pct {3}\">{4}<\/b>, bu kuluçkada en az birinin <b>{5}<\/b>. {6}":"<b>{0}<\/b>: most hatchlings get <b class=\"tabular\">{1}–{2}<\/b>. Chance that a hatchling beats both parents: <b class=\"pct {3}\">{4}<\/b>; at least one in this clutch: <b>{5}<\/b>. {6}",
 "{0} seç":"Choose: {0}",
@@ -11158,8 +11162,8 @@ const EN={
 "Teklif gitti":"Offer sent",
 "Pusu kurulamaz: {0}.":"No ambush: {0}.",
 "Komşu hanlar · {0}. sezonda açılır":"Neighbor hans · opens in season {0}",
-"Çöldeki öbür hanlarla komşu olursun: pusu, hediye, anlaşma.":"You become neighbors with the other hans of the desert: ambushes, gifts, pacts.",
-"Çöldeki öbür hanlarla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.":"Become neighbors with the other hans of the desert: set ambushes, send gifts, make pacts. An ambush only takes from the cashbox; pets, eggs and staff are safe.",
+"Çöldeki öbür hanlarla komşu olursun: pusu, muhafızlık, hediye.":"You become neighbors with the other hans of the desert: ambushes, escorts, gifts.",
+"Çöldeki öbür hanlarla komşu ol: pusu kur, muhafız yolla, hediye gönder. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.":"Become neighbors with the other hans of the desert: set ambushes, send escorts and gifts. An ambush only takes from the cashbox; pets, eggs and staff are safe.",
 "Katıl":"Join",
 "Pusun yolda: <span data-left=\"{0}\"><\/span> sonra varır. Hedef: {1}.":"Your ambush is on its way: arrives in <span data-left=\"{0}\"><\/span>. Target: {1}.",
 "Hanın korunuyor: <span data-left=\"{0}\"><\/span> boyunca kimse pusu kuramaz.":"Your han is protected: no one can ambush it for <span data-left=\"{0}\"><\/span>.",
@@ -11290,6 +11294,80 @@ const EN={
 "metre":"meters",
 "Oyun":"Game",
 "{0} sefer":"{0} {0|trip|trips}",
+ "Muhafızlık":"Escort duty",
+ "Yeni yıldız: artık {0} yük taşıyabilirsin.":"New star: you can now carry {0} loads.",
+ "<b>Yeni yıldız<\/b> · artık {0} yük taşıyabilirsin":"<b>New star<\/b> · you can now carry {0} loads",
+ "{0} için {1} sefer yap.":"Make {1} trips to open {0}.",
+ "Önce {0} açılmalı.":"Open {0} first.",
+ "{0}, {1}. sezonda açılır.":"{0} opens in season {1}.",
+ "{0} için {1} yükle {2} seferi sağlam bitir: {3}/{4}.":"To open {0}, bring {2} trips with {1} home safely: {3}/{4}.",
+ "az ister":"low demand",
+ "iyi öder":"good demand",
+ "çok ister":"top demand",
+ "Yol açıldı, haydut başı çekildi: {0}.":"The road is clear, the bandit lord has left: {0}.",
+ "Bir haydut başı yolu tuttu. Yol: {0} · adı: {1}.":"A bandit lord holds a road. Road: {0} · name: {1}.",
+ "<b>Haydut başı<\/b> · {0} yolunda: {1}":"<b>Bandit lord<\/b> · on the {0} road: {1}",
+ "Yanındaki mallar da satıldı: {0}. Kazanç +%{1}.":"The extra goods sold too: {0}. Earnings +{1}%.",
+ "{0} yük sağlam vardı: +%{1} mal.":"The {0} load arrived safely: +{1}% goods.",
+ "{0} yükün bir kısmı yolda kaldı.":"Part of the {0} load was lost on the road.",
+ "Kervan boş dönmedi: {0} denk {1} getirdi.":"The caravan did not come home empty: {0} {0|bale|bales} of {1}.",
+ "<b>Ambara mal geldi<\/b> · {0}: başka şehre götür, orada satılır":"<b>New goods<\/b> · {0}: take it along to another city to sell",
+ "Haydut başı":"Bandit lord",
+ "Yolu bir haydut başı kesti: {0}. Yenersen yoldan çekilir.":"A bandit lord blocks the road: {0}. Beat them and they leave.",
+ "Haraç ver":"Pay tribute",
+ "Haraç verildi; kervan yoluna devam etti.":"Tribute paid; the caravan went on.",
+ "Meydan oku":"Stand and fight",
+ "1 mühür":"1 seal",
+ "Haydut başı bu sefer kazandı; yükün bir kısmı gitti. Bekçi: {0}.":"The bandit lord won this time; part of the load is gone. Guard: {0}.",
+ "Bekçisiz kervan haydut başına karşı duramadı; yükün bir kısmı gitti.":"With no guard, the caravan could not stand up to the bandit lord; part of the load is gone.",
+ "Haydut başı yenildi: {0}. Yol artık rahat.":"Bandit lord beaten: {0}. The road is calm now.",
+ "Haydut başı kaçtı! Ganimet: {0} akçe ve 1 mühür. Bekçi: {1}.":"The bandit lord fled! Loot: {0} akçe and 1 seal. Guard: {1}.",
+ "Muhafızda":"Escorting",
+ "Haydut başı: {0}":"Bandit lord: {0}",
+ "haydut başı burada":"bandit lord here",
+ "Ne taşıyorsun?":"What do you carry?",
+ "Yükün büyüklüğü":"Load size",
+ "{0} yıldız":"{0} {0|star|stars}",
+ "Az mal, az eşkıya.":"Fewer goods, fewer bandits.",
+ "<b class=\"up\">+%{0} mal<\/b> · <b class=\"down\">{1}<\/b>":"<b class=\"up\">+{0}% goods<\/b> · <b class=\"down\">{1}<\/b>",
+ "çok daha fazla eşkıya":"many more bandits",
+ "daha çok eşkıya":"more bandits",
+ "biraz daha çok eşkıya":"a few more bandits",
+ "Ambarda {0} denk {1} var. Bu mal bu şehrin; başka şehre götür.":"You hold {0} {0|bale|bales} of {1}. It comes from this city; take it to another one.",
+ "Yanına mal al":"Take goods along",
+ "Bu malları gittiğin şehirlerden getirdin. Her şehir başka malı sever; sevdiği mal her sezon değişir.":"You brought these goods home from the cities. Each city likes different goods, and it changes every season.",
+ "Bu yolu haydut başı tutuyor: {0}. Haraç ister; güçlü bir bekçi onu yenebilir.":"A bandit lord holds this road: {0}. Pay tribute, or win with a strong guard.",
+ "Yanındaki mal":"Extra goods",
+ "Komşunun kervanlarını koruyor; {0} sonra döner.":"Escorting a neighbor's caravans; back in {0}.",
+ "Uzun seferde en çok {0}.":"At most {0} on a long trip.",
+ "Ekip yorgun: yük bu sefer {0}.":"The crew is tired: this load is {0}.",
+ "Bir komşu muhafız yolladı, kervanlarını birkaç saat koruyacak. Muhafızı yollayan: {0}.":"A neighbor sent an escort for your caravans for a few hours. Sent by: {0}.",
+ "<b>Muhafız geldi<\/b> · {0}":"<b>An escort arrived<\/b> · {0}",
+ "Muhafızın":"Your escort",
+ "Muhafızlıkta yaralandı.":"Hurt on escort duty.",
+ "Muhafızın eşkıyayı dağıttı: {0}. Ödül: {1} akçe. Koruduğu han: {2}.":"Your escort beat the raiders: {0}. Reward: {1} akçe. Han protected: {2}.",
+ "Muhafızın yenildi ve yaralandı: {0}. Koruduğu han: {1}.":"Your escort lost and got hurt: {0}. Han protected: {1}.",
+ "Yol sakin geçti, muhafızın döndü: {0}. Ödül: {1} akçe.":"A quiet road, your escort is back: {0}. Reward: {1} akçe.",
+ "<b>Muhafızın kazandı<\/b> · +{0} akçe":"<b>Your escort won<\/b> · +{0} akçe",
+ "<b>Muhafızın yaralandı<\/b> · {0}":"<b>Your escort got hurt<\/b> · {0}",
+ "<b>Muhafızın döndü<\/b> · +{0} akçe":"<b>Your escort is back<\/b> · +{0} akçe",
+ "Muhafızın zaten yolda.":"Your escort is already out.",
+ "Bugünkü muhafızını yolladın; yarın yine yollayabilirsin.":"You sent an escort today; you can send another tomorrow.",
+ "Bu hanın zaten bir muhafızı var.":"This han already has an escort.",
+ "Bu hana pusu kurdun; muhafız yollayamazsın.":"You set an ambush for this han, so you cannot escort it.",
+ "bu hanı koruyorsun":"you are escorting this han",
+ "Bu hanı koruyorsun; pusu kuramazsın.":"You are escorting this han, so you cannot ambush it.",
+ "Muhafızı var":"Has an escort",
+ "Muhafız ol":"Escort",
+ "Muhafızın yolda: <span data-left=\"{0}\"><\/span> sonra döner. Koruduğu han: {1}.":"Your escort is out: back in <span data-left=\"{0}\"><\/span>. Han protected: {1}.",
+ "Kervanlarını koruyan han: {0}. <span data-left=\"{1}\"><\/span> daha sürer.":"Your caravans are escorted by: {0}. <span data-left=\"{1}\"><\/span> left.",
+ "Bir bekçini altı saatliğine yolla. Komşunun kervanlarını pusudan ve eşkıyadan korur.":"Send one guard for six hours. It protects your neighbor's caravans from ambushes and bandits.",
+ "Koruyacağın han: {0}.":"Han to protect: {0}.",
+ "yol sakinse":"if the road is quiet",
+ "dövüşü kazanırsa, en çok":"if it wins a fight, at most",
+ "Kaybederse yaralanır, dört saat dinlenir.":"If it loses, it gets hurt and rests four hours.",
+ "cesaret {0}":"courage {0}",
+ "Muhafız yola çıktı: {0}.":"Escort sent: {0}.",
 };/*EN*/
 const I18N_MISS=new Set(),LK=new WeakMap();
 function L(s,...v){
@@ -11311,7 +11389,7 @@ const pct=x=>LANG==='tr'?'%'+x:x+'%';
 /* lists: "A ve B" / "A and B" */
 const andJ=a=>a.join(L(' ve '));
 /* tables of proper names (monsters, rival hans and lords): never translated, skipped by the checker and the sim's trLeft */
-const I18N_NAMETABLES=['NAMES','RIVALS','WHAN0','WNEW','SP'];
+const I18N_NAMETABLES=['NAMES','RIVALS','WHAN0','WNEW','SP','BOSSN'];
 /* proper names written in code outside those tables (migrate() renames an old lord) */
 const I18N_NAMES=new Set(['Kara Murat','Demirci Halil']);
 /* strings that stay bare because code uses them as keys; shown through L(name) */
@@ -11855,7 +11933,7 @@ function newGame(){
   newSeason(true);refreshMarket();fillOrders();newWorld();makeFair();
 }
 /* older saves: give everyone an age, start the season clock, rebuild the variant book */
-const CVK=['slots','trip','report','route','load','long'];
+const CVK=['slots','trip','report','route','load','long','st','gd'];
 const newCv=()=>({slots:{rehber:null,yuk1:null,yuk2:null,bekci:null,sucu:null},trip:null,report:null,route:'kizil',load:'kaba'});
 function bindCv(){CVK.forEach(k=>Object.defineProperty(S,k,{get(){return S.cvs[S.ci][k]},set(v){S.cvs[S.ci][k]=v},configurable:true,enumerable:false}))}
 function eachCv(fn){const ci=S.ci;S.cvs.forEach((_,i)=>{S.ci=i;fn(i)});S.ci=ci}
@@ -11908,6 +11986,7 @@ function migrate(){
   if(!S.an)S.an={t0:Date.now(),pre:(S.stats.trips||0)+(S.tot&&S.tot.trips||0)>0?1:0,q:[],o:{},r:{}};
   S.mk={...mkNew(),...(S.mk||{})};if(S.aucS&&!S.mk.aucS)S.mk.aucS=S.aucS;
   yum();S.stats.bornMyst=S.stats.bornMyst||0;if(S.season&&S.season.egg==null)S.season.egg=1;if(S.pin&&!S.pin.t)S.pin=null;if(S.vms==null){S.vms=0;vmsCheck()}
+  if(!S.star){const n0=S.stats?S.stats.trips:0;S.star={o:n0>=40&&!(S.tut&&!S.tut.done)?3:n0>=STAR.at&&!(S.tut&&!S.tut.done)?2:1,n:0}}if(!S.ambar)S.ambar={};
   if(S.rivRev==null)S.rivRev=S.w&&S.w.seen?1:0;if(S.debt==null)S.debt=0;if(S.dep==null)S.dep=0;if(S.ins==null)S.ins=0;if(!Array.isArray(S.guard))S.guard=[];if(S.threat===undefined)S.threat=null;if(S.catchQ===undefined)S.catchQ=null;thS();
   if(!S.led||!S.led.c)S.led={n:S.season.n,c:{},a0:S.akce+(S.dep||0)};if(S.lgc===undefined)S.lgc=lgPick();
   /* Ulu Kervan: an old save counts the legends it already bred (a later han: the ones in its stable) and a league it already won */
@@ -12285,7 +12364,7 @@ const CLAIM={s0:8,p:.4,mul:.7,lvl:5,rel:30};
 let CATCH0=null;
 const isAway=()=>Date.now()-now()>SEASON_MS/S.speed||(CATCH0!=null&&Date.now()-CATCH0>SEASON_MS/S.speed);
 /* the season ledger: led(category, signed akçe) at every money site; S.led is this season, S.ledP the last one (a0/a1 = kasa + sarraf at its start/end) */
-const LEDG=[['sefer',L('Sefer')],['satis',L('Hemen satış')],['pazar',L('Pazar satışı')],['konuk',L('Konuk')],['lonca',L('Lonca')],['wk',L('Haftanın adımı')],['pusug',L('Pusu kazancı')],['dg',L('Diğer')]],
+const LEDG=[['sefer',L('Sefer')],['satis',L('Hemen satış')],['pazar',L('Pazar satışı')],['konuk',L('Konuk')],['lonca',L('Lonca')],['wk',L('Haftanın adımı')],['pusug',L('Pusu kazancı')],['muh',L('Muhafızlık')],['dg',L('Diğer')]],
   LEDC=[['yem',L('Yem')],['maas',L('Maaş')],['sigorta',L('Sigorta')],['erzak',L('Erzak')],['yumurta',L('Yumurta')],['yapi',L('Yapı')],['baskin',L('Baskın')],['pusu',L('Pusu')],['hediye',L('Komşu hediyesi')],['pmasraf',L('Pazar masrafı')],['bagis',L('Lonca bağışı')],['borc',L('Veresiye')],['sifa',L('Şifa')],['dc',L('Diğer')]];
 function led(k,n){n=Math.round(n||0);if(!n||!S)return;const Lq=S.led||(S.led={n:S.season?S.season.n:1,c:{},a0:S.akce+(S.dep||0)-n});if(k==='dg'&&n<0)k='dc';Lq.c[k]=(Lq.c[k]||0)+n}
 function ledRoll(){const Lq=S.led||{n:S.season.n,c:{},a0:S.akce+(S.dep||0)};Lq.a1=S.akce+(S.dep||0);S.ledP=Lq;S.led={n:S.season.n+1,c:{},a0:Lq.a1}}
@@ -12378,6 +12457,7 @@ function seasonTick(){
   /* round 3: one strip line per season played (not away): what the season paid and what the next road still needs; text only (S.pq is saved) */
   if(!away){const ng=nextGate();payoff('sezon',ng?ng.need?L`Sezon ${oldN} bitti: seferlerden ${fmtN(inc0)} akçe kazandın. Sıradaki yol için eksik: ${ng.need.short}.`:L`Sezon ${oldN} bitti: seferlerden ${fmtN(inc0)} akçe kazandın. Yol açık: kervanı yolla.`:L`Sezon ${oldN} bitti: seferlerden ${fmtN(inc0)} akçe kazandın.`,'hanw')}
   /* the rival hans are shown from season 3 (unlocked('rivals')): one strip line the first time */
+  bossTick(away);
   if(!S.rivRev&&unlocked('rivals')){S.rivRev=1;if(!away)payoff('riv',L('Çölde beş rakip han var: senin şehirlerine mal götürüyorlar.'),'wmap')}
 }
 /* the trader's price: what shows plus the premium, with his markup; a Pazar animal carries its own asking price (set at the refresh) */
@@ -12838,6 +12918,46 @@ const longOpen=()=>!!(S.visited.tuz||S.visited.kanyon||S.visited.cam||S.season.n
 const LONG_PAY=()=>perk('uzun')?1.9:1.7;
 const loadOpen=id=>!LOADS[id].need||!!S.visited[LOADS[id].need];
 const cityWant=id=>(S.season&&S.season.want&&S.season.want[id]&&!(S.season.wantDone&&S.season.wantDone[id])&&S.season.want[id])||null;
+/* ===== round 17: trade (the owner: stars on the load as in the old silk road games, and goods with a logic of their own) =====
+   A caravan's load has 1-5 stars (cv.st, frozen as t.st at departure; absent = 1 = exactly the old load). More stars = more goods, the extra
+   goods paid up front, and more bandits: a bigger chance (STAR.c) of stronger ones (STAR.b), so a strong bekçi carries more stars. Stars open
+   one by one (S.star = {o: open, n: arrivals at the top star}). Off on the safe road and on the Ulu Kervan; at most STAR.long on a long trip.
+   Every city also sends its own good home (S.ambar[route] bales, cap GOOD.cap): 1-3 by the trip's stars. A caravan takes one to three different
+   goods of other cities along (goodSlots); each city wants each good a little, well or a lot, a new mix every season (a hash, no random draw),
+   and one level less for the rest of the season once sold there (S.gsold). cv.gd = the player's own choice, null = the han picks. */
+const STAR={g:[1,1.1,1.22,1.36,1.52],b:[0,14,28,43,60],c:[0,.08,.16,.24,.32],t:[0,.05,.1,.15,.2],k:.8,at:4,n:3,keep:.7,s:[0,0,0,0,6,10],long:3};
+const starTop=()=>S.star?S.star.o:1;
+const starS=n=>'★'.repeat(n);
+const starFor=(real,safe,long)=>real?(S.trip&&!S.trip.ulu&&S.trip.st)||1:safe?1:clamp(S.st||1,1,Math.min(starTop(),long?STAR.long:5));
+/* a star opens: the second after STAR.at trips and the first-day coach, the next after STAR.n arrivals at the top star with most of the load */
+function starTick(st,keep,lines){const T=S.star||(S.star={o:1,n:0}),up=()=>{T.o++;T.n=0;lines.push(['gold',L`Yeni yıldız: artık ${starS(T.o)} yük taşıyabilirsin.`]);payoff('star',L`<b>Yeni yıldız</b> · artık ${starS(T.o)} yük taşıyabilirsin`,'stargo',{})};
+  if(T.o===1){if(S.stats.trips>=STAR.at&&!(S.tut&&!S.tut.done))up();return}
+  if(T.o>=5||st!==T.o||keep<STAR.keep)return;T.n++;if(T.n>=STAR.n&&S.season.n>=STAR.s[T.o+1])up()}
+const starWhy=k=>k<=starTop()?'':k===2?L`${starS(2)} için ${STAR.at} sefer yap.`:k>starTop()+1?L`Önce ${starS(k-1)} açılmalı.`:S.star.n>=STAR.n&&S.season.n<STAR.s[k]?L`${starS(k)}, ${STAR.s[k]}. sezonda açılır.`:L`${starS(k)} için ${starS(k-1)} yükle ${STAR.n} seferi sağlam bitir: ${Math.min(STAR.n,S.star.n)}/${STAR.n}.`;
+const GOOD={cap:4,pay:[.02,.03,.06],w:[.4,.75]};
+const goodIx=id=>ROUTE_ORDER.indexOf(id)>=0?ROUTE_ORDER.indexOf(id):/^far\d+$/.test(id)?4+ +id.slice(3):99;
+const goodN=id=>(S.ambar&&S.ambar[id])||0;
+const goodSold=(id,to)=>S.gsold&&S.gsold.n===S.season.n&&S.gsold.m[id+'>'+to]||0;
+/* 0 a little, 1 well, 2 a lot */
+const goodLv=(id,to)=>{const u=hR(S.season.n*31+goodIx(id)+1,goodIx(to)*7+goodIx(id)*13+3);return Math.max(0,(u<GOOD.w[0]?0:u<GOOD.w[1]?1:2)-goodSold(id,to))};
+const goodSlots=st=>st>=5?3:st>=3?2:1;
+const goodAt=to=>ROUTES[to].safe?[]:Object.keys(S.ambar||{}).filter(id=>id!==to&&ROUTES[id]&&goodN(id)>0).map(id=>({id,lv:goodLv(id,to)})).sort((a,b)=>b.lv-a.lv||goodN(b.id)-goodN(a.id)||goodIx(a.id)-goodIx(b.id));
+/* what goes along: the player's own picks, or the goods this city wants at least well (a little only when the shelf is full) */
+const goodPick=(to,st)=>{const xs=goodAt(to),n=goodSlots(st);return (Array.isArray(S.gd)?xs.filter(x=>S.gd.includes(x.id)):xs.filter(x=>x.lv>0||goodN(x.id)>=GOOD.cap)).slice(0,n)};
+const GLV=()=>[L('az ister'),L('iyi öder'),L('çok ister')];
+const goodGain=st=>st>=5?3:st>=3?2:1;
+/* one-tap sending never takes a risky star the player did not look at: the star goes down until the trip is not Riskli */
+function starFit(){const s0=S.st||1;let c=caravan(S.route,false);while(c.st>1&&eloss(c)>=.25){S.st=c.st-1;c=caravan(S.route,false)}return s0}
+/* Haydut başı (round 17): from season BOSS.s0 a named bandit lord holds one travelled road for BOSS.keep seasons, then the desert is quiet
+   until BOSS.gap seasons after it came. Picked by a hash of the season (no random draw), so it replays offline. A caravan that leaves on
+   that road meets it (t.boss, at a third of the way): EVENTS.bas, pay (the careful answer) or stand up to it; beaten, it is gone. */
+const BOSS={s0:6,gap:3,keep:2,at:.3,d:18,win:.03,pay:.06,lose:.2};
+const BOSSN=['Paslı Kantar Dilaver','Karga Selvi','Kırık Testi Necip','Bakır Yelek Tahsin','Sivrisinek Zeynel','Kumsaati Rıfat','Yağlı İp Kerim','Soluk Fener Nevres','Tilki Kilim Sabiha','Çıngırak Nigâr','Demir Tokmak Cevdet','Tuzluk Berrin'];
+const bossOn=id=>{const b=S.boss;return !!(b&&!b.done&&(id==null||b.r===id)&&S.season.n-b.n<BOSS.keep&&ROUTES[b.r])};
+function bossTick(away){const n=S.season.n,b=S.boss;if(b&&!b.done&&n-b.n>=BOSS.keep){b.done=2;if(!away)S.news.unshift(L`Yol açıldı, haydut başı çekildi: ${b.nm}.`)}
+  if(n<BOSS.s0||away||(b&&n-b.n<BOSS.gap))return;const rs=allRoutes().filter(r=>S.visited[r]&&!ROUTES[r].safe);if(!rs.length)return;
+  const r=rs[Math.floor(hR(n*17+5,71)*rs.length)],nm=BOSSN[Math.floor(hR(n*29+3,73)*BOSSN.length)];S.boss={n,r,nm,done:0};
+  S.news.unshift(L`Bir haydut başı yolu tuttu. Yol: ${ROUTES[r].city} · adı: ${nm}.`);payoff('boss',L`<b>Haydut başı</b> · ${ROUTES[r].city} yolunda: ${nm}`,'bossgo',{})}
 /* caravan math: getter decides whether we use estimates (planning) or truth (resolution) */
 /* animals that know each other walk better together: parent and child, or full siblings, in the same caravan */
 const isKin=(a,b)=>!!(a&&b&&a!==b&&((a.p&&a.p.includes(b.id))||(b.p&&b.p.includes(a.id))||(a.p&&b.p&&a.p.length===2&&b.p.length===2&&[...a.p].sort().join()===[...b.p].sort().join())));
@@ -13002,14 +13122,14 @@ function caravan(routeId,real){
   const g2=(s,k)=>m[s]?get(m[s],k):cov[s]?.7*get(cov[s],k):null;
   let hiz=g2('rehber','hiz')??20;
   const x2=m.yuk2,flex=x2&&!SP[x2.sp].role.includes('yuk')?SP[x2.sp].role.find(q=>q!=='sus')||null:null;
-  const cap=(g2('yuk1','guc')||0)+(flex?0:.6*(g2('yuk2','guc')||0))*1,capM=r.far?190+5*(+String(routeId).slice(3)):({kizil:130,tuz:150,kanyon:185,cam:185,koy:9999})[routeId]||999,capE=cap<=capM?cap:capM+.35*(cap-capM);
+  const cap=(g2('yuk1','guc')||0)+(flex?0:.6*(g2('yuk2','guc')||0))*1,st=starFor(real,r.safe,real?!!(S.trip&&S.trip.long):!!S.long&&longOpen()),stM=STAR.g[st-1],capM=r.far?190+5*(+String(routeId).slice(3)):({kizil:130,tuz:150,kanyon:185,cam:185,koy:9999})[routeId]||999,capE0=cap<=capM?cap:capM+.35*(cap-capM),capE=capE0*stM;
   /* water is the water finder's job: nine tenths of the heat check is theirs */
   const sd=g2('sucu','day');let day=sd!=null?sd*.9+(m.sucu?others('sucu','day'):avg('day'))*.1:avg('day')*.6;
   const bc=g2('bekci','ces');let ces=bc!=null?bc*.8+(m.bekci?others('bekci','ces'):avg('ces'))*.2:avg('ces')*.4;
   if(flex==='rehber')hiz=Math.max(hiz,get(x2,'hiz'))*1.08;if(flex==='sucu')day=Math.max(day,get(x2,'day'))*1.1;if(flex==='bekci')ces=Math.max(ces,get(x2,'ces'))*1.1;
   const desert=(m.sucu||cov.sucu)&&(m.sucu||cov.sucu).traits.includes('col')?.35:0;
-  const p={storm:clamp(.5+(hiz-r.storm)/60,.05,.97),heat:clamp(.5+(day-r.heat)/60+desert,.05,.97),bandit:clamp(.5+(ces-r.bandit)/60,.05,.97)};
-  const ch=r.safe?{storm:0,heat:0,bandit:0}:{storm:.6,heat:Math.min(.95,.4+.5*r.heat/72),bandit:.35+.5*r.bandit/72};
+  const p={storm:clamp(.5+(hiz-r.storm)/60,.05,.97),heat:clamp(.5+(day-r.heat)/60+desert,.05,.97),bandit:clamp(.5+(ces-r.bandit-STAR.b[st-1])/60,.05,.97)};
+  const ch=r.safe?{storm:0,heat:0,bandit:0}:{storm:.6,heat:Math.min(.95,.4+.5*r.heat/72),bandit:Math.min(.95,.35+.5*r.bandit/72+STAR.c[st-1])};
   const lid=r.safe?'kaba':real?(S.trip&&S.trip.load)||'kaba':loadOpen(S.load||'kaba')?S.load||'kaba':'kaba',LD=LOADS[lid];
   const loss={storm:.15,heat:.35,bandit:.45};if(LD.haz)loss[LD.haz]=Math.min(.85,loss[LD.haz]*LD.lm);else for(const k in loss)loss[k]*=.7;
   if(flex){const fh={rehber:'storm',sucu:'heat',bekci:'bandit'}[flex];if(fh)loss[fh]*=.5}
@@ -13052,14 +13172,14 @@ function caravan(routeId,real){
   let softMul=1;gates.forEach(g=>{if(g.ok||g.han)return;if(!(real||S.visited[routeId])&&!(r.far&&!g.blood&&!g.mutg&&!g.rule)&&!(S.season.n-(S.lastNew||1)>=4))return;g.soft=true;softMul*=g.mutg||g.rule?.7:Math.max(r.far?.55:.15,Math.pow(g.v/g.min,2))});if(r.far)softMul=Math.max(.5,softMul);
   const crowd=r.safe?0:real?(S.trip&&S.trip.crowd)||0:S.cvs.filter((x,i)=>i!==S.ci&&x.trip&&!x.trip.ulu&&x.trip.route===routeId).length+(PLANNING?Object.entries(PLANNING).filter(([i,x])=>+i!==S.ci&&x.r===routeId).length:0),crowdMul=Math.pow(.5,crowd);
   /* the han buys a special load with its own money: about a quarter of what it should fetch, paid up front and lost with the goods */
-  const stake=LD.k?.2*capE*r.rate*loadMul*Math.sqrt(titleMul()):0;
-  const cost=r.safe?0:Math.round(Math.max(r.cost+4*all.length,.15*capE*r.rate)*r.costMul*(perk('kiler')?.75:1)*(frLvl(routeId)>=1?.8:1)*(long?1.4:1)*(1-sg.c)+stake);
+  const stake=(LD.k?.2*capE0*r.rate*loadMul*Math.sqrt(titleMul()):0)+(st>1?STAR.k*(stM-1)*capE0*r.rate*loadMul*Math.sqrt(titleMul()):0),gds=real?(S.trip&&S.trip.gd)||[]:r.safe?[]:goodPick(routeId,st),goodMul=1+gds.reduce((a,x)=>a+GOOD.pay[x.lv],0);
+  const cost=r.safe?0:Math.round(Math.max(r.cost+4*all.length,.15*capE0*r.rate)*r.costMul*(perk('kiler')?.75:1)*(frLvl(routeId)>=1?.8:1)*(long?1.4:1)*(1-sg.c)+stake);
   const fresh3=!r.safe&&((S.rtrips||{})[routeId]||0)<(law('kasif')?8:3)?1.25:1;
   const rush=!r.safe&&(real?!!(S.trip&&S.trip.rush):offerOn()&&S.offer.k==='rush'&&S.offer.r===routeId);
   const leg={ayaz:all.some(c=>c.sp==='ayazavci'),derin:all.some(c=>c.sp==='derinlev'),safak:all.some(c=>c.sp==='safakkus'),glut:!r.safe&&all.some(c=>c.sp==='gokdeniz')},glutFix=leg.glut?(1-(1-cityGlutMul(routeId))/2)/cityGlutMul(routeId):1;
   const kin=all.reduce((n,c,i)=>n+all.slice(i+1).filter(x=>isKin(c,x)).length,0),kinMul=1+Math.min(.12,.04*kin);
-  const dur0=r.dur*Math.max(.5,1.35-.7*hiz/100)*(perk('hizli')?.9:1)*(leg.safak?.8:1)*(1-tk('ruzgar'))*(1-sg.t),gross=skMul*(1+sg.g)*(1+sg.l)*glutFix*capE*r.rate*(1+bonus)*crowdMul*softMul*titleMul()*prem*longMul*kinMul*(rush?1.5:1)*fresh3*(frLvl(routeId)>=2?1.1:1)*wForeMul(routeId,real,long?Math.max(480,dur0*2):dur0);
-  return{skMul,sig:sga,sg,capE,capM,m,cov,flex,rush,fresh3,own:LD.haz?ch[LD.haz]*(1-p[LD.haz]):null,stake:Math.round(stake),hiz,cap,day,ces,p,ch,loss,long,rh,risk,kin,kinMul,best:Math.round(gross),bad:Math.round(gross*Object.keys(loss).reduce((a,k)=>a*(ch[k]?1-loss[k]:1),1)),dur:long?Math.max(480,dur0*2):dur0,expect:Math.round(gross*keep),prem,load:lid,bonus,crowd,crowdMul,softMul,cost,gates,afford:S.akce>=cost,stuck:cvStuck(S.ci),ok:gates.every(g=>g.ok||g.soft)&&cap>0&&S.akce>=cost&&!cvStuck(S.ci)};
+  const dur0=r.dur*(1+STAR.t[st-1])*Math.max(.5,1.35-.7*hiz/100)*(perk('hizli')?.9:1)*(leg.safak?.8:1)*(1-tk('ruzgar'))*(1-sg.t),gross=skMul*(1+sg.g)*(1+sg.l)*glutFix*capE*r.rate*(1+bonus)*crowdMul*softMul*titleMul()*prem*longMul*kinMul*(rush?1.5:1)*fresh3*goodMul*(frLvl(routeId)>=2?1.1:1)*wForeMul(routeId,real,long?Math.max(480,dur0*2):dur0);
+  return{skMul,sig:sga,sg,st,gds,goodMul,capE,capM,m,cov,flex,rush,fresh3,own:LD.haz?ch[LD.haz]*(1-p[LD.haz]):null,stake:Math.round(stake),hiz,cap,day,ces,p,ch,loss,long,rh,risk,kin,kinMul,best:Math.round(gross),bad:Math.round(gross*Object.keys(loss).reduce((a,k)=>a*(ch[k]?1-loss[k]:1),1)),dur:long?Math.max(480,dur0*2):dur0,expect:Math.round(gross*keep),prem,load:lid,bonus,crowd,crowdMul,softMul,cost,gates,afford:S.akce>=cost,stuck:cvStuck(S.ci),ok:gates.every(g=>g.ok||g.soft)&&cap>0&&S.akce>=cost&&!cvStuck(S.ci)};
 }
 function depart(){
   if(S.trip)return;
@@ -13067,9 +13187,10 @@ function depart(){
   const members={};for(const s in cv.m){members[s]=cv.m[s].id;cv.m[s].busy='trip'}wkDep(cv);
   S.akce-=cv.cost;led('erzak',-cv.cost);
   S.cvs[S.ci].lastS=S.season.n;
-  S.trip={route:S.route,members,cost:cv.cost,expect:cv.expect,start:now(),end:now()+cv.dur*MIN/S.speed,crowd:cv.crowd,load:cv.load,long:cv.long,rush:cv.rush,wantS:S.season.n,want:cityWant(S.route)===cv.load&&!S.cvs.some((x,i)=>i!==S.ci&&x.trip&&x.trip.route===S.route&&x.trip.want),fm:Object.fromEntries(Object.values(cv.m).map(c=>[c.id,fatMul(c)]))};
+  S.trip={route:S.route,members,cost:cv.cost,expect:cv.expect,start:now(),end:now()+cv.dur*MIN/S.speed,crowd:cv.crowd,load:cv.load,long:cv.long,...(cv.st>1?{st:cv.st}:{}),...(cv.gds.length?{gd:cv.gds}:{}),rush:cv.rush,wantS:S.season.n,want:cityWant(S.route)===cv.load&&!S.cvs.some((x,i)=>i!==S.ci&&x.trip&&x.trip.route===S.route&&x.trip.want),fm:Object.fromEntries(Object.values(cv.m).map(c=>[c.id,fatMul(c)]))};
   if(S.w&&!ROUTES[S.route].safe)S.w.lastCity=S.route;
-  scheduleEvents(S.trip);hazDraw(S.trip);nbDepart(S.trip);if(cv.rush)S.offer=null;if(cv.stake&&S.akce<.3*cv.cost&&booted)toast(L('Kasada pek akçe kalmadı: bu yük kötü giderse peşin ödediğin de gider.'));
+  if(cv.gds.length){const G=S.gsold&&S.gsold.n===S.season.n?S.gsold:(S.gsold={n:S.season.n,m:{}});cv.gds.forEach(x=>{S.ambar[x.id]--;const k=x.id+'>'+S.route;G.m[k]=(G.m[k]||0)+1});S.ambarS=(S.ambarS||0)+1}S.gd=null;
+  scheduleEvents(S.trip);hazDraw(S.trip);if(bossOn(S.route))S.trip.boss={n:S.boss.n,nm:S.boss.nm,at:Math.round(S.trip.start+BOSS.at*(S.trip.end-S.trip.start)),done:0};nbDepart(S.trip);if(cv.rush)S.offer=null;if(cv.stake&&S.akce<.3*cv.cost&&booted)toast(L('Kasada pek akçe kalmadı: bu yük kötü giderse peşin ödediğin de gider.'));
   toast(S.tut&&!S.tut.done?L`Kervan yola çıktı: ${ROUTES[S.route].city}`:L`Kervan ${ROUTES[S.route].city} yoluna çıktı. Erzak: ${fmtN(cv.cost)} akçe.`);
 }
 /* ================= P8: the road's hazards, drawn at departure =================
@@ -13126,7 +13247,7 @@ function resolveTrip(){
   let tip='';if(HZ&&!r.safe)for(const k of HZK.filter(x=>HZ[x]&&HZ[x].o==='bad')){const role=HZROLE[k],st=ROLES[role].stat,m0=cv.m[role],v0=m0?eff(m0)[st]:0,ids=Object.values(t.members),alt=owned().filter(c=>SP[c.sp].role.includes(role)&&!ids.includes(c.id)&&stage(c)!=='yavru'&&eff(c)[st]>=v0+5).sort((a,b)=>eff(b)[st]-eff(a)[st])[0];if(alt){tip=L`Yedekte daha güçlü bir ${ROLES[role].n.toLocaleLowerCase(LOC)} var: ${alt.name}`;break}}
   keep*=md.keep;md.lines.forEach(([k,l])=>lines.push([k,l,'ev']));
   {const LDx=LOADS[cv.load],ks={storm:'rehber',heat:'sucu',bandit:'bekci'};if(LDx&&LDx.haz&&S.stats.trips>=6&&lines.some(l=>l[0]==='bad')&&keep<1-cv.loss[LDx.haz]+.001&&R()<.4){const c=cv.m[ks[LDx.haz]];if(c&&!isHurt(c)){c.hurtUntil=now()+hurtMs()/S.speed;c.hurtWhy=L`${LDx.n} taşırken yaralandı.`;if(frOf(t.route)>0){S.fr[t.route]=Math.max(0,frOf(t.route)-2);lines.push(['bad',L`${r.city} beklediği malı alamadı: dostluk iki adım geriledi.`]);if(t.want)t.wantLost=1}lines.push(['bad',L`${c.name} ${LDx.n.toLowerCase()} kurtarmaya çalışırken yaralandı; ${perk('sifa')?L('dört'):L('sekiz')} saat dinlenmesi gerek.`])}}}
-  const profit=Math.round((cv.capE!=null?cv.capE:cv.cap)*r.rate*keep*md.mul*(1+cv.bonus)*cv.crowdMul*cv.softMul*titleMul()*cv.prem*(cv.long?LONG_PAY():1)*cv.kinMul*(cv.rush?1.5:1)*cv.fresh3*(frLvl(t.route)>=2?1.1:1)*(cv.skMul||1));S.peak=Math.max(S.peak||0,profit-(t.cost||0));
+  const profit=Math.round((cv.capE!=null?cv.capE:cv.cap)*r.rate*keep*md.mul*(1+cv.bonus)*cv.crowdMul*cv.softMul*titleMul()*cv.prem*(cv.long?LONG_PAY():1)*cv.kinMul*(cv.rush?1.5:1)*cv.fresh3*(cv.goodMul||1)*(frLvl(t.route)>=2?1.1:1)*(cv.skMul||1));S.peak=Math.max(S.peak||0,profit-(t.cost||0));
   if(cv.softMul>=.995&&!r.safe)(S.clean=S.clean||{})[t.route]=1;
   if(cv.softMul<.995)lines.push(['bad',L`Yolun şartları eksikti: şehir mala ancak %${Math.round(cv.softMul*100)} değer biçti.`]);
   if(cv.crowd)lines.push(['bad',L('Aynı şehre başka bir kervanın da mal götürdü: fiyat yarıya indi.')]);
@@ -13142,6 +13263,8 @@ function resolveTrip(){
   if(cv.long)lines.push(['ok',L`Uzun sefer: kervan şehirde konakladı, malı en iyi fiyata sattı: +%${Math.round((LONG_PAY()-1)*100)}.`]);
   if(cv.kin)lines.push(['ok',L`Aile kervanı: birbirini tanıyan ${cv.kin} çift yan yana yürüdü, +%${Math.round((cv.kinMul-1)*100)}.`]);
   if(cv.load!=='kaba')lines.push([cv.prem>=1?'ok':'bad',((a,b,x,w)=>cv.prem>=1?L`${a} taşındı: ${b} sayesinde kaba malın ×${x} fiyatına satıldı${w}.`:L`${a} taşındı: ${b} sayesinde ancak kaba malın ×${x} fiyatına satıldı${w}.`)(LOADS[cv.load].n,LOADS[cv.load].who,cv.prem.toFixed(2).replace('.',DECS),t.want&&!t.wantLost?L(' (şehrin bu sezonki siparişini sen karşıladın)'):'')]);
+  if(cv.gds.length)lines.push(['ok',L`Yanındaki mallar da satıldı: ${cv.gds.map(x=>`${ROUTES[x.id]?ROUTES[x.id].good:x.id} (${GLV()[x.lv]})`).join(', ')}. Kazanç +%${Math.round((cv.goodMul-1)*100)}.`]);
+  if(cv.st>1)lines.push([keep>=STAR.keep?'ok':'bad',keep>=STAR.keep?L`${starS(cv.st)} yük sağlam vardı: +%${Math.round((STAR.g[cv.st-1]-1)*100)} mal.`:L`${starS(cv.st)} yükün bir kısmı yolda kaldı.`]);
   lines.push(['gold',L`${r.city} çarşısında ${r.good} satıldı: ${fmtN(profit)} akçe.`]);
   if(cityGlutMul(t.route)<.93)lines.push(['',L`${r.city} çarşısı senin malına henüz doymuştu: fiyatlar −%${Math.round((1-cityGlutMul(t.route))*100)}. Yolları sırayla kullanmak daha çok kazandırır.`]);
   {const rm=rivalMul(t.route),who=[...new Set(((S.w&&S.w.sold&&S.w.sold[t.route])||[]).filter(x=>x.t>=t.start&&x.t<=now()).map(x=>x.n))],pc=Math.round((1-rm)*100);
@@ -13150,6 +13273,8 @@ function resolveTrip(){
     else if(unlocked('rivals')&&!ROUTES[t.route].safe)lines.push(['ok',L`${r.city} çarşısında rakip malı yoktu; fiyatı yalnız sen belirledin.`])}
   if(tekelOn(t.route))lines.push(['ok',L`${r.city} çarşısı bu sezon senin tekelinde: rakip malı fiyatına dokunmadı.`]);
   if(!r.safe){S.cg=S.cg||{};S.cg[t.route]={n:cityGlut(t.route)+1,t:now()}}
+  /* the caravan does not come home empty: bales of this city's own good, once a second trade road is known */
+  if(!r.safe&&Object.keys(S.visited).filter(x=>x!==t.route&&ROUTES[x]&&!ROUTES[x].safe).length){const A0=S.ambar||(S.ambar={}),h=goodN(t.route),n=Math.min(GOOD.cap-h,goodGain(cv.st));if(n>0){A0[t.route]=h+n;lines.push(['gold',L`Kervan boş dönmedi: ${n} denk ${r.good} getirdi.`]);if(!S.ambarS){S.ambarS=1;payoff('mal',L`<b>Ambara mal geldi</b> · ${r.good}: başka şehre götür, orada satılır`,'ambgo',{})}}}
   const first=!r.safe&&!S.visited[t.route];if(!r.safe)S.visited[t.route]=1;if(first)S.lastNew=S.season.n;
   const team=tripTeam(t);if(teamSk(team,'nur'))md.wild*=1+skE(team,'nur');
   for(let i=0;i<(md.egg||0);i++){if(R()<.45){const c=makeWild(pick(UTOP_WILD),8,0);c.gn=genesFor(.55);applyGenes(c);if(R()<.25)c.traits.push('parilti');wild.push(c);lines.push(['gold',L`Işık çeşmesinin yumurtası yolda çatladı: bir ${SP[c.sp].name} yavrusu kervanla döndü.`])}else lines.push(['',L('Işık çeşmesinin yumurtası yolda söndü; içinden yalnızca ılık bir ışık çıktı.')])}
@@ -13167,7 +13292,7 @@ function resolveTrip(){
   let dis=null;if(!r.safe&&S.stats.trips>=6&&keep/(md.ambF||1)<DIS_KEEP){const hb=HZ?HZK.filter(k=>HZ[k]&&HZ[k].o==='bad'):[],hz=(hb.length?hb:HZK).slice().sort((a,b)=>hb.length?cv.loss[b]-cv.loss[a]:cv.ch[b]*(1-cv.p[b])-cv.ch[a]*(1-cv.p[a]))[0],mem=cv.m[HZROLE[hz]],cvs=S.cvs[S.ci],stop=clamp((t.end-t.start)*.25,15*MIN/S.speed,90*MIN/S.speed);
     cvs.stuck=now()+stop;cvs.stuckC=Math.max(1,t.cost||0);S.stats.dis=(S.stats.dis||0)+1;dis={until:cvs.stuck,cost:cvs.stuckC};lines.unshift(['bad',L`Felaket: kervan dağıldı. Toparlanması ${fmtT(stop)} sürer.`]);
     if(mem&&!isHurt(mem)){mem.hurtUntil=now()+hurtMs()/2/S.speed;mem.hurtWhy=L('Felakette yaralandı.');lines.push(['bad',L`${mem.name} yaralandı; ${perk('sifa')?L('iki'):L('dört')} saat dinlenmesi gerek.`])}}
-  S.akce+=profit;led('sefer',profit);S.seasonInc=(S.seasonInc||0)+profit;S.stats.trips++;guildTick('trip',t.route);
+  S.akce+=profit;led('sefer',profit);S.seasonInc=(S.seasonInc||0)+profit;S.stats.trips++;if(!r.safe)starTick(cv.st,keep,lines);guildTick('trip',t.route);
   /* veresiye: 40% of every sale goes to the debt until it is paid */
   let dbt=null;if((S.debt||0)>0){const g=Math.min(S.debt,Math.round(profit*DEBT_CUT),S.akce);if(g>0){S.debt-=g;S.akce-=g;led('borc',-g);dbt={g,left:S.debt}}}
   wild.forEach(c=>{S.nest.push(c);discover(c)});
@@ -13195,6 +13320,14 @@ const EVENTS={
       {n:L('Karşı koy'),fx:t=>{const x=ambFee(t,NBC.lose*LOSE_K);return{win:[L`ganimet +${fmtN(Math.round(NBC.loot*tradeAvg()))}`],lose:[L`${cargo(t,NBC.lose)} gider`,...(x>0?[L`${fmtN(x)} akçe`]:[])]}},chk:['bekci','ces+guc',r=>(r.bandit||30)+15],be:.6,
        run:(T,ok,nm)=>{const a=S.trip.amb;if(ok){const g=Math.round(NBC.loot*tradeAvg());S.akce+=g;led('pusug',g);if(a){a.o='win';nbAmbRep(a)}return['ok',L`Pusu dağıtıldı; geride bıraktıkları kervana kaldı: ${fmtN(g)} akçe. Bekçi: ${nm}.`]}
          ambPay(NBC.lose*LOSE_K);T.lose(NBC.lose);S.trip.mods.ambF=1-Math.min(.9,NBC.lose*LOSE_K);if(a){a.o='lose';a.v=Math.round((S.trip.expect||0)*NBC.lose*LOSE_K);nbAmbRep(a)}return['bad',nm?L`Karşı konamadı; yükün bir kısmı gitti. Bekçi: ${nm}.`:L('Bekçisiz kervan karşı koyamadı; yükün bir kısmı gitti.')]}}]},
+ /* round 17: the bandit lord of the season (never drawn by the pool) */
+ bas:{title:L('Haydut başı'),w:()=>0,auto:0,
+   t:()=>{const b=S.trip&&S.trip.boss;return L`Yolu bir haydut başı kesti: ${b?b.nm:''}. Yenersen yoldan çekilir.`},
+   o:[{n:L('Haraç ver'),fx:t=>({cost:[L`${cargo(t,BOSS.pay)} gider`]}),run:T=>{T.lose(BOSS.pay);return['',L('Haraç verildi; kervan yoluna devam etti.')]}},
+      {n:L('Meydan oku'),fx:t=>({win:[L`ganimet +${fmtN(Math.round(BOSS.win*tradeAvg()))}`,L('1 mühür')],lose:[L`${cargo(t,BOSS.lose)} gider`]}),chk:['bekci','ces+guc',r=>(r.bandit||30)+BOSS.d],be:.58,
+       run:(T,ok,nm)=>{const b=S.trip.boss;if(!ok){T.lose(BOSS.lose);return['bad',nm?L`Haydut başı bu sefer kazandı; yükün bir kısmı gitti. Bekçi: ${nm}.`:L('Bekçisiz kervan haydut başına karşı duramadı; yükün bir kısmı gitti.')]}
+         const g=Math.round(BOSS.win*tradeAvg()),bl=titleLvl();S.akce+=g;led('dg',g);S.seals=(S.seals||0)+1;T.xp(12);if(S.boss&&b&&S.boss.n===b.n)S.boss.done=1;S.stats.boss=(S.stats.boss||0)+1;S.news.unshift(L`Haydut başı yenildi: ${b?b.nm:''}. Yol artık rahat.`);titleCheck(bl);
+         return['gold',L`Haydut başı kaçtı! Ganimet: ${fmtN(g)} akçe ve 1 mühür. Bekçi: ${nm}.`]}}]},
  pusu:{title:L('Pusu'),w:r=>r.bandit>=45?2:r.bandit>0?1:0,
    t:()=>L('Kayalıkların ardından ok sesleri geliyor. Pusu olabilir.'),
    o:[{n:L('Geri dön, uzun geçitten git'),fx:t=>({pay:toll(t,.2),sure:[L('risk yok')]}),run:T=>{const a=T.toll(.2);return['',L`Kervan geri dönüp uzun geçide saptı; kimse ok yemedi. Geçit yolu ${fmtN(a)} akçeye mal oldu.`]}},
@@ -13354,7 +13487,7 @@ function evChance(o,real){
   /* the road sets a floor. A rested member at the floor has about three chances in five; every point above the floor adds a little (up to +15%),
      and tiredness takes it away. Gece Gözü is a flat +15%. */
   const floor=(r.evDiff??60)+2,v0=c?ks.reduce((a,k)=>a+eff(c)[k],0)/ks.length:20;
-  return clamp(.58+(v-Math.max(floor,v0))/110+clamp((v0-floor)/160,0,.15)+(c&&c.traits.includes('gece')?.15:0)+(S.okul?.1:0)+(perk('gozcu')?.08:0)+skE(tripTeam(t),'sezgi')+(t.ulu?ULU.bon[t.ulu.k]||0:0)+(t.ev?sigTrip(t).e[t.ev.id]||0:0),.08,.95);
+  return clamp(.58+(v-Math.max(floor,v0))/110+clamp((v0-floor)/160,0,.15)+(c&&c.traits.includes('gece')?.15:0)+(S.okul?.1:0)+(perk('gozcu')?.08:0)+skE(tripTeam(t),'sezgi')+(t.ulu?ULU.bon[t.ulu.k]||0:0)+(t.ev?sigTrip(t).e[t.ev.id]||0:0)+(t.ev&&t.ev.id==='ambk'&&t.amb&&t.amb.es?NBC.escX:0),.08,.95);
 }
 function scheduleEvents(t){
   const d=t.end-t.start,mins=d*S.speed/MIN,n=mins<10?(R()<.15?1:0):R()<.6?1:0;
@@ -13876,7 +14009,7 @@ function bars(c,big){
   return `<div class="sbs">${STATS.map(k=>{const e=est(c,k);return `<div class="sb ${key.includes(k)?'key':''} ${big?'big':''}"><span>${big?SL[k]:SS[k]}</span><div class="tr"><i class="rg" style="left:0;width:${Math.min(100,e.mid/BARMAX*100)}%"></i><i class="mk" style="left:${Math.min(100,e.mid/BARMAX*100)}%"></i></div><em>${e.w&&big?`${e.lo}–${e.hi}`:e.w?`~${e.mid}`:e.mid}</em></div>`}).join('')}</div>`;
 }
 function card(c,o={}){
-  const busy=c.busy?`<span class="busytag">${c.busy==='egg'?L('Kuluçkada'):c.busy==='guest'?L('Konukta'):L('Yolda')}</span>`:isHurt(c)?`<span class="busytag hurt">${isSick(c)?L('Hasta'):L`Yaralı`}</span>`:fatTag(c)?`<span class="busytag tired">${fatTag(c)}</span>`:'';
+  const busy=c.busy?`<span class="busytag">${c.busy==='egg'?L('Kuluçkada'):c.busy==='guest'?L('Konukta'):c.busy==='esc'?L('Muhafızda'):L('Yolda')}</span>`:isHurt(c)?`<span class="busytag hurt">${isSick(c)?L('Hasta'):L`Yaralı`}</span>`:fatTag(c)?`<span class="busytag tired">${fatTag(c)}</span>`:'';
   return `<button class="cc ${c.busy||isHurt(c)?'busy':''} ${o.sel?'sel':''}" data-act="${o.act||'open'}" data-id="${c.id}">
     ${busy}${o.compat||''}
     <canvas data-c="${c.id}"></canvas>
@@ -13889,7 +14022,7 @@ function card(c,o={}){
 /* compact phone row */
 const kv2=(c,k)=>`<span class="kv2"><small>${SS[k]}</small><b>${eff(c)[k]}</b></span>`;
 const stTag=c=>{const st=stage(c);return st&&st!=='olgun'?`<span class="tag stg-${st}">${STG[st]}</span>`:''};
-const busyTag=c=>c.busy?`<span class="tag">${c.busy==='egg'?L('Kuluçkada'):c.busy==='guest'?L('Konukta'):L('Yolda')}</span>`:isHurt(c)?`<span class="tag hurt">${isSick(c)?L('Hasta'):L`Yaralı`}</span>`:fatTag(c)?`<span class="tag tired">${fatTag(c)}</span>`:'';
+const busyTag=c=>c.busy?`<span class="tag">${c.busy==='egg'?L('Kuluçkada'):c.busy==='guest'?L('Konukta'):c.busy==='esc'?L('Muhafızda'):L('Yolda')}</span>`:isHurt(c)?`<span class="tag hurt">${isSick(c)?L('Hasta'):L`Yaralı`}</span>`:fatTag(c)?`<span class="tag tired">${fatTag(c)}</span>`:'';
 const rowChips=(c,rare)=>{const all=[...pureKeys(c).map(()=>`<span class="trait gold">${L`Saf kan`}</span>`),...(isSilver(c)?[`<span class="trait gold">${L`Gümüş`}</span>`]:[]),...c.traits.filter(t=>!rare||TR[t].gold||TR[t].bad).map(t=>`<span class="trait ${TR[t].bad?'bad':TR[t].gold?'gold':''}">${TR[t].n}</span>`)];return all.slice(0,1).join('')+(all.length>1?`<span class="trait">+${all.length-1}</span>`:'')};
 /* a creature as a card in the stable grid: picture first, one big number, level and one tag */
 function ccard(c,o={}){const k0=keyStats(c.sp)[0],r=SP[c.sp].role[0],tg=o.tag!=null?o.tag:stTag(c)+busyTag(c),rc=rowChips(c,true);
@@ -14215,7 +14348,7 @@ function legendHTML(){
    ${(()=>{const n=left.filter(([k])=>!k.split('|').some(sp=>S.seen[sp])).length;return n?`<p class="small muted" style="margin:6px 0 0">${L`${n} efsane daha: ebeveynleri henüz bulunmamış melezler.`}</p>`:''})()}<p class="small muted" style="margin:6px 0 0">${L`Sayılar okunmuş kan: iki ebeveynde de ${T3MIN()}/16 olunca eşleştir, üçüncü kuşak bir melez doğar.`}</p></div>`}
 function tripHTML(f){
   return S.cvs.map((cv,i)=>{const t=cv.trip;if(!t||(f&&!f(i)))return'';const r=tripRN(t),ids=Object.values(cv.slots).filter(id=>id&&S.cr[id]).slice(0,5);
-    return `<div class="card stack" style="gap:4px;padding:9px 12px"><div class="row trh" style="justify-content:space-between;flex-wrap:nowrap"><b class="ell">${S.cvs.length>1?`${i+1}. `:''}${r.name} → ${r.city}</b><span class="row" style="flex:none;gap:6px;flex-wrap:nowrap">${hazDots(t)}${t.ev?`<button class="btn small pri" style="flex:none;min-height:40px" data-act="evopen" data-i="${i}">${L`Karar bekliyor`}</button>`:`<span class="muted small tabular" style="flex:none" data-left="${t.end}"></span>`}<button class="btn small" style="flex:none;min-height:40px" data-act="follow" data-i="${i}" aria-label="${L`${i+1}. kervanı izle`}">${L`İzle`}</button></span></div><div class="road" data-start="${t.start}" data-end="${t.end}"><i></i><div class="walk" style="--n:${ids.length}">${ids.map((id,j)=>`<canvas data-c="${id}" style="animation-delay:${-j*.17}s"></canvas>`).join('')}</div><span class="city"></span></div></div>`}).filter(Boolean).join('<div style="height:6px"></div>');
+    return `<div class="card stack" style="gap:4px;padding:9px 12px"><div class="row trh" style="justify-content:space-between;flex-wrap:nowrap"><b class="ell">${S.cvs.length>1?`${i+1}. `:''}${t.st>1?`<span class="stv">${starS(t.st)}</span> `:''}${r.name} → ${r.city}</b><span class="row" style="flex:none;gap:6px;flex-wrap:nowrap">${hazDots(t)}${t.ev?`<button class="btn small pri" style="flex:none;min-height:40px" data-act="evopen" data-i="${i}">${L`Karar bekliyor`}</button>`:`<span class="muted small tabular" style="flex:none" data-left="${t.end}"></span>`}<button class="btn small" style="flex:none;min-height:40px" data-act="follow" data-i="${i}" aria-label="${L`${i+1}. kervanı izle`}">${L`İzle`}</button></span></div><div class="road" data-start="${t.start}" data-end="${t.end}"><i></i><div class="walk" style="--n:${ids.length}">${ids.map((id,j)=>`<canvas data-c="${id}" style="animation-delay:${-j*.17}s"></canvas>`).join('')}</div><span class="city"></span></div></div>`}).filter(Boolean).join('<div style="height:6px"></div>');
 }
 
 window.onerror=function(m){window.__errs=(window.__errs||'')+' '+m};
@@ -14283,6 +14416,7 @@ function todoItems(){
   if(unlocked('carsi')&&S.yum&&!S.yum.gift&&kulFree()>0&&!(S.tut&&!S.tut.done))add(3,`<button class="todo" data-act="pzgo" data-k="yum"><b>${L`Pazarda hediye yumurta var`}</b><span>${L`Al`}</span></button>`);
   if(S.pin){const pl=planFor(S.pin);if(pl&&pl.pair&&!pl.done&&breedOk())add(3,`<button class="todo" data-act="breed" data-a="${pl.pair.a.id}" data-b="${pl.pair.b.id}"><b>${pl.title}</b><span>${L`Eşleştir`}</span></button>`)}
   {const sk=owned().filter(isSick);if(sk.length)add(3,`<button class="todo" data-act="treatall"><b>${sk.length>1?L`${sk.length} hasta pet`:L`Hasta: ${sk[0].name}`}</b><span>${L`Tedavi et · ${fmtN(treatSum(sk))} ak.`}</span></button>`)}
+  if(bossOn()&&S.cvs.some(cv=>!cv.trip&&!cv.report))add(4,`<button class="todo" data-act="bossgo"><b>${L`Haydut başı: ${S.boss.nm}`}</b><span>${ROUTES[S.boss.r].city}</span></button>`);
   if(S.threat){const th=S.threat;add(1,`<button class="todo hot" data-act="threat"><b>${L`Gece baskın bekleniyor`}</b><span>${L`<span data-left="${th.at}"></span> sonra`}</span></button>`)}
   if(S.nb&&S.nb.thr){const th=S.nb.thr;add(1,`<button class="todo hot" data-act="nbthr"><b>${L`Pusu geliyor`}</b><span>${L`<span data-left="${th.at}"></span> sonra`}</span></button>`)}
   if(S.nb&&(S.nb.rum||[]).length){const r=S.nb.rum[0];add(2,`<button class="todo" data-act="nbopen"><b>${L`Pusu sezildi`}</b><span>${ROUTES[r.route]?ROUTES[r.route].city:''}</span></button>`)}
@@ -14411,10 +14545,10 @@ V.ahir=()=>{
 /* is there a clearly better plan for this caravan than the one it last ran? the freshest team is tried on every open road with every load */
 const gapMin=()=>clamp((S.gapAvg||0)/MIN*S.speed,0,480);
 function planAlt(){
-  const sv={slots:{...S.slots},route:S.route,load:S.load},all=[];
-  allRoutes().forEach(id=>{if(ROUTES[id].safe)return;S.route=id;A.autofill({q:1});Object.keys(LOADS).filter(loadOpen).forEach(ld=>{S.load=ld;const c=caravan(id,false);if(!c.ok)return;if(!S.visited[id]&&(ld!=='kaba'||c.softMul<.995))return;all.push({id,ld,nw:!S.visited[id],tired:c.long?75:Math.round(c.dur/3),net:c.expect-c.cost,ph:(c.expect-c.cost)/Math.max(c.dur,gapMin()),best:c.best-c.cost,bad:c.bad-c.cost,risk:c.risk,own:c.own,stake:c.stake,rh:c.rh,dur:c.dur})})});
+  const sv={slots:{...S.slots},route:S.route,load:S.load,st:S.st,gd:S.gd},all=[];S.gd=null;
+  allRoutes().forEach(id=>{if(ROUTES[id].safe)return;S.route=id;A.autofill({q:1});Object.keys(LOADS).filter(loadOpen).forEach(ld=>{S.load=ld;S.st=sv.st;starFit();const c=caravan(id,false);if(!c.ok)return;if(!S.visited[id]&&(ld!=='kaba'||c.softMul<.995))return;all.push({id,ld,st:c.st,nw:!S.visited[id],tired:c.long?75:Math.round(c.dur/3),net:c.expect-c.cost,ph:(c.expect-c.cost)/Math.max(c.dur,gapMin()),best:c.best-c.cost,bad:c.bad-c.cost,risk:c.risk,own:c.own,stake:c.stake,rh:c.rh,dur:c.dur})})});
   if(!all.length){S.route='koy';A.autofill({q:1});const c=caravan('koy',false);if(c.ok)all.push({id:'koy',ld:S.load,nw:false,tag:L('erzak istemez'),tired:Math.round(c.dur/3),net:c.expect,ph:c.expect/Math.max(c.dur,gapMin()),best:c.best,bad:c.bad,risk:c.risk,own:c.own,stake:0,rh:c.rh,dur:c.dur})}
-  S.route=sv.route;S.load=sv.load;Object.keys(sv.slots).forEach(k=>S.slots[k]=sv.slots[k]);
+  S.route=sv.route;S.load=sv.load;S.st=sv.st;S.gd=sv.gd;Object.keys(sv.slots).forEach(k=>S.slots[k]=sv.slots[k]);
   const cur=all.find(o=>o.id===sv.route&&o.ld===sv.load)||null,byPh=all.slice().sort((a,b)=>b.ph-a.ph),alts=[];
   const old=all.filter(o=>!o.nw),rich=byPh.find(o=>!o.nw),add=(o,tag)=>{if(!o)return;if(o===cur){cur.tag=cur.tag||tag;return}if(alts.includes(o)){return}o.tag=tag;alts.push(o)};
   /* only options that are best at something: an option that loses on typical day, bad day and the team's rest at once is never offered */
@@ -14438,7 +14572,7 @@ function planAlt(){
   return{cur:curBeaten?null:cur,beat:curBeaten?cur:null,alts,why:curBeaten&&!why?'better':why,stale:(!!why||curBeaten)&&alts.length>0}}
 const planWhy=w=>w==='season'?L`Son seferden beri sezon döndü: ${curSeason().n}. Şehirlerin ödediği ve aradığı mal değişti.`:w==='better'?L('Şehirlerin iştahı ya da ekibin hali değişti: başka bir yol şimdi belirgin biçimde daha çok kazandırıyor.'):w==='worn'?L('Bu yolun ekibi bitkin düştü.'):L('Geçen seferki plan şu an yürümüyor.');
 const planRow=(o,cur,pick,ci)=>{const hz={storm:x=>L`fırtına ${x} vurur, vurursa yara riski`,heat:x=>L`sıcak ${x} vurur, vurursa yara riski`,bandit:x=>L`eşkıya ${x} vurur, vurursa yara riski`},hk=LOADS[o.ld].haz,gl=cityGlutMul(o.id),chips=[o.nw?`<span class="up">${L`yeni yol`}</span>`:'',o.tag?`<span class="up">${o.tag}</span>`:'',cityWant(o.id)===o.ld?`<span class="up">${L`sipariş`}</span>`:ROUTES[o.id].pref===o.ld?`<span class="up">${L`şehrin malı`}</span>`:'',gl<.93?`<span class="down">${L`doygun −%${Math.round((1-gl)*100)}`}</span>`:'',(()=>{if(!wOpen())return'';const f=wFore(o.id,now()+o.dur*MIN/S.speed);return f.mul<.97?`<span class="down">${L`${f.n?`${L`${f.n} rakip kervan önce varır`} · `:''}rakip malı −%${Math.round((1-f.mul)*100)}`}</span>`:''})(),o===cur?`<span class="muted">${L`geçen seferki`}</span>`:''].filter(Boolean).slice(0,3);
-   return `<button class="route ${pick?'on':''}" data-act="${ci==null?'planbest':'planpick'}" ${ci==null?'':`data-i="${ci}"`} data-r="${o.id}" data-l="${o.ld}"><div class="rt"><h3>${ROUTES[o.id].city} · ${LOADS[o.ld].n}</h3><span class="small muted">${fmtT(o.dur*MIN/S.speed)}</span></div>
+   return `<button class="route ${pick?'on':''}" data-act="${ci==null?'planbest':'planpick'}" ${ci==null?'':`data-i="${ci}"`} data-r="${o.id}" data-l="${o.ld}" data-st="${o.st||1}"><div class="rt"><h3>${ROUTES[o.id].city} · ${LOADS[o.ld].n}${o.st>1?` <span class="stv">${starS(o.st)}</span>`:''}</h3><span class="small muted">${fmtT(o.dur*MIN/S.speed)}</span></div>
      <span class="small tabular"><b class="up">▲ ${fmtN(o.best)}</b> &nbsp;<b class="${o.bad>0?'muted':'down'}">▼ ${fmtN(o.bad)}</b> <span class="muted">· ${L`çoğu gün ${fmtN(o.net)}${o.stake&&hz[hk]&&o.own!=null?` · ${hz[hk](pct(Math.round(o.own*100)))}`:''}${o.tq?'':o.tired>=60?L(' · ekip bitkin döner'):o.tired>=30?L(' · ekip yorgun döner'):L(' · ekip dinç döner')}`}</span></span>${chips.length?`<span class="small">${chips.join(' · ')}</span>`:''}</button>`};
 function planSheet(pa){const order=allRoutes(),opts=[...(pa.cur?[pa.cur]:[]),...pa.alts].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   return `<h2 style="margin:0">${L`Bu kervan nereye?`}</h2><p class="muted small" style="margin:0">${L`${planWhy(pa.why)} ▲ en iyi gün, ▼ en kötü gün.`}</p>
@@ -14454,8 +14588,8 @@ function plansAllSheet0(){if(!S.planSlots)S.planSlots=S.cvs.map(cv=>({slots:{...
   seq.forEach(i=>{const cv=S.cvs[i];S.ci=i;if(cv.long==null&&unlocked('long')&&(S.gapAvg||0)>4*HOUR)cv.long=1;const pa=planAlt(),opts=[...(pa.cur?[pa.cur]:[]),...pa.alts].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));if(!opts.length)return;
     if(P[i]&&!opts.some(o=>o.id===P[i].r&&o.ld===P[i].l))delete P[i];
     /* nothing has changed since this caravan last left: its plan stays ticked. A new season means a new choice */
-    if(!P[i]&&pa.cur&&!pa.why)P[i]={r:pa.cur.id,l:pa.cur.ld};
-    if(!P[i]&&opts.length===1)P[i]={r:opts[0].id,l:opts[0].ld};
+    if(!P[i]&&pa.cur&&!pa.why)P[i]={r:pa.cur.id,l:pa.cur.ld,st:pa.cur.st};
+    if(!P[i]&&opts.length===1)P[i]={r:opts[0].id,l:opts[0].ld,st:opts[0].st};
     const sel=P[i]||{r:(pa.cur||opts[0]).id,l:(pa.cur||opts[0]).ld};if(!P[i])wait++;
     S.route=sel.r;S.load=sel.l;A.autofill({q:1});PLANNING[i]=P[i]||sel;const team=SLOTS.map(([sl])=>S.cr[S.slots[sl]]).filter(Boolean).map(c=>c.name).join(', ');
     const raceDay=S.fair&&S.fair.end-S.season.n<=0&&(S.visited.cam||S.season.n>=7),stars=raceDay?fairStanding().cats.map(x=>x.best).filter(Boolean):[],inTeam=stars.filter(c=>Object.values(S.slots).includes(c.id));
@@ -14470,7 +14604,7 @@ function plansAllSheet0(){if(!S.planSlots)S.planSlots=S.cvs.map(cv=>({slots:{...
    waits. Hooked in goNow, A.depart and A.plansgo (sendall goes through the plan window); "Yine de yolla" marks the season and sends. */
 function sendWarn(c){if(!REALDOM)return null;const cv=S.cvs[S.ci],r=ROUTES[S.route];if(!cv||!r||r.safe)return null;
   {const rm=nbRumFor(S.route);if(rm&&cv.warnA!==rm.id)return{bek:false,crowd:false,free:false,amb:rm}}if(cv.warnS===S.season.n)return null;
-  const bek=r.bandit>=30&&!c.m.bekci&&!c.cov.bekci,crowd=c.crowd>0;if(!bek&&!crowd)return null;
+  const bek=(r.bandit>=30||c.st>=3)&&!c.m.bekci&&!c.cov.bekci,crowd=c.crowd>0;if(!bek&&!crowd)return null;
   const used=new Set(S.cvs.flatMap((x,i)=>i===S.ci?[]:Object.values(x.slots))),free=owned().some(x=>SP[x.sp].role.includes('bekci')&&!x.busy&&!isHurt(x)&&!isGuard(x)&&!used.has(x.id));
   return{bek,crowd,free}}
 function sendWarnSheet(w,via){const r=ROUTES[S.route];
@@ -14575,7 +14709,7 @@ V.kervan=()=>{
   const cv=caravan(S.route,false),r=ROUTES[S.route];
   const rinfo=allRoutes().map(id=>{const rr=routeNow(id),c2=caravan(id,false);return{id,rr,c2}}).reverse();
   /* P6: a resting card is three lines (city and time, one net number with a verdict, at most two tags); the rest explains itself in "Neden böyle?" on the selected card */
-  const rtags=(id,rr,gc)=>{const t=[];if(!S.visited[id]&&!rr.safe)t.push(`<span class="badge">${L`Yeni`}</span>`);if(cityDem(id)>1)t.push(`<span class="up">${L`bu sezon iyi ödüyor`}</span>`);else if(cityDem(id)<1)t.push(`<span class="down">${L`bu sezon az ödüyor`}</span>`);
+  const rtags=(id,rr,gc)=>{const t=[];if(!S.visited[id]&&!rr.safe)t.push(`<span class="badge">${L`Yeni`}</span>`);if(bossOn(id))t.push(`<span class="down">${L`haydut başı burada`}</span>`);if(cityDem(id)>1)t.push(`<span class="up">${L`bu sezon iyi ödüyor`}</span>`);else if(cityDem(id)<1)t.push(`<span class="down">${L`bu sezon az ödüyor`}</span>`);
     if(cityGlutMul(id)<.93)t.push(`<span class="down">${L`çarşı doygun −%${Math.round((1-cityGlutMul(id))*100)}`}</span>`);if(gc)t.push(`<span class="up">${L`lonca sözleşmesi ${gc.p}/${gc.n}`}</span>`);if(!rr.safe&&frLvl(id)>=3)t.push(`<span class="up">${L`kardeş şehir`}</span>`);return t};
   const whyHTML=(id,rr,c2,tags,miss)=>{const Lq=[],w=rr.wild&&rr.wild[0];
     if(c2.cap>0&&!rr.safe)Lq.push(L`Yolda zarar görme ihtimali %${Math.round(c2.risk*100)}: ${Object.entries(HZN).filter(([k])=>c2.ch[k]>0).map(([k,n])=>`${n} ${pct(Math.round(c2.ch[k]*(1-c2.p[k])*100))}`).join(', ')}.`);
@@ -14609,29 +14743,39 @@ V.kervan=()=>{
   const dem=(()=>{const d=Object.entries(S.season.dem||{}).filter(([r,v])=>v!==1&&ROUTES[r]&&(S.visited[r]||r==='kizil'));return d.length?`<div class="small muted">${L`Bu sezon ${d.map(([r,v])=>v>1?L`<b class="up">${ROUTES[r].city}</b> iyi`:L`<b class="down">${ROUTES[r].city}</b> az`).join(', ')} ödüyor.`}</div>`:''})();
   const openL=Object.entries(LOADS).filter(([id])=>loadOpen(id)),lockL=Object.entries(LOADS).filter(([id])=>!loadOpen(id));
   const lockT=lockL.length?`<p class="muted small" style="margin:6px 0 0">${lockL.map(([,Lq])=>L`${Lq.n}: ${ROUTES[Lq.need].city} yolu açılınca`).join(' · ')}</p>`:'';
-  const loads=rr.safe?'':!unlocked('loads')?`<section><p class="muted small" style="margin:0">${L`Şimdilik sıradan mal taşıyorsun. Yeni yollar açılınca değerli yükler de gelir.`}</p></section>`:`<section><h2 style="margin:0 0 8px">${L('Yük§cargo')}</h2><div class="loads">${openL.map(([id,Lq])=>{
+  const loads=rr.safe?'':!unlocked('loads')?`<section><p class="muted small" style="margin:0">${L`Şimdilik sıradan mal taşıyorsun. Yeni yollar açılınca değerli yükler de gelir.`}</p></section>`:`<section><h2 style="margin:0 0 8px">${L('Ne taşıyorsun?')}</h2><div class="loads">${openL.map(([id,Lq])=>{
     const sv=S.load;S.load=id;const c2=caravan(S.route,false);S.load=sv;const on=cv.load===id,want=cityWant(S.route)===id;
     return `<button class="route ${on?'on':''}" data-act="load" data-k="${id}"><h3>${Lq.n}${want?` <span class="up" style="font:700 12px var(--fb);letter-spacing:0">${L`aranıyor`}</span>`:''}</h3>
      <div class="rnet"><b class="tabular ${c2.expect-c2.cost>0?'up':'down'}">${netTxt(c2.expect-c2.cost,1)}</b>${vchip(eloss(c2))}</div>
      ${c2.stake?`<span class="small muted tabular">${L`peşin ${fmtN(c2.stake)} akçe`}</span>`:''}</button>`}).join('')}</div>${lockT}
    <details class="fold" style="margin-top:8px;padding-top:0"><summary class="small">${L`Yükler nasıl çalışır?`}</summary><p class="muted small" style="margin:6px 0 0">${L`Güvenli, Dikkatli, Riskli: yolun üç tehlikesinden en az birinin kervana zarar verme ihtimali (%10 altı güvenli, %25 altı dikkatli). “Kazanç nasıl çıktı?” en iyi, çoğu ve en kötü günü gösterir; en kötü gün, hepsi birden vurursa ne kalacağıdır. Değerli yük belayı çeker: kendi tehlikesi hiçbir ekipte sıfıra inmez. Şehrin aradığı mal sezonda tek sipariştir; ilk getiren kervan primi alır.`}</p><p class="muted small" style="margin:6px 0 0">${L`Özel yükü han kendi akçesiyle satın alır: bedeli erzakla birlikte peşin ödenir. Tehlike vurursa mal da para da gider, kilit pet yaralanabilir; en kötü gün bu yüzden eksiye düşebilir.`}</p>${Object.values(LOADS).map(Lq=>`<p class="muted small" style="margin:6px 0 0"><b>${Lq.n}.</b> ${Lq.t}</p>`).join('')}</details></section>`;
+  /* round 17: the star row and the bales of other cities' goods that go along */
+  const stars=rr.safe||S.stats.trips<STAR.at||S.tut&&!S.tut.done?'':(()=>{const top=starTop(),lim=cv.long?STAR.long:5;
+    return `<section class="trade"><h2 style="margin:0 0 6px">${L`Yükün büyüklüğü`}</h2><div class="stars" role="group" aria-label="${L`Yükün büyüklüğü`}">${[1,2,3,4,5].map(k=>`<button class="${k<=cv.st?'on':''}${k>Math.min(top,lim)?' lk':''}" data-act="star" data-k="${k}" aria-label="${L`${k} yıldız`}" aria-pressed="${k===cv.st}">★</button>`).join('')}</div>
+    <p class="small" style="margin:6px 0 0">${cv.st===1?L`Az mal, az eşkıya.`:L`<b class="up">+%${Math.round((STAR.g[cv.st-1]-1)*100)} mal</b> · <b class="down">${cv.st>=4?L('çok daha fazla eşkıya'):cv.st===3?L('daha çok eşkıya'):L('biraz daha çok eşkıya')}</b>`}</p>
+    ${top<5?`<p class="small muted" style="margin:2px 0 0">${starWhy(top+1)}</p>`:''}</section>`})();
+  const goods=rr.safe?'':(()=>{const xs=goodAt(S.route);if(!xs.length){const own=goodN(S.route);return own&&S.ambarS?`<section><p class="small muted" style="margin:0">${L`Ambarda ${own} denk ${rr.good} var. Bu mal bu şehrin; başka şehre götür.`}</p></section>`:''}
+    const n=goodSlots(cv.st);return `<section class="trade"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px"><h2 style="margin:0">${L`Yanına mal al`}</h2><span class="small muted">${cv.gds.length}/${n}</span></div><div class="gdl">${xs.map(x=>{const on=cv.gds.some(g=>g.id===x.id);return `<button class="route gdc ${on?'on':''} l${x.lv}" data-act="good" data-k="${x.id}" aria-pressed="${on}"><b>${ROUTES[x.id].good}</b><span class="small">${GLV()[x.lv]}</span><span class="small muted tabular">+${pct(Math.round(GOOD.pay[x.lv]*100))} · ×${goodN(x.id)}</span></button>`}).join('')}</div>
+    ${(S.ambarS||0)<5?`<p class="small muted" style="margin:6px 0 0">${L`Bu malları gittiğin şehirlerden getirdin. Her şehir başka malı sever; sevdiği mal her sezon değişir.`}</p>`:''}</section>`})();
   const net=cv.expect-cv.cost;
   /* long or normal: each button shows its time and net akçe per hour, so a frequent player sees that the long trip pays more per trip but less per hour */
   const pace=!rr.safe&&unlocked('long')?(()=>{const sv=S.long;S.long=cv.long?0:1;const alt=caravan(S.route,false);S.long=sv;const cn=cv.long?alt:cv,cl=cv.long?cv:alt,rec=!cv.long&&nightIdle(cn)&&cl.expect-cl.cost>cn.expect-cn.cost,
       ph=c=>`<span class="small muted tabular" style="display:block">${fmtTc(c.dur*MIN/S.speed)}</span><span class="small muted tabular" style="display:block">${L`saatte ${`<span style="white-space:nowrap">≈ ${fmtN(Math.round((c.expect-c.cost)*60/Math.max(1,c.dur)))}</span>`} akçe`}</span>`;
-    return `<section><div class="loads"><button class="route ${cv.long?'':'on'}" style="min-height:44px;justify-content:center" data-act="pace" data-l=""><h3>${L`Olağan sefer`}</h3>${ph(cn)}</button><button class="route ${cv.long?'on':''}" style="min-height:44px;justify-content:center" data-act="pace" data-l="1"><h3>${L`Uzun sefer`} <span class="up" style="font:700 12px var(--fb);letter-spacing:0">+${pct(Math.round((LONG_PAY()-1)*100))}</span></h3>${ph(cl)}${rec?`<span class="tag" style="align-self:center;margin-top:3px">${L('Önerilen')}</span>`:''}</button></div><p class="small muted" style="margin:6px 0 0">${rec?L`Genelde ${fmtTc(S.gapAvg)} arayla uğruyorsun: olağan sefer çok önce biter ve kervan bekler. Uzun sefer bu arayı kazanca çevirir.`:cv.long?L('Kervan şehirde konaklar, malı en iyi fiyata satar: en az 8 saat sürer, ekip çok yorulur. Sık uğruyorsan olağan sefer saatte daha çok kazandırır.'):L('Uzun sefer gece ya da uzun bir ara için: en az 8 saat sürer, tek seferde daha çok, saatte daha az kazandırır; ekibi çok yorar.')}</p></section>`})():'';
+    return `<section><div class="loads"><button class="route ${cv.long?'':'on'}" style="min-height:44px;justify-content:center" data-act="pace" data-l=""><h3>${L`Olağan sefer`}</h3>${ph(cn)}</button><button class="route ${cv.long?'on':''}" style="min-height:44px;justify-content:center" data-act="pace" data-l="1"><h3>${L`Uzun sefer`} <span class="up" style="font:700 12px var(--fb);letter-spacing:0">+${pct(Math.round((LONG_PAY()-1)*100))}</span></h3>${ph(cl)}${rec?`<span class="tag" style="align-self:center;margin-top:3px">${L('Önerilen')}</span>`:''}</button></div><p class="small muted" style="margin:6px 0 0">${!rec&&!cv.long&&S.season.n>8?'':rec?L`Genelde ${fmtTc(S.gapAvg)} arayla uğruyorsun: olağan sefer çok önce biter ve kervan bekler. Uzun sefer bu arayı kazanca çevirir.`:cv.long?L('Kervan şehirde konaklar, malı en iyi fiyata satar: en az 8 saat sürer, ekip çok yorulur. Sık uğruyorsan olağan sefer saatte daha çok kazandırır.'):L('Uzun sefer gece ya da uzun bir ara için: en az 8 saat sürer, tek seferde daha çok, saatte daha az kazandırır; ekibi çok yorar.')}</p></section>`})():'';
   const elci=S.elci&&unlocked('elci')&&!rr.safe&&S.visited[S.route]?(S.dost===S.route&&S.dostS===S.season.n?`<div class="small up" style="margin-top:6px">${L`Elçin bu şehirde: bu sezon iyi ödüyor.`}</div>`:S.dostS===S.season.n?'':S.dost===S.route?`<div class="small muted" style="margin-top:6px">${L`Elçi geçen sefer buradaydı; bu sezon başka bir şehre gitmeli.`}</div>`:`<button class="btn small" style="margin-top:6px;width:100%" data-act="elci" data-r="${S.route}">${L`Bu sezon elçiyi ${rr.city} şehrine gönder (+%35)`}</button>`):'';
   const uluC=!unlocked('ulu')||uluOn()?'':uluReady()?(uluWait()?`<p class="gate no" style="margin:0">${L`${uluTitle(uluS().ch)}: kervan geri döndü. Gelecek sezon yeniden dene.`}</p>`:`<button class="route ulu" data-act="ulu"><h3>${L`${uluTitle(uluS().ch)} · Akkum Kapısı`}</h3><span class="small">${L`24 sa · üç geçit · peşin yükü sen seç`}</span></button>`):'';
-  return `${sw}${uluC?`<section>${uluC}</section>`:''}<section><details class="fold rsel"><summary>${rr.name} → ${rr.city} <span class="muted small" style="font:500 13.5px var(--fb);letter-spacing:0">${L`yol seç`}</span></summary><div class="routes">${routes}</div></details>${dem}${inv}${elci}</section>
+  return `${sw}${uluC?`<section>${uluC}</section>`:''}<section><details class="fold rsel"><summary>${rr.name} → ${rr.city} <span class="muted small" style="font:500 13.5px var(--fb);letter-spacing:0">${L`yol seç`}</span></summary><div class="routes">${routes}</div></details>${dem}${bossOn(S.route)?`<p class="small" style="margin:6px 0 0;color:var(--rose)">${L`Bu yolu haydut başı tutuyor: ${S.boss.nm}. Haraç ister; güçlü bir bekçi onu yenebilir.`}</p>`:''}${inv}${elci}</section>
   <section><div class="row" style="justify-content:space-between;margin-bottom:8px;gap:6px"><h2 style="margin:0">${L`Ekip`}</h2></div>${fatLine(cv)}${(()=>{if(!unlocked('lineups')){if(!S.stats.trips)return'';const Lq=lineups(),c0=caravan(S.route,false),now0=c0.expect-c0.cost;return Lq.rich.net>now0*1.1+20?`<button class="route" style="min-height:44px;margin-bottom:8px;border-color:var(--saffron)" data-act="lineup" data-m="rich"><h3 style="font-size:14px">${L`Daha iyi ekip var: +${fmtN(Lq.rich.net-now0)} akçe`}</h3><span class="small muted">${L`dokun, ekip kurulsun`}</span></button>`:''}const Lq=lineups();return `<div class="loads" style="margin-bottom:8px"><button class="route" style="min-height:44px" data-act="lineup" data-m="rich"><h3 style="font-size:14px">${L`Kazançlı ekibi kur`}</h3><span class="small muted">${L`aile bağı ve serbest yuva dahil`}</span></button><button class="route" style="min-height:44px" data-act="lineup" data-m="safe"><h3 style="font-size:14px">${L`Güvenli ekibi kur`}</h3><span class="small muted">${L`en kötü günü en iyi olan`}</span></button></div>`})()}<div class="slots">${slots}</div>
    ${S.stats.trips<8&&!cv.kin?'':`<p class="small ${cv.kin?'up':'muted'}" style="margin:6px 0 0">${cv.kin?L`Aile bağı: birbirini tanıyan ${cv.kin} çift, kazanç +%${Math.round((cv.kinMul-1)*100)}.`:L('Aile bağı yok. Aynı kervanda ebeveyn ile yavru ya da iki kardeş yürürse her çift kazanca +%4 katar (en çok +%12); “En kazançlı ekip” bunu hesaba katar.')}${Object.keys(cv.cov).length?L(' İki işi bilen melez boş yuvayı %70 güçle kapsıyor: bir peti dinlendirip dört petle çıkabilirsin.'):''}</p>`}${(()=>{const xs=cv.sig.filter(x=>!(x.g.l&&x.g.ld!==cv.load)&&!(x.g.long&&!cv.long));return xs.length&&sigShow()?`<p class="small up" style="margin:6px 0 0">${L`İmzalar: ${xs.map(x=>`${x.g.n} ${sigShort(x.g)}`).join(' · ')}`}</p>`:''})()}</section>
   ${loads}
+  ${stars}
+  ${goods}
   ${pace}
   ${!r.safe&&S.stats.trips>=3?`<section><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><p class="small muted" style="margin:0">${S.cvs[S.ci].bold?L('Sen yokken yol kararlarında kervanbaşı cesur davranır: tutma şansı %60 ve üstündeyse riskli yolu seçer.'):L('Sen yokken yol kararlarında kervanbaşı temkinli yolu seçer.')}</p><button class="btn ghost small" style="flex:none" data-act="cvbold" data-i="${S.ci}">${S.cvs[S.ci].bold?L('Temkinli yap'):L('Cesur yap')}</button></div></section>`:''}
   <section>
    <details class="fold" style="margin:0 0 8px;padding-top:0"><summary class="small">${L`Kazanç nasıl çıktı?`}</summary><div class="sum" style="margin-top:8px"><div><small>${L`Çoğu gün`}</small><b class="tabular ${net>0?'up':'down'}">${fmtN(net)}</b></div><div><small>${L`En iyi gün`}</small><b class="tabular up">▲ ${fmtN(cv.best-cv.cost)}</b></div><div><small>${L`En kötü gün`}</small><b class="tabular ${cv.bad-cv.cost>0?'muted':'down'}">▼ ${fmtN(cv.bad-cv.cost)}</b></div>${r.safe?'':`<div><small>${L`Kayıp riski`}</small><b class="tabular">${pct(Math.round(cv.risk*100))}</b></div>`}<div>${L`<small>Kapasite</small><b>${Math.round(cv.cap)}${cv.capE<cv.cap-.5?` <span class="down small">→ ${Math.round(cv.capE)}</span>`:''}</b>`}</div><div>${L`<small>Satış</small><b>~${fmtN(cv.expect)}</b>`}</div>
    <div>${L`<small>Fırtına</small>${P('storm')}`}</div><div>${L`<small>Su</small>${P('heat')}`}</div><div>${L`<small>Eşkıya</small>${P('bandit')}`}</div>
-   <div><small>${L`Erzak`}</small><b class="down">−${fmtN(cv.cost)}</b></div>${cv.load!=='kaba'?`<div><small>${LOADS[cv.load].n}</small><b class="${cv.prem>=1?'up':'down'}">×${cv.prem.toFixed(2).replace('.',DECS)}</b></div>`:''}${cv.kin?`<div><small>${L`Aile bağı`}</small><b class="up">+${pct(Math.round((cv.kinMul-1)*100))}</b></div>`:''}${cv.long?`<div><small>${L`Uzun sefer`}</small><b class="up">+${pct(Math.round((LONG_PAY()-1)*100))}</b></div>`:''}${cv.softMul<.995?`<div><small>${L`Eksik şart`}</small><b class="down">−${pct(Math.round((1-cv.softMul)*100))}</b></div>`:''}${cv.crowd?`<div><small>${L`Aynı yolda ${cv.crowd} kervan`}</small><b class="down">${L`yarı fiyat`}</b></div>`:''}${cv.bonus>.005?`<div><small>${L`Kapı fazlası`}</small><b class="up">+${pct(Math.round(cv.bonus*100))}</b></div>`:''}</div>
+   <div><small>${L`Erzak`}</small><b class="down">−${fmtN(cv.cost)}</b></div>${cv.load!=='kaba'?`<div><small>${LOADS[cv.load].n}</small><b class="${cv.prem>=1?'up':'down'}">×${cv.prem.toFixed(2).replace('.',DECS)}</b></div>`:''}${cv.st>1?`<div><small>${starS(cv.st)}</small><b class="up">×${STAR.g[cv.st-1].toFixed(2).replace('.',DECS)}</b></div>`:''}${cv.goodMul>1?`<div><small>${L`Yanındaki mal`}</small><b class="up">+${pct(Math.round((cv.goodMul-1)*100))}</b></div>`:''}${cv.kin?`<div><small>${L`Aile bağı`}</small><b class="up">+${pct(Math.round((cv.kinMul-1)*100))}</b></div>`:''}${cv.long?`<div><small>${L`Uzun sefer`}</small><b class="up">+${pct(Math.round((LONG_PAY()-1)*100))}</b></div>`:''}${cv.softMul<.995?`<div><small>${L`Eksik şart`}</small><b class="down">−${pct(Math.round((1-cv.softMul)*100))}</b></div>`:''}${cv.crowd?`<div><small>${L`Aynı yolda ${cv.crowd} kervan`}</small><b class="down">${L`yarı fiyat`}</b></div>`:''}${cv.bonus>.005?`<div><small>${L`Kapı fazlası`}</small><b class="up">+${pct(Math.round(cv.bonus*100))}</b></div>`:''}</div>
    <p class="muted small" style="margin:8px 0 12px">${L`Fırtına, su ve eşkıya yüzdeleri: tehlike çıkarsa atlatma şansı. Kayıp riski: en az birinin vurma ihtimali. ${Object.values(cv.m).some(c=>fatTag(c))?` ${L`Yorgun üyeler bütün değerlerde geride kalır; yol kapıları da yorgun değere bakar. Bir sefer yorar, üst üste iki sefer bitkin düşürür; dinlenmek yorgunluğu ${String(restHalf()/HOUR).replace('.',DECS)} saatte yarıya indirir. Dinç pet hiç kayıp vermez: iki ekibi sırayla yollamak işe yarar.`}`:''}`}</p></details>
    ${gateWhy(S.route,cv).map(x=>`<p class="gate no" style="margin:0 0 8px">${x.text}${x.read?` ${readBtn(x.read)}`:''}${x.act==='han'?` <button class="btn ghost small" data-act="tab" data-tab="yonetim">${L`İşlere git`}</button>`:x.act==='ideas'&&unlocked('ideas')?` <button class="btn ghost small" data-act="ideas">${L`Eş önerileri`}</button>`:''}</p>`).join('')}
    ${cv.stake&&!cv.stuck?`<p class="small" style="margin:0 0 8px;color:var(--saffron)">${L`Peşin ${fmtN(cv.stake)}: kötü giderse gider.`}</p>`:''}${cv.stuck?`<p class="gate no" style="margin:0 0 8px">${L`Kervan felakette dağıldı: <span data-left="${cv.stuck}"></span> sonra yola çıkabilir. Erzakı yeniden ödersen (${fmtN(S.cvs[S.ci].stuckC||0)} akçe) hemen çıkar.`}</p>`:''}${cv.cap<=0?`<p class="gate no" style="margin:0 0 8px">${L`Kervanda boşta yük peti yok: yük taşıyan olmadan mal götürülmez. Yük yuvalarına pet koy (kuluçkadaki ve seferdeki petler sayılmaz).`}</p>`:''}${cv.afford?'':`<p class="gate no" style="margin:0 0 8px">${L`Erzak için ${fmtN(cv.cost)} akçe gerekiyor. Kasada ${fmtN(S.akce)} var.${r.safe?'':L(' Köy yolu erzak istemez.')}`}</p>`}
@@ -14782,7 +14926,7 @@ function creatureSheet(c,ctx='ahir',confirm=false){
   const st=stage(c),young=st==='yavru',own=ctx==='ahir'&&S.cr[c.id]===c;
   let foot='',degX='',kanX='',bilX='';
   if(ctx==='ahir'){
-    if(c.busy)foot=`<p class="muted small" style="margin:0;text-align:center">${c.busy==='egg'?L('Kuluçkada, yavrular çıkınca serbest kalacak.'):c.busy==='guest'?L`Bir konuğa kiralandı; ${fmtT(c.lentUntil-now())} sonra döner.`:L('Seferde, kervan dönünce serbest kalacak.')}</p>`;
+    if(c.busy)foot=`<p class="muted small" style="margin:0;text-align:center">${c.busy==='egg'?L('Kuluçkada, yavrular çıkınca serbest kalacak.'):c.busy==='guest'?L`Bir konuğa kiralandı; ${fmtT(c.lentUntil-now())} sonra döner.`:c.busy==='esc'?L`Komşunun kervanlarını koruyor; ${fmtT(Math.max(0,(S.nb&&S.nb.esc?S.nb.esc.until:now())-now()))} sonra döner.`:L('Seferde, kervan dönünce serbest kalacak.')}</p>`;
     else if(confirm)foot=`${young?'':`<p class="muted small" style="margin:0">${L`Bekletmeden satar; piyasa değerinden %${Math.max(0,Math.round((1-sellPrice(c)/Math.max(1,refPrice(c)))*100))} az öder.`}</p>`}<div class="row"><button class="btn warn" style="flex:1" data-act="sell" data-id="${c.id}">${L`Evet, ${fmtN(sellPrice(c))} akçeye sat`}</button><button class="btn" data-act="open" data-id="${c.id}">${L`Vazgeç`}</button></div>`;
     else{
       foot=`${young?`<p class="muted small" style="margin:0">${L`Henüz yavru. Eşleşmek için bir sezon büyümesi gerek; sefere çıkabilir.`}</p>`:''}${isSick(c)?`<p class="small" style="margin:0;color:var(--rose)">${c.ill.q?L`Hasta: ${DIS[c.ill.d].n}. Şifahanede yatıyor; ${fmtT(c.ill.u-now())} sonra iyileşir. O zamana kadar sefere çıkamaz, eşleşemez.`:L`Hasta: ${DIS[c.ill.d].n}. ${fmtT(c.ill.u-now())} sonra kendiliğinden iyileşir; o zamana kadar sefere çıkamaz, eşleşemez.`}</p><div class="row"><button class="btn" style="flex:1" data-act="treat" data-id="${c.id}" ${S.akce<treatCost(c)?'disabled':''}>${L`Tedavi et · ${fmtN(treatCost(c))} akçe`}</button></div>`:''}${isInj(c)?`<p class="small" style="margin:0;color:var(--rose)">${L`Yaralı. ${c.hurtWhy||L('Yolda yaralandı.')} ${fmtT(c.hurtUntil-now())} sonra iyileşir; o zamana kadar sefere çıkamaz, eşleşemez.`}</p>`:''}${mkLock(c)?`<p class="muted small" style="margin:0">${L`Yeni alınan: ${fmtT(c.lockT-now())} sonra ilana çıkar.`}</p>`:''}<div class="row"><button class="btn ghost" data-act="sellask" data-id="${c.id}" ${mkLock(c)?'disabled':''}>${L`Hemen sat · ${fmtN(sellPrice(c))}`}</button>${unlocked('carsi')?`<button class="btn ghost" data-act="lsheet" data-id="${c.id}" ${young||mkLock(c)?'disabled':''}>${L`İlan ver`}</button>`:''}</div><div class="row"><button class="btn pri" style="flex:1" data-act="pairpick" data-id="${c.id}" ${young||isHurt(c)?'disabled':''}>${L`Eşleştir`}</button></div>`;
@@ -15315,7 +15459,7 @@ const A={
   nsellall:()=>{const xs=S.nest.filter(c=>!isRare(c)),t=sellAll(xs);S.akce+=t;led('satis',t);S.nest=S.nest.filter(c=>!xs.includes(c));if(xs.length){S.undo={t:Date.now(),cs:xs,akce:t};toast(L`${xs.length} sıradan yavru ${fmtN(t)} akçeye satıldı.${S.nest.length?` ${L`${S.nest.length} nadir yavru yuvada kaldı.`}`:''}`)}},
   undo:()=>{const u=S.undo;if(!u||Date.now()-u.t>90000){S.undo=null;return}if(S.akce<u.akce){toast(L`Geri almak için ${fmtN(u.akce)} akçe gerekir; kasada ${fmtN(S.akce)} var.`);return}S.akce-=u.akce;led('satis',-u.akce);u.cs.forEach(c=>S.nest.push(c));S.undo=null;toast(L('Satış geri alındı; yavrular yuvada.'))},
   nsell:d=>{const i=S.nest.findIndex(c=>c.id===+d.id);if(i<0)return;if(d.sh)closeSheet();const c=S.nest.splice(i,1)[0];const p=sellPrice(c);S.akce+=p;led('satis',p);addGlut(c.sp);const u=S.undo&&Date.now()-S.undo.t<90000?S.undo:{cs:[],akce:0};S.undo={t:Date.now(),cs:[...u.cs,c],akce:u.akce+p};toast(L`${c.name} ${fmtN(p)} akçeye satıldı.`)},
-  route:d=>{S.route=d.r},
+  route:d=>{S.route=d.r;S.gd=null},
   cvbold:d=>{const cv=S.cvs[+d.i];if(cv)cv.bold=cv.bold?0:1},
   yolgo:d=>{const id=d.i;if(!ROUTES[id])return;const i=S.cvs.findIndex(cv=>!cv.trip&&!cv.report);if(i>=0){S.ci=i;S.route=id}S.tab='kervan';HANW=false;LISTW=false;BCTX=null;closeSheet();vTop()},
   slot:d=>{sheet(slotSheet(d.s));return'keep'},
@@ -15332,6 +15476,10 @@ const A={
   lineup:d=>{const Lq=lineup(d.m==='safe'?'safe':'rich');toast(d.m==='safe'?L`En güvenli ekip: en kötü günde ${fmtN(Lq.bad)}, ortalama ${fmtN(Lq.net)} akçe.`:L`En kazançlı ekip: ortalama ${fmtN(Lq.net)}, en kötü günde ${fmtN(Lq.bad)} akçe.`)},
   pace:d=>{S.long=d.l?1:0},
   load:d=>{if(LOADS[d.k]&&loadOpen(d.k))S.load=d.k},
+  star:d=>{const k=clamp(Math.round(+d.k||1),1,5);if(k>starTop()){toast(starWhy(k));return}if(k>STAR.long&&S.long&&longOpen()){toast(L`Uzun seferde en çok ${starS(STAR.long)}.`);return}S.st=k},
+  good:d=>{const c=caravan(S.route,false),n=goodSlots(c.st),cur=c.gds.map(x=>x.id);S.gd=cur.includes(d.k)?cur.filter(x=>x!==d.k):goodAt(S.route).some(x=>x.id===d.k)?[...cur.slice(Math.max(0,cur.length+1-n)),d.k]:cur},
+  bossgo:()=>{if(bossOn()&&!S.trip){const i=S.cvs.findIndex(cv=>!cv.trip&&!cv.report);if(i>=0){S.ci=i;S.route=S.boss.r;S.gd=null}}A.tab({tab:'kervan'})},
+  stargo:()=>{A.tab({tab:'kervan'})},ambgo:()=>{A.tab({tab:'kervan'})},
   autofill:d=>{const str=d&&d.m==='str',fm=c=>str?1:fatMul(c),r=ROUTES[S.route],used=new Set([...S.cvs.flatMap((cv,i)=>i===S.ci?[]:Object.values(cv.slots)),...(S.guard||[])]);
     SLOTS.forEach(([sl,role])=>{const st=ROLES[role].stat,ks=[...new Set([st,...r.gates.filter(g=>g[0]===sl).flatMap(g=>g[1].split('+'))])];
       let pool=owned().filter(c=>SP[c.sp].role.includes(role)&&!c.busy&&!isHurt(c)&&!used.has(c.id));
@@ -15366,13 +15514,13 @@ const A={
     const msg=L`${n} kervan yola çıktı.${stay?` ${L`${stay} kervan çıkamadı: Kervan sekmesine bak.`}`:''}`;
     if(old){S.planAll={};S.planReps=reps.join('');sheet(plansAllSheet());return'keep'}
     if(reps.length){sheet(`<h2 style="margin:0">${L`Dönen kervanlar`}</h2><ul class="log">${reps.join('')}</ul><button class="btn pri" data-act="close">${L`Tamam`}</button>`);return'keep'}toast(L('Bütün kervanlar yolda.'))},
-  again:()=>{const rp=S.report;if(!rp)return;S.report=null;S.route=rp.route;const pa=planAlt();if(pa.stale){sheet(planSheet(pa));return'keep'}goNow(1)},
-  planbest:d=>{S.route=d.r;S.load=d.l;goNow()},
+  again:()=>{const rp=S.report;if(!rp)return;S.report=null;S.route=rp.route;const pa=planAlt();if(pa.stale){sheet(planSheet(pa));return'keep'}S.gd=null;A.autofill({q:1});const s0=starFit();goNow(1);if(S.trip){if((s0||1)>(S.trip.st||1)&&(S.st||1)<(s0||1))toast(L`Ekip yorgun: yük bu sefer ${starS(S.trip.st||1)}.`);S.st=s0}},
+  planbest:d=>{S.route=d.r;S.load=d.l;S.gd=null;const s0=S.st;if(+d.st)S.st=+d.st;goNow();if(S.trip)S.st=s0},
   planmine:()=>{closeSheet();S.tab='kervan'},
   planstar:d=>{S.planStar=+d.i;sheet(plansAllSheet());return'keep'},
   planlong:d=>{const cv=S.cvs[+d.i];if(cv&&!cv.trip)cv.long=cv.long?0:1;sheet(plansAllSheet());return'keep'},
-  planpick:d=>{S.planAll=S.planAll||{};S.planAll[+d.i]={r:d.r,l:d.l};sheet(plansAllSheet());return'keep'},
-  plansgo:d=>{if(!(d&&d.ok)){const ws=planWarn();if(ws.length){sheet(planWarnSheet(ws));return'keep'}}const ci=S.ci,P=S.planAll||{};let n=0,stay=0;S.cvs.forEach((cv,i)=>{if(!cv.trip)Object.keys(cv.slots).forEach(k=>cv.slots[k]=null)});Object.entries(P).forEach(([i,x])=>{const cv=S.cvs[+i];if(!cv||cv.trip)return;S.ci=+i;cv.report=null;S.route=x.r;S.load=x.l;A.autofill({q:1});const c=caravan(S.route,false);if(c.ok){depart();n++}else stay++});S.ci=ci;S.cvs.forEach((cv,i)=>planRestore(i));S.planSlots=null;S.planReps=null;S.planAll=null;closeSheet();toast.q=[];toast(L`${n} kervan yola çıktı.${stay?` ${L`${stay} kervan çıkamadı: Kervan sekmesine bak.`}`:''}`);const h=hatchSheet();if(h){sheet(h);return'keep'}if(kulFree()>0&&S.stats.born>8){sheet(pairIdeasSheet());return'keep'}},
+  planpick:d=>{S.planAll=S.planAll||{};S.planAll[+d.i]={r:d.r,l:d.l,st:+d.st||1};sheet(plansAllSheet());return'keep'},
+  plansgo:d=>{if(!(d&&d.ok)){const ws=planWarn();if(ws.length){sheet(planWarnSheet(ws));return'keep'}}const ci=S.ci,P=S.planAll||{};let n=0,stay=0;S.cvs.forEach((cv,i)=>{if(!cv.trip)Object.keys(cv.slots).forEach(k=>cv.slots[k]=null)});Object.entries(P).forEach(([i,x])=>{const cv=S.cvs[+i];if(!cv||cv.trip)return;S.ci=+i;cv.report=null;S.route=x.r;S.load=x.l;S.gd=null;A.autofill({q:1});const s0=S.st;if(x.st)S.st=x.st;const c=caravan(S.route,false);if(c.ok){depart();n++}else stay++;S.st=s0});S.ci=ci;S.cvs.forEach((cv,i)=>planRestore(i));S.planSlots=null;S.planReps=null;S.planAll=null;closeSheet();toast.q=[];toast(L`${n} kervan yola çıktı.${stay?` ${L`${stay} kervan çıkamadı: Kervan sekmesine bak.`}`:''}`);const h=hatchSheet();if(h){sheet(h);return'keep'}if(kulFree()>0&&S.stats.born>8){sheet(pairIdeasSheet());return'keep'}},
   buy:d=>{const i=S.market.stock.findIndex(c=>c.id===+d.id);if(i<0)return;const c=S.market.stock[i],p=buyPrice(c);if(S.akce<p||roomLeft()<=0)return;S.akce-=p;led('dc',-p);S.market.stock.splice(i,1);own(c);c.lockT=now()+MK_LOCK*HOUR/S.speed;if(d.sh)closeSheet();toast(L`${c.name} ahıra geldi.`)},
   treat:d=>{const c=S.cr[+d.id];if(!c||!isSick(c))return'keep';if(!treat(c)){toast(L`Tedavi için ${fmtN(treatCost(c))} akçe gerekiyor.`);return'keep'}sheet(creatureSheet(c));toast(L`Tedavi edildi: ${c.name} iyileşti.`);return'keep'},
   treatall:()=>{const xs=owned().filter(isSick);let n=0;for(const c of xs){if(!treat(c))break;n++}toast(n?L`${n} hasta tedavi edildi.`:L`Tedavi için ${fmtN(xs.length?treatCost(xs[0]):0)} akçe gerekiyor.`)},
@@ -15697,6 +15845,7 @@ function advance(){const gch=guestTick();
       if(t.ev)due(t.ev.at+12*HOUR/S.speed,()=>{S.ci=i;const arr=t.arrived;answerEvent(autoPick(i),true);if(arr){resolveTrip();away.trips++}});
       if(t.arrived)return;
       if(t.amb&&!t.amb.done&&!t.ev){const a=t.amb;if(a.sc&&!a.sd)due(a.sc,()=>{S.ci=i;a.sd=1;t.ev={id:'ambs',at:now()}});else due(a.at,()=>{S.ci=i;a.done=1;if(a.av){a.o='dodge';nbAmbRep(a)}else t.ev={id:'ambk',at:now()}})}
+      if(t.boss&&!t.boss.done&&!t.ev)due(t.boss.at,()=>{S.ci=i;t.boss.done=1;if(S.boss&&S.boss.n===t.boss.n&&S.boss.done!==1)t.ev={id:'bas',at:now()}});
       if(!t.ev&&t.evq&&t.evq.length)due(t.evq[0],()=>{S.ci=i;t.evq.shift();fireEvent()});
       due(t.end,()=>{S.ci=i;if(t.ev){t.arrived=true;t.evq=[];away.events++}else{resolveTrip();away.trips++}})});
     if(S.w)S.w.hans.forEach(h=>h.cv.forEach(cv=>due(cv.st==='go'?cv.m:cv.e,()=>wStep(h,cv))));
@@ -15705,6 +15854,7 @@ function advance(){const gch=guestTick();
     S.orders.forEach(o=>due(o.dl,fillOrders));if(S.guestAt!=null&&S.orders.length<rooms())due(S.guestAt,fillOrders);
     due(S.season.end,()=>{seasonTick();away.seasons++});
     if(S.threat)due(S.threat.at,()=>{away.raid=raidResolve()});
+    if(S.nb&&S.nb.esc)due(S.nb.esc.until,escFree);
     if(!best)break;if(CATCH0==null)CATCH0=best.t;VNOW=best.t;try{best.f()}catch(e){console.error(e);window.__errs=(window.__errs||'')+' advance: '+e.message;ch=true;break}finally{VNOW=null}ch=true;
   }
   CATCH0=null;if(nbApply())ch=true;uluLatch();roadOpenCheck();wkCheck();dxCheck();away.retired=(S.stats.ret||0)-r0;{const i=S.news.indexOf(news0);away.news=S.news.slice(0,i<0?3:Math.min(i,3))}away.akce=S.akce+(S.dep||0)-away.akce;away.dis=(S.stats.dis||0)-away.dis;
@@ -15902,11 +16052,12 @@ const saveFileText=()=>JSON.stringify({akkum:1,at:Date.now(),S});
 function savePersist(){PERSIST=1;if(!REALDOM)return;try{const st=navigator.storage;if(st&&st.persist&&st.persisted)st.persisted().then(p=>p||st.persist()).catch(()=>{})}catch(e){}}
 async function saveCode(txt){if(typeof CompressionStream==='undefined')return txt;
   const b=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return SAVEC+btoa(bin)}
-async function saveDecode(txt){txt=String(txt||'').trim();
+async function saveRaw(txt){txt=String(txt||'').trim();
   if(txt.startsWith(SAVEC)){const bin=atob(txt.slice(SAVEC.length).replace(/\s+/g,'')),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
     txt=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
   if(txt.length>8e6||/<\s*(script|iframe|object|embed|img|svg|link|meta|style)\b|\bon[a-z]+\s*=|javascript:/i.test(txt))throw new Error('bad');
-  const o=JSON.parse(txt);return o&&typeof o==='object'&&o.S&&typeof o.S==='object'?o.S:o}
+  return JSON.parse(txt)}
+const saveDecode=txt=>saveRaw(txt).then(o=>o&&typeof o==='object'&&o.S&&typeof o.S==='object'?o.S:o);
 /* a save has the shape every version of the game wrote; migrate() fills the rest when it loads */
 function saveOk(o){return !!(o&&typeof o==='object'&&!Array.isArray(o)&&typeof o.akce==='number'&&isFinite(o.akce)&&o.cr&&typeof o.cr==='object'&&o.season&&typeof o.season.n==='number'
   &&o.stats&&typeof o.stats==='object'&&Array.isArray(o.eggs)&&Array.isArray(o.nest)&&o.market&&typeof o.market==='object'&&(Array.isArray(o.cvs)||(o.slots&&typeof o.slots==='object')))}
@@ -15967,19 +16118,27 @@ const kodNorm=s=>{const c=String(s||'').toUpperCase().replace(/[\s\-_.]/g,'');re
 const kodNew=()=>{let c='';while(c.length<10){const b=new Uint8Array(16);crypto.getRandomValues(b);for(const x of b)if(x<248&&c.length<10)c+=KOD_AB[x%31]}return c};
 const kodPost=(op,o,ka)=>{const body=JSON.stringify(o);return fetch(kodUrl()+op,{method:'POST',headers:{'Content-Type':'text/plain'},body,cache:'no-store',keepalive:!!ka&&body.length<60000})
   .then(r=>r.json().catch(()=>({})).then(j=>({s:r.status,j})))};
-const kodSnap=()=>{const {lastSeen,an,...r}=S;return{sig:JSON.stringify(r),txt:()=>saveCode(JSON.stringify({akkum:1,at:Date.now(),S:{...r,lastSeen}}))}};
+const kodSnap=()=>{const {lastSeen,an,...r}=S;return{sig:JSON.stringify(r),txt:w=>saveCode(JSON.stringify({akkum:1,at:Date.now(),...(w?{w}:{}),S:{...r,lastSeen}}))}};
 const kodWhen=at=>new Date(at).toLocaleString(LOCN,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+/* round 17 (the owner: the warning kept coming up): an upload sent as the phone sleeps reaches the server while its answer is lost, so the
+   server's revision is ahead and the game took its own save for another device's. Every upload now carries a random mark (w, kept in
+   'akkum-kod'.w before it is sent, the last eight). A newer copy on the server is fetched first: with a mark of ours its revision is simply
+   ours, and only a foreign copy asks the player */
+const kodMark=k=>{const w=kodNew(),st=kodLoad();k.w=[w,...new Set([...(k.w||[]),...(st&&st.c===k.c&&Array.isArray(st.w)?st.w:[])])].slice(0,8);kodStore(k);return w};
+const kodOurs=(k,x)=>kodPost('get',{c:k.c}).then(({s,j})=>{if(KOD!==k)return;if(s!==200||!j.d){KODE=1;return}
+  return saveRaw(j.d).then(o=>o&&o.w,()=>null).then(w=>{if(KOD!==k)return;const st=kodLoad(),ws=[...(k.w||[]),...(st&&st.c===k.c&&Array.isArray(st.w)?st.w:[])];
+    if(w&&ws.includes(w)){if(j.rev>k.rev){k.rev=j.rev;k.at=j.at;kodStore(k)}KODE=0}else{KODC={rev:j.rev,at:j.at};KODCS=0}})});
 const kodUp=(ka,force)=>{const k=KOD;if(!k)return;const sn=kodSnap();if(!force&&sn.sig===KODL){KODT=Date.now();return}
   /* another tab of this browser may have written meanwhile: the same save, so its revision is ours */
   const st=kodLoad();if(st&&st.c===k.c&&st.rev>k.rev)k.rev=st.rev;
   KODB=1;KODT=Date.now();let d='';
-  sn.txt().then(x=>{d=x;return kodPost('put',{c:k.c,rev:k.rev,d,force:force?1:0},ka)}).then(({s,j})=>{if(KOD!==k)return;
+  sn.txt(kodMark(k)).then(x=>{d=x;return kodPost('put',{c:k.c,rev:k.rev,d,force:force?1:0},ka)}).then(({s,j})=>{if(KOD!==k)return;
     if(s===200){k.rev=j.rev;k.at=j.at;kodStore(k);KODL=sn.sig;KODE=0;if(force)toast(L('Bu cihazdaki han sunucuya yazıldı.'))}
     else if(s===404)return kodPost('new',{c:k.c,d}).then(({s:s2,j:j2})=>{if(KOD!==k)return;if(s2===200){k.rev=1;k.at=j2.at;kodStore(k);KODL=sn.sig;KODE=0}else KODE=1});
-    else if(s===409){KODC={rev:j.rev,at:j.at};KODCS=0}
+    else if(s===409)return kodOurs(k,j);
     else KODE=1}).catch(()=>{KODE=1}).finally(()=>{KODB=0})};
 const kodTick=()=>{if(!REALDOM||!KOD||!kodUrl())return;
-  if(!KODH){KODH=1;const k=KOD;kodPost('head',{c:k.c}).then(({s,j})=>{if(KOD===k&&s===200&&j.rev>k.rev){KODC={rev:j.rev,at:j.at};KODCS=0}}).catch(()=>{}).finally(()=>{KODH=2});return}
+  if(!KODH){KODH=1;const k=KOD;kodPost('head',{c:k.c}).then(({s,j})=>{if(KOD===k&&s===200&&j.rev>k.rev)return kodOurs(k,j)}).catch(()=>{}).finally(()=>{KODH=2});return}
   if(KODC){if(!KODCS&&booted&&$('#sheet').hidden&&atHan()&&!HOMEB){KODCS=1;sheet(kodConflict())}return}
   if(KODH===2&&!KODB&&Date.now()-KODT>=KOD_GAP)kodUp()};
 const kodBye=()=>{if(REALDOM&&KOD&&kodUrl()&&KODH===2&&!KODB&&!KODC)kodUp(true)};
@@ -16034,7 +16193,7 @@ A.kodpush=()=>{if(!REALDOM||!KOD)return'keep';KODC=null;closeSheet();kodUp(false
    nbApply() at the end of advance(), so a closed game catches up like every other rule. The network side (nbSync from tick(),
    every NBC.gap) needs REALDOM. */
 const NBC={floor:.6,feeV:.0015,stake:.05,stakeRv:.03,bounty:.05,rvX:1.5,cap:.05,loss:.1,lossF:.25,gift:.01,minN:8,gap:2*MIN,
-  depthC:[0,.5,1.2],farC:.3,toll:.08,lose:.2,loot:.01,dodge:.7};
+  depthC:[0,.5,1.2],farC:.3,toll:.08,lose:.2,loot:.01,dodge:.7,escQ:.006,escW:.03,escX:.15};
 let NBAMB=null;
 /* ---- round 15, yol pususu (the owner: "raid the caravan, not the han"; game designer's detection spec). A lurk waits 12 h on a road a
    neighbour sold on lately, at a journey place (f = its share of the road's outbound places). Sensing is layered and never certain: before
@@ -16060,11 +16219,16 @@ const nbDepart=t=>{if(!REALDOM||!nbOn()||!KOD||!kodUrl()||!t||t.ulu||!ROUTES[t.r
   const m=k=>S.cr[t.members&&t.members[k]],rr=m('rehber')?eff(m('rehber')).hiz:0,bc=m('bekci')?eff(m('bekci')).ces:0;
   nbPost('nbdep',{route:t.route,start:t.start,end:t.end,rr,bc}).then(({s,j})=>{const a=s===200&&j&&j.amb;if(!a||!S.cvs.some(cv=>cv.trip===t)||t.arrived)return;
     const ls=jrnList(t.route),ix=Math.min(ls.length-1,Math.floor((+a.f||0)*ls.length)),half=(t.end-t.start)/2;
-    t.amb={id:a.id,nm:a.nm||'',p:a.p||'',rv:a.rv?1:0,pl:ls[ix][1],at:Math.max(now()+2000,Math.round(t.start+half*ls[ix][0])),sc:a.scout&&ix>=1?Math.max(now()+1000,Math.round(t.start+half*ls[ix-1][0])):0,ud:+a.ud||0,o:'',v:0};
+    t.amb={id:a.id,nm:a.nm||'',p:a.p||'',rv:a.rv?1:0,pl:ls[ix][1],at:Math.max(now()+2000,Math.round(t.start+half*ls[ix][0])),sc:a.scout&&ix>=1?Math.max(now()+1000,Math.round(t.start+half*ls[ix-1][0])):0,ud:+a.ud||0,o:'',v:0,...(a.es?{es:String(a.es).slice(0,40)}:{})};
     save()}).catch(()=>{})};
 /* a hit on a small trip still stings a little: a burned fee up to NBC.feeV × tradeAvg, less what the load lost, only from the kasa above the reserve (economy designer) */
 const ambFee=(t,f)=>{const ta=tradeAvg(),lost=Math.round((t.expect||0)*f);return Math.max(0,Math.min(Math.round(NBC.feeV*ta)-lost,Math.round(S.akce-.6*ta)))};
 const ambPay=f=>{const x=ambFee(S.trip,f);if(x>0){S.akce-=x;led('pusu',-x)}return x};
+/* ---- round 17, muhafızlık (the hunter corner): one bekçi pet guards a neighbour's caravans for a few hours (busy 'esc', back at S.nb.esc.until
+   whatever the server says). The server rolls what happened; pay = NBC.escQ × tradeAvg, plus NBC.escW × tradeAvg × fl when a pusu or road
+   bandits were beaten off; a lost fight hurts the pet half the usual time. The guarded han senses a pusu better and fights it with +15%. ---- */
+const escPets=()=>owned().filter(c=>SP[c.sp].role.includes('bekci')&&!c.busy&&!isHurt(c)&&!isGuard(c)&&!c.lockT&&stage(c)!=='yavru').sort((a,b)=>eff(b).ces-eff(a).ces);
+const escFree=()=>{const e=S.nb&&S.nb.esc,c=e&&S.cr[e.c];if(c&&c.busy==='esc')c.busy=null;if(e){S.nb.escL={id:e.id,c:e.c,nm:e.nm};S.nb.esc=null}};
 const nbAmbRep=a=>{if(!S.nb||!a)return;(S.nb.ambq=S.nb.ambq||[]).push({id:a.id,o:a.o,v:a.v||0})};
 let NBBUSY=0,NBERR=0,NBT=0;
 const nbNew=me=>({on:1,p:me.p,nm:me.nm,list:[],q:[],done:[],pend:[],thr:null,out:null,last:null,sh:0,mu:0,sent:0,at:0,rt:[],cue:{}});
@@ -16094,6 +16258,12 @@ const nbDo=e=>{const N=S.nb,b=e.b||{},ta=tradeAvg();
     if(b.r==='hit'){const bo=Math.min(Math.round(NBC.cap*ta),Math.round(NBC.bounty*clamp(+b.f||0,0,1)*ta*(b.rv?NBC.rvX:1)));S.akce+=st+bo;led('pusug',st+bo);r.x=bo}
     else if(b.r!=='repel'){S.akce+=st;led('pusug',st)}
     N.last=r;payoff('nbres','','',{});S.news.unshift(nbLine(r));return}
+  if(e.k==='escq'){S.news.unshift(L`Bir komşu muhafız yolladı, kervanlarını birkaç saat koruyacak. Muhafızı yollayan: ${nbWho(b.from)}.`);payoff('nb',L`<b>Muhafız geldi</b> · ${nbWho(b.from)}`,'nbopen',{});return}
+  if(e.k==='esc'){const g=N.esc&&N.esc.id===b.id?N.esc:N.escL&&N.escL.id===b.id?N.escL:null,c=g&&S.cr[g.c];if(N.esc&&N.esc.id===b.id)escFree();const pn=c?c.name:L('Muhafızın');
+    let x=0;if(b.r!=='lose'){x=Math.round(ta*(NBC.escQ+(b.r==='win'?NBC.escW*clamp(+b.fl||0,0,1):0)));S.akce+=x;led('muh',x)}else if(c&&!isHurt(c)){c.hurtUntil=now()+hurtMs()/2/S.speed;c.hurtWhy=L('Muhafızlıkta yaralandı.')}
+    if(b.r==='win')N.escN=(N.escN||0)+1;if(c&&b.r!=='lose')gainXP(c,b.r==='win'?30:12);
+    S.news.unshift(b.r==='win'?L`Muhafızın eşkıyayı dağıttı: ${pn}. Ödül: ${fmtN(x)} akçe. Koruduğu han: ${nbWho(b.to)}.`:b.r==='lose'?L`Muhafızın yenildi ve yaralandı: ${pn}. Koruduğu han: ${nbWho(b.to)}.`:L`Yol sakin geçti, muhafızın döndü: ${pn}. Ödül: ${fmtN(x)} akçe.`);
+    payoff('nb',b.r==='win'?L`<b>Muhafızın kazandı</b> · +${fmtN(x)} akçe`:b.r==='lose'?L`<b>Muhafızın yaralandı</b> · ${pn}`:L`<b>Muhafızın döndü</b> · +${fmtN(x)} akçe`,'nbopen',{});return}
   if(e.k==='gift'){S.news.unshift(L`Komşu han hediye gönderdi: ${nbWho(b.from)}. Üç gün dostsunuz; aranızda pusu olmaz.`);payoff('nb',L`<b>Hediye geldi</b> · ${nbWho(b.from)}`,'nbopen',{});return}
   if(e.k==='pactq'){S.news.unshift(L`Anlaşma teklifi geldi: ${nbWho(b.from)}.`);payoff('nb',L`<b>Anlaşma teklifi</b> · ${nbWho(b.from)}`,'nbopen',{});return}
   if(e.k==='pact'){S.news.unshift(b.ok?L`Anlaşma kuruldu: ${nbWho(b.from)}. Dört gün aranızda pusu olmaz.`:L`Anlaşma teklifin geri çevrildi: ${nbWho(b.from)}.`);if(b.ok)payoff('nb',L`<b>Anlaşma kuruldu</b> · ${nbWho(b.from)}`,'nbopen',{})}};
@@ -16110,7 +16280,7 @@ const nbCue=()=>{const N=S.nb,r=N&&N.rt&&N.rt[0];if(!r||!ROUTES[r])return;const 
 const nbPost=(op,o)=>kodPost(op,{c:KOD.c,...o});
 const nbCardOf=()=>{const rs=allRoutes().filter(id=>ROUTES[id]&&!ROUTES[id].safe);return{n:S.season.n,hn:S.exp||0,ks:S.akce/tradeAvg(),gb:blockP(),ins:S.ins?1:0,ta:tradeAvg(),rt:(S.nb&&S.nb.rt)||[],
   tc:Object.fromEntries(rs.map(id=>[id,nbCover(id)])),fl:Object.fromEntries(rs.map(id=>[id,frLvl(id)])),rr:nbBest('rehber','hiz'),bc:nbBest('bekci','ces'),wx:S.season&&/ruzgar|eskiya/.test(S.season.id)?.8:1.1}};
-const nbTake=j=>{const N=S.nb;if(!N||!j||!j.me)return;N.p=j.me.p;N.nm=j.me.nm;N.sh=j.me.shield||0;N.mu=j.me.muted?1:0;N.sent=j.me.sent?1:0;N.list=Array.isArray(j.list)?j.list:[];N.at=Date.now();
+const nbTake=j=>{const N=S.nb;if(!N||!j||!j.me)return;N.p=j.me.p;N.nm=j.me.nm;N.sh=j.me.shield||0;N.mu=j.me.muted?1:0;N.sent=j.me.sent?1:0;N.escDay=j.me.escDay?1:0;N.gin=j.me.gin||null;N.list=Array.isArray(j.list)?j.list:[];N.at=Date.now();
   const o=j.me.out;if(o){const id=o.kind==='amb'?'a'+o.id:o.id;N.out=Object.assign(N.out&&N.out.id===id?N.out:{stake:nbStake(o.rv)},{id,p:o.p,nm:o.nm,at:o.at,rv:o.rv,kind:o.kind||'han',route:o.route||'',eng:o.eng||0})}
   (j.ev||[]).forEach(e=>{if(e&&e.id&&!N.done.includes(e.id)&&!N.q.some(x=>x.id===e.id))N.q.push(e)});nbCue();
   /* rumours: a new one (or a sharper grade) is one strip line and one news line */
@@ -16123,23 +16293,25 @@ const nbSync=()=>{if(!REALDOM||!kodUrl()||!KOD||!nbOn()||NBBUSY)return;NBBUSY=1;
     NBERR=1}).catch(()=>{NBERR=1}).finally(()=>{NBBUSY=0})};
 const nbTick=()=>{if(REALDOM&&nbOn()&&KOD&&kodUrl()&&Date.now()-NBT>=NBC.gap)nbSync()};
 const nbErr=e=>({old:L('Hana pusu artık kurulmuyor; kervanın yoluna kurulur.'),road:L('Bu han o yola son günlerde çıkmadı.'),lurked:L('Bu hanın yollarında zaten bir pusu var.'),out:L('Pusun zaten yolda.'),today:L('Bugünkü pusunu kurdun; yarın yine kurabilirsin.'),list:L('Bu han bugün komşun değil.'),shield:L('Bu han korunuyor.'),recent:L('Bu han yakında pusu yedi; biraz bekle.'),
-  away:L('Bu han uzun süredir uğramadı.'),pact:L('Anlaşmanız var; pusu kurulmaz.'),friend:L('Dostsunuz; pusu kurulmaz.'),early:L('8. sezondan önce pusu yok.'),early2:L('Bu han henüz 8. sezonda değil.'),
+  away:L('Bu han uzun süredir uğramadı.'),pact:L('Anlaşmanız var; pusu kurulmaz.'),friend:L('Dostsunuz; pusu kurulmaz.'),early:L('8. sezondan önce pusu yok.'),escout:L('Muhafızın zaten yolda.'),escme:L('Bu hanı koruyorsun; pusu kuramazsın.'),escday:L('Bugünkü muhafızını yolladın; yarın yine yollayabilirsin.'),escon:L('Bu hanın zaten bir muhafızı var.'),esclurk:L('Bu hana pusu kurdun; muhafız yollayamazsın.'),early2:L('Bu han henüz 8. sezonda değil.'),
   muted:L('Önce pusu sonucu hanına işlensin: oyunu bir süre açık tut.'),gift:L('Bu hana iki günde bir hediye gönderebilirsin.'),pact1:L('Zaten bir anlaşman var.'),pact2:L('Bu hanın başka bir anlaşması var.'),
   open:L('Aranızda açık bir pusu var.'),asked:L('Teklifin zaten gitti.'),noask:L('Teklif artık geçerli değil.')})[e]||L('Olmadı. Biraz sonra yine dene.');
 /* views */
 const nbKB=()=>[L('boş'),L('orta'),L('dolu')],nbGB=()=>[L('zayıf'),L('orta'),L('güçlü')];
 const nbRow=x=>{const N=S.nb,why={early:L('henüz 8. sezonda değil'),away:L('uzun süredir uğramadı'),shield:L('korunuyor'),recent:L('yakında pusu yedi'),pact:L('anlaşmanız var'),friend:L('dostsunuz'),lurked:L('yollarında zaten bir pusu var')}[x.awhy!=null?x.awhy:x.why]||'';
-  const mine=N.out?L('pusun zaten yolda'):N.sent?L('bugünkü pusunu kurdun'):N.mu?L('önce pusu sonucu işlensin'):'',can=!why&&!mine;
+  const mine=N.out?L('pusun zaten yolda'):N.sent?L('bugünkü pusunu kurdun'):N.esc&&N.esc.p===x.p?L('bu hanı koruyorsun'):N.mu?L('önce pusu sonucu işlensin'):'',can=!why&&!mine;
   const chips=[x.rv?`<span class="trait">${L`İntikam hakkın var`}</span>`:'',x.rvIn?`<span class="trait">${L`Senden intikam alabilir`}</span>`:'',x.pa?`<span class="trait">${L`Anlaşma`}</span>`:x.fr?`<span class="trait">${L`Dost`}</span>`:''].join('');
   const b=(a,k,t,dis,c='')=>`<button class="btn small${c}" style="flex:1;min-height:44px" data-act="${a}"${k?` data-k="${k}"`:''} data-p="${x.p}"${dis?' disabled':''}>${t}</button>`;
   return `<div class="card stack" style="gap:6px"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${HN(x.nm)}</b><span class="small muted">${L`${x.n}. sezon · Bekçi: ${nbGB()[x.bkb]||'?'} · Rehber: ${nbGB()[x.rb]||'?'}`}</span></div>${chips?`<div class="row" style="gap:4px;flex-wrap:wrap">${chips}</div>`:''}
    ${x.pqIn?`<p class="small" style="margin:0">${L`Anlaşma teklif ediyor: dört gün aranızda pusu olmaz.`}</p><div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbact','pactok',L`Kabul et`,0,' pri')}${b('nbact','pactno',L`Geri çevir`)}</div>`:''}
-   <div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbamb','',x.rv?L('İntikam al'):L('Pusu kur'),!can,can?' pri':'')}${b('nbact','gift',L`Hediye`,x.gift||S.akce<nbGiftC())}${b('nbact','pact',x.pq?L('Teklif gitti'):L('Anlaşma'),x.pa||x.pq||x.pqIn,' ghost')}</div>
+   <div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbamb','',x.rv?L('İntikam al'):L('Pusu kur'),!can,can?' pri':'')}${b('nbesc','',x.eg?L('Muhafızı var'):L('Muhafız ol'),x.eg||N.esc||N.escDay||x.why==='away'||N.out&&N.out.p===x.p)}</div><div class="row" style="gap:6px;flex-wrap:nowrap">${b('nbact','gift',L`Hediye`,x.gift||S.akce<nbGiftC())}${b('nbact','pact',x.pq?L('Teklif gitti'):L('Anlaşma'),x.pa||x.pq||x.pqIn,' ghost')}</div>
    ${can?'':`<p class="small muted" style="margin:0">${L`Pusu kurulamaz: ${why||mine}.`}</p>`}</div>`};
 const nbHTML=()=>{if(!kodUrl())return'';const N=S.nb;
-  if(!nbOn()){if(S.season.n<NBC.minN)return `<details class="fold"><summary>${L`Komşu hanlar · ${NBC.minN}. sezonda açılır`}</summary><p class="small muted" style="margin:6px 0 0">${L`Çöldeki öbür hanlarla komşu olursun: pusu, hediye, anlaşma.`}</p></details>`;
-    return `<section><h2>${L`Komşu hanlar`}</h2><div class="card stack" style="gap:8px"><p style="margin:0">${L`Çöldeki öbür hanlarla komşu ol: pusu kur, hediye gönder, anlaşma yap. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.`}</p><button class="btn pri" style="min-height:44px" data-act="nbjoin">${L`Katıl`}</button></div></section>`}
+  if(!nbOn()){if(S.season.n<NBC.minN)return `<details class="fold"><summary>${L`Komşu hanlar · ${NBC.minN}. sezonda açılır`}</summary><p class="small muted" style="margin:6px 0 0">${L`Çöldeki öbür hanlarla komşu olursun: pusu, muhafızlık, hediye.`}</p></details>`;
+    return `<section><h2>${L`Komşu hanlar`}</h2><div class="card stack" style="gap:8px"><p style="margin:0">${L`Çöldeki öbür hanlarla komşu ol: pusu kur, muhafız yolla, hediye gönder. Pusu yalnız kasadan alır; pet, yumurta ve çalışanlar güvende.`}</p><button class="btn pri" style="min-height:44px" data-act="nbjoin">${L`Katıl`}</button></div></section>`}
   const top=[N.thr?`<button class="todo hot" data-act="nbthr"><b>${L`Pusu geliyor`}</b><span>${L`<span data-left="${N.thr.at}"></span> sonra`}</span></button>`:'',
+    !N.esc&&N.escDay?`<p class="small muted" style="margin:0">${L`Bugünkü muhafızını yolladın; yarın yine yollayabilirsin.`}</p>`:'',
+    N.esc?`<p class="small" style="margin:0">${L`Muhafızın yolda: <span data-left="${N.esc.until}"></span> sonra döner. Koruduğu han: ${nbWho(N.esc)}.`}</p>`:'',N.gin&&N.gin.until>Date.now()?`<p class="small up" style="margin:0">${L`Kervanlarını koruyan han: ${nbWho(N.gin)}. <span data-left="${N.gin.until}"></span> daha sürer.`}</p>`:'',
     N.out&&N.out.kind==='amb'?`<p class="small" style="margin:0">${N.out.eng?L`Pusun bir kervanla karşılaştı; sonucu bekleniyor. Hedef: ${nbWho(N.out)}.`:L`Pusun bekliyor: <span data-left="${N.out.at}"></span> daha. Yol: ${ROUTES[N.out.route]?ROUTES[N.out.route].city:''} · hedef: ${nbWho(N.out)}.`}</p>`
     :N.out?`<p class="small" style="margin:0">${L`Pusun yolda: <span data-left="${N.out.at}"></span> sonra varır. Hedef: ${nbWho(N.out)}.`}</p>`:'',
     ...(N.rum||[]).map(r=>`<p class="small" style="margin:0;color:var(--rose)">${nbRumLine(r)}</p>`),
@@ -16180,7 +16352,16 @@ const nbAmbSheet=()=>{const P=NBAMB,x=P&&S.nb&&(S.nb.list||[]).find(y=>y.p===P.p
    <p class="small" style="margin:0">${L`Pusu 12 saat bekler; o yola ilk çıkan kervanı keser. Gizlendikçe kulesi, rehberi ve dostları seni zor sezer; şehre yakın pusuyu rehber geç fark eder. Kervan harç öderse ya da karşı koyamazsa peşin geri gelir ve en çok ${fmtN(Math.round(NBC.cap*tradeAvg()))} akçe kazanırsın; bekçisi seni dağıtırsa peşin gider; kimse gelmezse peşin geri gelir.`}</p>
    <div class="row"><button class="btn pri" data-act="nbambgo" ${S.akce>=st?'':'disabled'}>${L`Pusu kur · ${fmtN(st)}`}</button></div>`
    :`<p style="margin:0">${L`Bu han son günlerde bir şehre mal satmamış; pusu kuracak yol yok.`}</p>`}`};
+const nbEscSheet=p=>{const x=S.nb&&(S.nb.list||[]).find(y=>y.p===p);if(!x)return'';const cs=escPets().slice(0,5);
+  return `<div class="eyebrow">${L`Komşu hanlar`}</div><h2 style="margin:0">${L`Muhafız ol`}</h2><p style="margin:0">${L`Bir bekçini altı saatliğine yolla. Komşunun kervanlarını pusudan ve eşkıyadan korur.`}</p><p class="small muted" style="margin:0">${L`Koruyacağın han: ${HN(x.nm)}.`}</p>
+   <div class="stg">${stt('+'+fmtN(Math.round(NBC.escQ*tradeAvg())),L('yol sakinse'),'up')}${stt('+'+fmtN(Math.round((NBC.escQ+NBC.escW)*tradeAvg())),L('dövüşü kazanırsa, en çok'),'up')}</div>
+   <p class="small" style="margin:0">${L`Kaybederse yaralanır, dört saat dinlenir.`}</p>
+   ${cs.length?`<div class="rows">${cs.map(c=>`<button class="route" style="min-height:52px;flex-direction:row;align-items:center;gap:10px" data-act="nbescgo" data-p="${p}" data-id="${c.id}"><canvas data-c="${c.id}" style="width:44px;height:44px;flex:none"></canvas><b style="flex:1;min-width:0" class="ell">${c.name}</b><span class="small muted tabular">${L`cesaret ${est(c,'ces').mid}`}</span></button>`).join('')}</div>`:`<p class="gate no" style="margin:0">${L`Boşta bekçi petin yok.`}</p>`}`};
 /* actions */
+A.nbesc=d=>{if(!nbOn())return'keep';const h=nbEscSheet(d.p);if(h)sheet(h);return'keep'};
+A.nbescgo=d=>{if(!REALDOM||!nbOn()||NBBUSY||S.nb.esc)return'keep';const x=S.nb.list.find(y=>y.p===d.p),c=escPets().find(y=>y.id===+d.id);if(!x||!c)return'keep';
+  NBBUSY=1;nbPost('nbesc',{to:d.p,sg:eff(c).ces}).then(({s,j})=>{if(s===200&&nbOn()&&S.cr[c.id]&&!c.busy){c.busy='esc';S.nb.esc={id:j.id,p:x.p,nm:x.nm,c:c.id,until:Math.max(now()+MIN,j.until)};S.nb.escDay=1;x.eg=1;closeSheet();save();render();toast(L`Muhafız yola çıktı: ${c.name}.`)}else toast(nbErr(j&&j.e))})
+    .catch(()=>toast(L('Bağlantı yok; olmadı.'))).finally(()=>{NBBUSY=0;NBT=0});return'keep'};
 A.nbamb=d=>{if(!nbOn())return'keep';const x=(S.nb.list||[]).find(y=>y.p===d.p);if(!x)return'keep';NBAMB={p:d.p,r:((x.rt||[]).filter(id=>ROUTES[id]&&!ROUTES[id].safe))[0]||'',d:0,f:0};sheet(nbAmbSheet());return'keep'};
 A.nbambsel=d=>{if(!NBAMB)return'keep';if(d.k==='r')NBAMB.r=d.v;else NBAMB[d.k]=+d.v;sheet(nbAmbSheet());return'keep'};
 A.nbambgo=()=>{const P=NBAMB;if(!REALDOM||!nbOn()||NBBUSY||!P)return'keep';const x=S.nb.list.find(y=>y.p===P.p);if(!x||!P.r)return'keep';const st=nbAmbStake(x.rv,P.d,P.f);
@@ -16194,7 +16375,7 @@ A.nbjoin=()=>{if(!REALDOM||!kodUrl()||NBBUSY||nbOn()||S.season.n<NBC.minN)return
     S.nb=nbNew(j.me);nbTake(j);save();render();toast(made?L`Komşu hanlara katıldın. Hanın: ${HN(j.me.nm)}. Han kodun: ${kodFmt(made)}; Ayarlar'da durur.`:L`Komşu hanlara katıldın. Hanın: ${HN(j.me.nm)}.`)})
     .catch(e=>e&&e.message==='kod'?toast(L('Han kodu alınamadı. Biraz sonra yine dene.')):kodOff()).finally(()=>{NBBUSY=0;NBT=Date.now()});return'keep'};
 A.nbleave=()=>{if(!REALDOM||!nbOn()||NBBUSY)return'keep';NBBUSY=1;
-  nbPost('nbleave',{}).then(({s})=>{if(s!==200&&s!==404){kodOff();return}const N=S.nb;if(N&&N.out){S.akce+=N.out.stake;led('pusug',N.out.stake)}delete S.nb;save();render();
+  nbPost('nbleave',{}).then(({s})=>{if(s!==200&&s!==404){kodOff();return}const N=S.nb;if(N&&N.out){S.akce+=N.out.stake;led('pusug',N.out.stake)}escFree();delete S.nb;save();render();
     if(!$('#sheet').hidden)sheet(ayarSheet());toast(L('Komşu hanlardan ayrıldın. Yolda bir pusun varsa peşini geri aldın.'))}).catch(kodOff).finally(()=>{NBBUSY=0});return'keep'};
 A.nbthr=()=>{const h=nbThrSheet();if(h)sheet(h);return'keep'};
 A.nbopen=()=>A.tab({tab:'yonetim'});
