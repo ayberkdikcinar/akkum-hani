@@ -665,7 +665,7 @@ body.gw #top{position:relative;z-index:4}
 .cc .pw{font:800 12.5px var(--fb);color:var(--mute)}.cc .pw em{font:800 20px/1 var(--fd);font-style:normal;color:#fff;margin-left:5px}
 .cc .lvt{flex:none}
 /* round 6 readability: the role chip and the tags share one row in the card's top corner; a tag that does not fit drops under the
-   chip instead of covering it (it used to: 'Bekçi' under 'Tüccar önerisi' at 360 px) */
+   chip instead of covering it (it used to: 'Bekçi' under 'Sana uygun' at 360 px) */
 .cc .cctop{position:absolute;top:8px;left:8px;right:8px;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:3px;pointer-events:none}
 .cc .ccr{font-size:11.5px!important;padding:3px 6px!important}
 .cc .cct{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto}.cc .cct .tag{font-size:11.5px;padding:2px 6px;-webkit-backdrop-filter:blur(2px) brightness(.45);backdrop-filter:blur(2px) brightness(.45)}
@@ -1100,6 +1100,8 @@ html:not(.nopaper){
  }
 }
 #fol .fc.jvc .fteam{display:none!important}
+.hbot .card.goal.coach{padding:9px 12px 10px}.hbot .card.goal.coach h3{font-size:16px;line-height:1.25}.hbot .card.goal.coach .cx{display:none}
+.hbot .card.goal.coach .chint{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.hbot .card.goal.coach .row[style*="margin:6px 0 8px"]{margin:4px 0 6px!important}
 </style>
 <div id="boot" role="status"><img src="icons/icon-192.png" alt="" width="112" height="112"><span>Han hazırlanıyor…</span><i></i></div>
 <div id="scene" aria-hidden="true"></div>
@@ -7545,7 +7547,7 @@ function wmLabels() {
     if (!ROUTES[id]) return; const r = ROUTES[id], Lq = wmLabel(id.startsWith('far') ? 'c:far' + (+id.slice(3) % fL) : 'c:' + id, r.safe ? 'w_none' : 'w_city', { id }, 'city'); Lq.el.dataset.id = id; const p = wAt(id), rm = rivalMul(id), d = cityDem(id), go = wHeading(id);
     Lq.p.set(p[0], wmH(p[0], p[1]) + 16, p[1]); { const e0 = Lq.ess; Lq.ess = !r.safe && (go > 0 || claimOn(id) || S_.cvs.some(cv => cv.trip && cv.trip.route === id)); if (e0 !== Lq.ess) Lq.dirty = true; }
     const nv = !r.safe && !S_.visited[id], hard = nv ? roadNeeds(id).filter(x => !x.soft).length : 0; // round 4: the road's checklist decides closed / new
-    Lq.html = `<b>${r.city}</b><span>${r.safe ? L('köy') : hard ? `<em class="down">${L`kapalı · ${hard} eksik`}</em>` : `${nv ? `<em class="up">${L`yeni yol`}</em> · ` : ''}${d > 1 ? `<em class="up">${L`aç`}</em> · ` : d < 1 ? `<em class="down">${L`tok`}</em> · ` : ''}${rm < .97 ? `<em class="down">${L`rakip malı −%${pct(rm)}`}</em>` : `<em class="up">${L`rakip malı yok`}</em>`}${go ? ` · ${L`${go} rakip yolda`}` : ''}${tekelOn(id) ? ` · ${L`tekel`}` : ''}${claimOn(id) ? ` · <em class="down">${L`ihale`}</em>` : ''}`}</span>`;
+    Lq.html = `<b>${r.city}</b><span>${r.safe ? L('köy') : hard ? `<em class="down">${L`yol kapalı · ${hard} şart eksik`}</em>` : `${nv ? `<em class="up">${L`yeni yol`}</em> · ` : ''}${d > 1 ? `<em class="up">${L`aç`}</em> · ` : d < 1 ? `<em class="down">${L`tok`}</em> · ` : ''}${rm < .97 ? `<em class="down">${L`rakip malı −%${pct(rm)}`}</em>` : `<em class="up">${L`rakip yok`}</em>`}${go ? ` · ${L`${go} rakip yolda`}` : ''}${tekelOn(id) ? ` · ${L`tekel`}` : ''}${claimOn(id) ? ` · <em class="down">${L`ihale`}</em>` : ''}`}</span>`;
   });
   const nx = S_.farN || 0; if (nx < FAR.length) { const Lq = wmLabel('c:next', 'plango', {}, 'city unknown', 3), p = farAt(nx); Lq.p.set(p[0], wmH(p[0], p[1]) + 14, p[1]); Lq.html = `<b>${FAR[nx][1]}?</b><span>${L`haritası yok`}</span>`; }
   for (const [k, Lq] of WM.lab) if (k.startsWith('c:far') && !ROUTES[k.slice(2)]) Lq.html = '';
@@ -8314,11 +8316,11 @@ const EN={
 "Kan":"Blood",
 "Yetenek":"Skills",
 "Künye":"Profile",
-"{0} {1}; boş ve yarım boncukları dolsa ~{2} olurdu.":"{0} {1}; ~{2} if its empty and half beads were full.",
-"{0} Altın boncuklar tavanı da aşar.":"{0} Gold beads can go past the ceiling too.",
+"{0} {1}; boncukları dolunca ~{2} olabilir.":"{0} {1}; could reach ~{2} once its beads fill.",
 "{0} · {1}. kuşak{2}":"{0} · generation {1}{2}",
 "Sv {0}":"Lv {0}",
-"Piyasa: {0}–{1} {2}":"Market: {0}–{1} {2}",
+"Seviye {0}":"Level {0}",
+"Değeri: {0}–{1} {2}":"Worth: {0}–{1} {2}",
 "{0} · {1} sefer · {2} yavru":"{0} · {1} {1|trip|trips} · {2} offspring",
 "Kan boncukları":"Blood beads",
 "{0}/{1} okundu":"{0}/{1} read",
@@ -8367,8 +8369,8 @@ const EN={
 "Kervan şartları fazlasıyla karşıladı: +%{0}.":"The caravan more than met the requirements: +{0}%.",
 "(yol olaylarından +{0})":"(+{0} from road events)",
 "İlan ver":"List for sale",
-"Gümüş taşıyıcısı":"Silver carrier",
-"Gümüş taşıyıcısı: yavruları gümüş çıkabilir.":"Silver carrier: its young may be silver.",
+"Gümüş geni taşıyor":"Carries the silver gene",
+"Gümüş geni taşıyor: yavruları gümüş çıkabilir.":"Carries the silver gene: its young may be silver.",
 "Ekip seferde %{0} daha az yorulur":"Crew tires {0}% less on trips",
 "Yabani, yeni kan":"Wild, new blood",
 "Ufak":"Small",
@@ -8407,11 +8409,12 @@ const EN={
 "Avlu boş. Ömrünü dolduran petler burada dinlenir. Sefere çıkmazlar ama her biri son bir kez damızlık olabilir: soyu emekliyle birlikte kaybolmaz.":"The courtyard is empty. Pets at the end of their lives rest here. They go on no trips, but each can breed one last time, so the line does not end with the retiree.",
 "Fırtına +{0}":"Storm +{0}",
 "{0}. sezon":"Season {0}",
+"Her sezon sonunda petler bir yaş büyür.":"At the end of every season the pets grow a year older.",
+"Bu sezon: {0}":"This season: {0}",
 "Bitişe":"Ends in",
 "Ebeveynlerini geçen {0} yavru çıkar":"Hatch {0} {0|hatchling that outdoes its parents|hatchlings that outdo their parents}",
 "<b>Sezon görevi:<\/b> {0}":"<b>Season task:<\/b> {0}",
 "Tamamlandı +{0}":"Done +{0}",
-"Sezon dönünce bütün petler bir yaş büyür. Ömrü dolanlar emekli olup avluya çekilir; soyu yaşatmak sana kalır.":"When the season turns, every pet grows a year older. Those at the end of their lives retire to the courtyard; keeping the line alive is up to you.",
 "Hanı büyüt":"Grow the han",
 
 "Kanyon Karakolu":"Canyon Outpost",
@@ -8423,7 +8426,7 @@ const EN={
 "Hamam":"Hammam",
 "{0} açık arsa daha":"{0} more open {0|plot|plots}",
 "{0}Bütün yapılar sahnede":"{0}See all buildings",
-"Yapıların sırası sana kalmış: her birinin kendi fiyatı var{0}. Her alım hanı büyütür ve giderleri biraz artırır.":"Build in any order you like: each has its own price{0}. Every purchase grows the han and raises expenses a little.",
+"Yapıları istediğin sırayla yaptır; her birinin fiyatı ayrı{0}. Her yapı hanı büyütür, sezon giderini biraz artırır.":"Build in any order you like: each has its own price{0}. Every purchase grows the han and raises expenses a little.",
 "Yapılanlar: {0}":"Built: {0}",
 
 "Yoldan gelen haberler":"News from the road",
@@ -8446,11 +8449,11 @@ const EN={
 "Bu tür çok satıldı; satış fiyatı şimdilik düşük.":"This species sold a lot; its sale price is low for now.",
 "Pahalı":"Pricey",
 "Al · {0}":"Buy · {0}",
-"Tüccar önerisi":"Trader's pick",
+"Sana uygun":"Good for you",
 "Satılık petler":"For sale",
 "Yeni mal:":"New stock:",
 "Ahır dolu.":"Stable full.",
-"Okunmamış boncuklarda sürpriz olur.":"Unread beads hold surprises.",
+"Bazı boncukları gizli; okutunca iyi de çıkabilir, kötü de.":"Some beads are hidden; once read they may turn out good or bad.",
 " gümüş":" silver",
 "Tür":"Species",
 "Nasıl yaparım?":"How do I get it?",
@@ -8487,7 +8490,7 @@ const EN={
 "{0}: {1} yolu açılınca":"{0}: once the road to {1} opens",
 "Güvenli":"Safe",
 "Yükler nasıl çalışır?":"How does cargo work?",
-"Güvenli, Dikkatli, Riskli: yolun üç tehlikesinden en az birinin kervana zarar verme ihtimali (%10 altı güvenli, %25 altı dikkatli). “Hesabın ayrıntısı” en iyi, çoğu ve en kötü günü gösterir; en kötü gün, hepsi birden vurursa ne kalacağıdır. Değerli yük belayı çeker: kendi tehlikesi hiçbir ekipte sıfıra inmez. Şehrin aradığı mal sezonda tek sipariştir; ilk getiren kervan primi alır.":"Safe, Caution, Risky: the chance that at least one of the road's three hazards hurts the caravan (under 10% is safe, under 25% caution). “Estimate details” shows the best day, most days and the worst day; the worst day is what is left if everything strikes at once. Valuable cargo draws trouble: its own hazard never drops to zero, whatever the team. The goods a city wants are one order per season; the first caravan to bring them gets the premium.",
+"Güvenli, Dikkatli, Riskli: yolun üç tehlikesinden en az birinin kervana zarar verme ihtimali (%10 altı güvenli, %25 altı dikkatli). “Kazanç nasıl çıktı?” en iyi, çoğu ve en kötü günü gösterir; en kötü gün, hepsi birden vurursa ne kalacağıdır. Değerli yük belayı çeker: kendi tehlikesi hiçbir ekipte sıfıra inmez. Şehrin aradığı mal sezonda tek sipariştir; ilk getiren kervan primi alır.":"Safe, Caution, Risky: the chance that at least one of the road's three hazards hurts the caravan (under 10% is safe, under 25% caution). “Estimate details” shows the best day, most days and the worst day; the worst day is what is left if everything strikes at once. Valuable cargo draws trouble: its own hazard never drops to zero, whatever the team. The goods a city wants are one order per season; the first caravan to bring them gets the premium.",
 "Özel yükü han kendi akçesiyle satın alır: bedeli erzakla birlikte peşin ödenir. Tehlike vurursa mal da para da gider, kilit pet yaralanabilir; en kötü gün bu yüzden eksiye düşebilir.":"The han buys special cargo with its own akçe: the price is paid upfront along with the supplies. If a hazard strikes, the goods and the money are both lost, and the key pet may get hurt. That is why the worst day can go below zero.",
 
 "Ekip":"Team",
@@ -8495,7 +8498,7 @@ const EN={
 "aile bağı ve serbest yuva dahil":"family ties and free slot included",
 
 "en kötü günü en iyi olan":"the one with the best worst day",
-"Hesabın ayrıntısı":"Estimate details",
+"Kazanç nasıl çıktı?":"How the earnings add up",
 "Çoğu gün":"Most days",
 "En iyi gün":"Best day",
 "En kötü gün":"Worst day",
@@ -8618,7 +8621,7 @@ const EN={
 "Şehirler":"Cities",
 "Aç şehir iyi öder, tok şehir az. Bir şehre ne kadar çok mal dökülürse fiyatı o kadar düşer; yarım günde yarısı toparlanır. Rakip malının az olduğu şehre git.":"A hungry city pays well, a sated one pays little. The more goods pour into a city, the lower its price; half of that recovers in half a day. Go where rival goods are scarce.",
 "aç ×{0}":"hungry ×{0}",
-"rakip malı yok":"no rival goods",
+"rakip yok":"no rivals",
 "yolda rakip kervan yok":"no rival caravans on the road",
 "tok ×{0}":"sated ×{0}",
 " · yol henüz kapalı":" · road still closed",
@@ -8699,7 +8702,7 @@ const EN={
 "Bekletmeden satar; piyasa değerinden %{0} az öder.":"Sells right away; pays {0}% below market value.",
 "Evet, {0} akçeye sat":"Yes, sell for {0} akçe",
 "Vazgeç":"Cancel",
-"Okunmamış: {0} boncuk. Okunmamış boncuklarda sürpriz olur.":"Unread: {0} {0|bead|beads}. Unread beads hold surprises.",
+"Okunmamış: {0} boncuk. Bazı boncukları gizli; okutunca iyi de çıkabilir, kötü de.":"Unread: {0} {0|bead|beads}. Unread beads hold surprises.",
 " akçe":" akçe",
 "Boncukları oku · {0}":"Read beads · {0}",
 "Ahır dolu":"Stable full",
@@ -8772,6 +8775,7 @@ const EN={
 "{0} şans (%{1})":"{0} chance ({1}%)",
 "Kervan yürümeye devam ediyor. On iki saat içinde karar vermezsen kervanbaşı şansı yüksek olanı seçer.":"The caravan keeps walking. If you do not decide within twelve hours, the caravan master picks the likelier option.",
 "Sonra bakarım":"Later",
+"Nasıl işler?":"How it works",
 "İki gün yürüyecek su yok. Vadinin dibinde eski kuyuların izi var.":"No water for two days' walk. Old wells have left their marks on the valley floor.",
 "düşük":"low",
 "Akkum Kapısı göründü. Önünde taştan bekçiler duruyor; geçmek isteyeni sınıyorlar.":"Akkum Gate comes into view. Stone guardians stand before it and test all who would pass.",
@@ -8788,6 +8792,7 @@ const EN={
 "Üçü birden tamam olunca Kervan sekmesinde Akkum Kapısı yolu açılır: 24 saatlik bir sefer, üç geçit, bir peşin yük.":"Once all three are done, the Caravan tab opens the road to Akkum Gate: a 24-hour trip, three passes, one upfront stake.",
 "Sezon {0}":"Season {0}",
 "Sezon hesabı":"Season ledger",
+"Kasa güvenliği: sarraf ve sigorta":"Keeping your cash safe: money changer and insurance",
 "Gelir":"Income",
 "Gider":"Expenses",
 "Net":"Net",
@@ -8862,7 +8867,7 @@ const EN={
 "Veresiye borcu: {0} akçe":"Debt: {0} akçe",
 "Her seferin kazancından %{0} kesilir":"Takes {0}% of every trip's earnings",
 "{0} Borç: {1} akçe.":"{0} Debt: {1} akçe.",
-"Sırada bekleyenler":"Up next",
+"Sıradaki işler":"Next jobs",
 "Sigorta ödedi: {0} akçe.":"Insurance paid: {0} akçe.",
 "Sen yokken hırsızlar {0} akçe aldı.{1}":"While you were away, thieves took {0} akçe.{1}",
 "{0} kervan felakette dağıldı; toparlanıyor.":"{0} {0|caravan|caravans} scattered in a disaster and {0|is|are} regrouping.",
@@ -9383,7 +9388,7 @@ const EN={
 "Eşleştir: {0} + {1}":"Pair: {0} + {1}",
 "En zayıf hat: {0}":"Weakest link: {0}",
 "{0} {1}–{2} · ahırdaki en iyi {3} {4}":"{0} {1}–{2} · best {3} in the stable: {4}",
-"Gümüş taşıyıcısı lazım. ":"You need a silver carrier. ",
+"Gümüş geni taşıyor lazım. ":"You need a silver carrier. ",
 "Beklenen dolu boncuk {0}/8. Saf kan için daha dolu bir eş lazım.":"Expected full beads {0}/8. Pure blood needs a fuller mate.",
 " Kuluçka yuvası dolu.":" The nests are full.",
 "Daha iyisi: {0} + {1} · {2}":"Better: {0} + {1} · {2}",
@@ -9441,7 +9446,7 @@ const EN={
 "{0} boş kuluçka yuvası: “Eş seç” ile doldur.":"{0} empty {0|nest|nests}: fill with “Pick a mate”.",
 "sıradaki {0}":"next: {0}",
 "{0}. han":"Han #{0}",
-"Yük: kaba mal. Yeni yollar açtıkça daha değerli yükler de taşınır.":"Cargo: bulk goods. As new roads open, more valuable cargo comes too.",
+"Şimdilik sıradan mal taşıyorsun. Yeni yollar açılınca değerli yükler de gelir.":"For now you carry ordinary goods. New roads bring more valuable cargo.",
 "Bu yol için {0} gerekiyor. Şu an {1}.":"This road needs {0}. Now {1}.",
 "Saf kan! {0}: {1} 16/16. +2 mühür":"Pure blood! {0}: {1} 16/16. +2 seals",
 "Kızılkaya yoluna {0} sefer daha":"{0} more {0|trip|trips} to Kızılkaya",
@@ -9684,7 +9689,7 @@ const EN={
 "Ahırı büyüt ve tut · {0} ak.":"Grow stable and keep · {0} akçe",
 "Bu yavruyu sat · {0} ak.":"Sell this hatchling · {0} akçe",
 "Kervanı yola çıkar":"Send the caravan out",
-"Aşağıdaki sarı düğmeye dokun; ekip hazır, “Yola çık” de.":"Your han is a caravanserai, an inn where caravans rest. Tap the yellow button below; the crew is ready to set out.",
+"Alttaki sarı düğmeye dokun, “Yola çık” de.":"Tap the yellow button below, then say “Set out”.",
 "{0} ile {1} eşleşsin: bir kaplumbağa, bir su koklayan":"Pair {0} with {1}: a tortoise and a Dew Sniffer",
 "Bir kaplumbağa ile su koklayanı eşleştir":"Pair a tortoise with the Dew Sniffer",
 "İki ayrı tür. Ne çıkacağını defter bile bilmiyor. “Eş seç”e dokun, birini seç, sonra ötekini.":"Two different species. Not even the Codex knows what will hatch. Tap “Pick a mate”, choose one, then the other.",
@@ -9767,8 +9772,8 @@ const EN={
 "{0} yavru":"{0} {0|hatchling|hatchlings}",
 "Erzak için akçe yetmiyor":"Not enough akçe for supplies",
 "Köy yoluna yolla · bedava":"Send on the village road · free",
-"Kervan handa boş":"Caravan is idle",
-"Kur ve yola çıkar":"Send it out",
+"Kervan bekliyor":"Caravan is waiting",
+"Ekibi seç ve gönder":"Pick the team and send it",
 "Lonca sözleşme sunuyor ({0}/2 dolu)":"The guild offers contracts ({0}/2 taken)",
 "Yuvada {0} yavru":"{0} {0|hatchling|hatchlings} in the nest",
 "Tut ya da sat":"Keep or sell",
@@ -10018,7 +10023,7 @@ const EN={
 "Kasada {0} akçe eksik.":"You are {0} akçe short.",
 "kilitli":"locked",
 "{0}/{1} yolda":"{0}/{1} out",
-"{0}/{1} oda":"{0}/{1} rooms",
+"{0}/{1} konuk":"{0}/{1} guests",
 "{0} ilan":"{0} {0|listing|listings}",
 "{0} tür":"{0} species",
 "{0} iş":"{0} to do",
@@ -10396,7 +10401,7 @@ const EN={
 "Gümüş, iki taşıyıcıdan doğan çekinik gendir.":"Silver is a recessive gene: it comes from two carriers.",
 "Efsane melezler üçüncü kuşaktır: Defter sekmesinde izlenir.":"Legend hybrids are the third generation: track them in the Codex tab.",
 "Saf kan: bir değerin sekiz boncuğu da dolu ve okunmuş.":"Pure blood: all eight beads of a value full and read.",
-"kapalı · {0} eksik":"closed · {0} missing",
+"yol kapalı · {0} şart eksik":"road closed · {0} conditions missing",
 "Yolun şartları":"Road conditions",
 "Sıradaki yolun kan şartı: okunmamış boncuklarda dolu boncuk saklı olabilir.":"The next road's blood gate: unread beads may hide full ones.",
 "{0} {1} {2}: ekip yorgun":"{0} {1} {2}: crew tired",
@@ -10541,11 +10546,11 @@ const EN={
 "{0} efsane daha: ebeveynleri henüz bulunmamış melezler.":"{0} more {0|legend|legends}: their parents are hybrids you haven't found yet.",
 "Ayarlar ve kayıt":"Settings and save",
 "Ayarlar":"Settings",
+"Gelişmiş":"Advanced",
 "Hanın":"Your han",
 "Bugün yapılacaklar":"What to do today",
 "Yapı, geliştirme, usta":"Buildings, upgrades, staff",
 "Petler":"Pets",
-"Yumurta ve yavru":"Eggs and chicks",
 "{0}/{1} kuluçka · {2} yavru":"{0}/{1} incubating · {2} {2|chick|chicks}",
 "Ticaret":"Trade",
 "Konuklar, yarış, lonca":"Guests, league, guild",
@@ -12610,7 +12615,7 @@ function planFor(g0){const g=pinGoal(g0);if(!g||!SP[g.sp]&&!g.gone)return null;c
     P.miss=L('Uygun eşler şu an kuluçkada, seferde ya da yaralı.');return P}
   if(g.sv&&!pairs.some(x=>silChance(x.a,x.b)>0)){const unread=owned().filter(c=>c.sp===g.sp&&!carK(c)&&!isSilver(c)&&stage(c)!=='yavru');
     if(unread.length){P.miss=L('Taşıyıcı bilgisi için boncukları oku.');const u=unread.sort((a,b)=>readCost(a)-readCost(b))[0];P.fix={act:'open',id:u.id,tab:'kan',b:L('Oku')};return P}
-    P.miss=L('Gümüş taşıyıcısı lazım. ')+mkt;P.fix={act:'pzgo',k:REGION.randomEggs?'yum':'al',b:L('Pazara bak')};return P}
+    P.miss=L('Gümüş geni taşıyor lazım. ')+mkt;P.fix={act:'pzgo',k:REGION.randomEggs?'yum':'al',b:L('Pazara bak')};return P}
   P.miss=PATN[g.pat]?L`${PATN[g.pat]} bir ebeveyn lazım. Pazarda ya da yolda çıkabilir.`:L('Uygun bir ebeveyn lazım. Pazarda ya da yolda çıkabilir.');P.fix={act:'pzgo',k:'al',b:L('Pazara bak')};return P}
 const fixBtn=(f,cls)=>f?`<button class="btn ${cls||'small'}" data-act="${f.act}"${f.k?` data-k="${f.k}"`:''}${f.id?` data-id="${f.id}"`:''}${f.tab?` data-tab="${f.tab}"`:''}>${f.b}</button>`:'';
 const breedOk=()=>kulFree()>0&&S.akce>=eggCost()&&!(S.debt>0);
@@ -13352,7 +13357,7 @@ function eventSheet(){
   <div class="stack">${e.o.map((o,i)=>{const [l1,l2]=evLines(o,t),p=evChance(o,false),c=o.chk&&S.cr[t.members[o.chk[0]]],[wc,ww]=o.chk?chWord(p):[];
     if(c&&!(S.tut&&!S.tut.done))note=S.stats.trips>=6?L`Tutarsa görevlinin bir boncuğu okunur, küçük bir ihtimalle ${TR[TRAIT_OF[o.chk[1]]].n} olur; tutmazsa yaralanabilir.`:L`Tutarsa görevlinin bir boncuğu okunur, küçük bir ihtimalle ${TR[TRAIT_OF[o.chk[1]]].n} olur.`;
     return `<button class="evopt" data-act="evpick" data-i="${i}"><b>${o.n}</b><span class="evl muted">${l1}</span>${l2?`<span class="evl g">${l2}</span>`:''}${o.chk?`<span class="small">${c?`${EVROLE[o.chk[0]]} ${c.name}`:L('Görevli yok')}: <b class="pct ${wc}">${L`${ww} şans (%${Math.round(p*100)})`}</b></span>`:''}</button>`}).join('')}</div>
-  ${note?`<p class="muted small evnote">${note}</p>`:''}<p class="muted small" style="margin:0">${!U&&S.tut&&!S.tut.done?(t.arrived?L('Kervan şehre vardı; satıştan önce kararını bekliyor.'):L('Kervan yürümeye devam ediyor; şehre varınca da kararını bekler.')):U?L('Kervan yürümeye devam ediyor. On iki saat içinde karar vermezsen kervanbaşı şansı yüksek olanı seçer.'):S.cvs[S.ci].bold?(t.arrived?L('Kervan şehre vardı; satışa çıkmadan önce bu kararı bekliyor. On iki saat içinde karar vermezsen kervanbaşı, tutma şansı %60 ve üstündeyse riskli yolu, değilse temkinli yolu seçer.'):L('Kervan yürümeye devam ediyor; şehre varınca da kararını bekler. On iki saat içinde karar vermezsen kervanbaşı, tutma şansı %60 ve üstündeyse riskli yolu, değilse temkinli yolu seçer.')):t.arrived?L('Kervan şehre vardı; satışa çıkmadan önce bu kararı bekliyor. Sen gelene kadar bekler; on iki saat içinde karar vermezsen kervanbaşı temkinli yolu seçer.'):L('Kervan yürümeye devam ediyor; şehre varınca da kararını bekler. On iki saat içinde karar vermezsen kervanbaşı temkinli yolu seçer.')}</p>
+  ${(x=>!U&&S.tut&&!S.tut.done?x:`<details class="fold evfold"><summary class="small">${L`Nasıl işler?`}</summary>${x}</details>`)(`${note?`<p class="muted small evnote">${note}</p>`:''}<p class="muted small" style="margin:0">${!U&&S.tut&&!S.tut.done?(t.arrived?L('Kervan şehre vardı; satıştan önce kararını bekliyor.'):L('Kervan yürümeye devam ediyor; şehre varınca da kararını bekler.')):U?L('Kervan yürümeye devam ediyor. On iki saat içinde karar vermezsen kervanbaşı şansı yüksek olanı seçer.'):S.cvs[S.ci].bold?(t.arrived?L('Kervan şehre vardı; satışa çıkmadan önce bu kararı bekliyor. On iki saat içinde karar vermezsen kervanbaşı, tutma şansı %60 ve üstündeyse riskli yolu, değilse temkinli yolu seçer.'):L('Kervan yürümeye devam ediyor; şehre varınca da kararını bekler. On iki saat içinde karar vermezsen kervanbaşı, tutma şansı %60 ve üstündeyse riskli yolu, değilse temkinli yolu seçer.')):t.arrived?L('Kervan şehre vardı; satışa çıkmadan önce bu kararı bekliyor. Sen gelene kadar bekler; on iki saat içinde karar vermezsen kervanbaşı temkinli yolu seçer.'):L('Kervan yürümeye devam ediyor; şehre varınca da kararını bekler. On iki saat içinde karar vermezsen kervanbaşı temkinli yolu seçer.')}</p>`)}
   <button class="btn ghost" data-act="close">${L`Sonra bakarım`}</button>`;
 }
 
@@ -13579,7 +13584,7 @@ let MAPV=false,MAPSEL=null;
 const wHeading=id=>S.w?S.w.hans.reduce((a,h)=>a+h.cv.filter(cv=>cv.st==='go'&&cv.r===id).length,0):0;
 const wCities=()=>allRoutes().filter(id=>ROUTES[id]&&!ROUTES[id].safe);
 function cityCard(id){const r=ROUTES[id],rm=rivalMul(id),d=cityDem(id),go=wHeading(id),open=!r.need||S.wings[r.need]||S.visited[id];
-  const chips=[d>1?`<span class="up">${L`aç ×${String(d).replace('.',DECS)}`}</span>`:d<1?`<span class="down">${L`tok ×${String(d).replace('.',DECS)}`}</span>`:'',rm<.97?`<span class="down">${L`rakip malı −%${Math.round((1-rm)*100)}`}</span>`:`<span class="up">${L`rakip malı yok`}</span>`,tekelOn(id)?`<span class="up">${L`tekel senin`}</span>`:'',cutOn(id)?`<span class="down">${L`fiyat kırıyorsun`}</span>`:''].filter(Boolean);
+  const chips=[d>1?`<span class="up">${L`aç ×${String(d).replace('.',DECS)}`}</span>`:d<1?`<span class="down">${L`tok ×${String(d).replace('.',DECS)}`}</span>`:'',rm<.97?`<span class="down">${L`rakip malı −%${Math.round((1-rm)*100)}`}</span>`:`<span class="up">${L`rakip yok`}</span>`,tekelOn(id)?`<span class="up">${L`tekel senin`}</span>`:'',cutOn(id)?`<span class="down">${L`fiyat kırıyorsun`}</span>`:''].filter(Boolean);
   return `<div class="pcard wcity" role="button" tabindex="0" data-act="w_city" data-id="${id}"><div class="pt"><b>${r.city}</b><span class="small muted">${r.good}</span></div><span class="small">${chips.join(' · ')}</span><span class="small muted">${go?L`${go} rakip kervan yolda`:L('yolda rakip kervan yok')}${frOf(id)?` · ${FRN[frLvl(id)]}`:''}${open?'':L(' · yol henüz kapalı')}</span></div>`}
 function hanCard(h){const c=wChamp(h);
   return `<div class="pcard whan" role="button" tabindex="0" data-act="w_han" data-i="${h.i}" style="--hc:${h.col}"><div class="pt"><b><i class="hdot"></i>${HN(h.name)}</b><span class="pst ${relCls(h.rel)}">${relN(h.rel)}</span></div><span class="small muted">${L`${WKIND[h.kind].n} · ${h.lvl}. kademe · ${h.cv.length} kervan${h.war>=S.season.n?` · <b class="down">${L`fiyat savaşında`}</b>`:''}${h.pact>=S.season.n?` · <b class="up">${L`anlaşmalı`}</b>`:''}${h.inv?` · <b class="up">${L`ortağın`}</b>`:''}`}</span>${c?`<span class="small">${L`Yıldızı: <b>${c.name}</b> · ${SP[c.sp].name}, Sv ${lvOf(c)}`}</span>`:''}</div>`}
@@ -14068,7 +14073,7 @@ function firstDayHTML(){
   const sb=Math.max(0,...owned().filter(c=>SP[c.sp].role.includes('sucu')).map(c=>eff(c).day)),hyb=owned().find(c=>c.sp==='kuyukap');
   /* step 4 counts a Kızılkaya caravan already on the road among the trips still to go */
   const kzOut=S.cvs.filter(cv=>cv.trip&&cv.trip.route==='kizil'&&!cv.trip.ulu).length,kzSend=Math.max(0,kizilLeft()-kzOut),amb=fmtN(WINGS.ambar.cost);
-  const steps=[[S.stats.trips>0||S.cvs.some(cv=>cv.trip),L('Kervanı yola çıkar'),L('Aşağıdaki sarı düğmeye dokun; ekip hazır, “Yola çık” de.'),'[data-act=cvgo]'],
+  const steps=[[S.stats.trips>0||S.cvs.some(cv=>cv.trip),L('Kervanı yola çıkar'),L('Alttaki sarı düğmeye dokun, “Yola çık” de.'),'[data-act=cvgo]'],
    [!!S.seen.kuyukap||S.eggs.some(e=>e.hyb),h&&x?L`${x.name} ile ${h.name} eşleşsin: bir kaplumbağa, bir su koklayan`:L('Bir kaplumbağa ile su koklayanı eşleştir'),L('İki ayrı tür. Ne çıkacağını defter bile bilmiyor. “Eş seç”e dokun, birini seç, sonra ötekini.'),'[data-act=pairmode]'],
    [!!hyb,L('Doğan yeni türü ahıra al'),L('Yeni tür yuvada bekliyor: yuvaya bak ve onu tut. Melezler iki işi birden bilir.'),'[data-act=scroll]'],
    [[...owned(),...S.nest].some(c=>c.sp==='tuzkap'&&c.p)||S.eggs.some(e=>e.sp==='tuzkap'),a&&b?L`${a.name} ile ${b.name} eşleşsin: aynı güçte iki kaplumbağa`:L('İki kaplumbağayı eşleştir'),L('Güçleri aynı, kanları farklı. Yavrularda ne olacağını gör.'),'[data-act=pairmode]'],
@@ -14098,9 +14103,9 @@ function firstDayHTML(){
   const title=hold?L('Yeni tür yumurtada: çatlamasını bekle'):steps[cur][1],hint=hold?L('İlk altı yavru bir buçuk dakikada çatlar. Sonraki yumurtalar daha uzun sürer; her seferinde biraz daha. Melezler iki işi birden bilir.'):steps[cur][2];
   const wait=((cur===2&&egg&&!S.nest.length)||(cur>=2&&!(cur===3&&i===2)&&(trip||egg)&&!S.nest.length&&!S.cvs.some(cv=>!cv.trip)&&kulUsed()>=Math.min(kulSlots(),2)))?`<p class="small" style="margin:8px 0 0;color:var(--saffron)">${trip&&egg?L`Şimdi bekleme zamanı: kervan <span data-left="${trip.end}"></span> sonra döner, yumurta <span data-left="${egg.end}"></span> sonra çatlar. Oyun kapalıyken de sürer; birazdan uğra.`:trip?L`Şimdi bekleme zamanı: kervan <span data-left="${trip.end}"></span> sonra döner. Oyun kapalıyken de sürer; birazdan uğra.`:L`Şimdi bekleme zamanı: yumurta <span data-left="${egg.end}"></span> sonra çatlar. Oyun kapalıyken de sürer; birazdan uğra.`}</p>`
     :cur===3&&i===2&&hybE?`<p class="small" style="margin:8px 0 0;color:var(--saffron)">${L`Melez yumurtası <span data-left="${hybE.end}"></span> sonra çatlar; o sırada bu çifti kuluçkaya koy.`}</p>`:'';
-  const strip=`<div class="row" style="gap:4px;margin-top:10px;flex-wrap:nowrap;justify-content:space-between">${owned().slice(0,8).map(c=>`<div style="flex:1;min-width:0;text-align:center"><canvas data-c="${c.id}" style="width:100%;max-width:46px;aspect-ratio:160/110"></canvas><div class="small ell" style="font-size:12px">${c.name}</div></div>`).join('')}</div>`;
+  /* round 16b: the pet strip under the first steps is gone (the game designer's beginner audit: clipped names, nothing to do with them) */
   const duo=cur===3&&a&&b?`<div class="genes hkb" style="margin-top:8px;gap:3px"><div class="gr"><span class="small">${L`${a.name} · güç ${eff(a).guc}`}</span><span>${beadRow(a,'guc')}</span></div><div class="gr"><span class="small">${L`${b.name} · güç ${eff(b).guc}`}</span><span>${beadRow(b,'guc')}</span></div></div>`:'';
-  return `<div class="card goal"><div class="eyebrow">${L`İlk adımlar · ${done}/${steps.length}`}</div><div class="row" style="gap:5px;margin:6px 0 8px">${steps.map((x,j)=>`<span style="flex:1;height:5px;border-radius:3px;background:${x[0]?'var(--good)':j===cur?'var(--saffron)':'var(--line)'}"></span>`).join('')}</div><h3 style="margin:0">${title}</h3>${hint?`<p class="small muted" style="margin:4px 0 0">${hint}</p>`:''}${nx>=0?`<p class="small muted" style="margin:6px 0 0;opacity:.7">${L`Sonra: ${steps[nx][1]}`}</p>`:''}${duo}${wait}${ww}${cur<2?strip:''}${cur===0?kodFresh():''}</div>`}
+  return `<div class="card goal"><div class="eyebrow">${L`İlk adımlar · ${done}/${steps.length}`}</div><div class="row" style="gap:5px;margin:6px 0 8px">${steps.map((x,j)=>`<span style="flex:1;height:5px;border-radius:3px;background:${x[0]?'var(--good)':j===cur?'var(--saffron)':'var(--line)'}"></span>`).join('')}</div><h3 style="margin:0">${title}</h3>${hint?`<p class="small muted chint" style="margin:4px 0 0">${hint}</p>`:''}${nx>=0?`<p class="small muted cx" style="margin:6px 0 0;opacity:.7">${L`Sonra: ${steps[nx][1]}`}</p>`:''}<div class="cx">${duo}${ww}</div>${wait}${cur===0?kodFresh():''}</div>`}
 /* ===== ULU KERVAN views: the goal card (Defter, İşler, Şimdi), the sortie window, the chapter-end window ===== */
 const tripRN=t=>t&&t.ulu?{name:uluTitle(t.ulu.ch||1),city:L('Akkum Kapısı')}:ROUTES[t.route];
 /* the legend to breed next in this han: the recipe whose parents the stable holds best */
@@ -14259,7 +14264,7 @@ function todoItems(){
   if(idle.length&&!round){const i0=idle[0][1],ci=S.ci,rr=ROUTES[S.cvs[i0].route];let c0={afford:true};if(rr){S.ci=i0;try{c0=caravan(S.cvs[i0].route,false)}finally{S.ci=ci}}
     /* provisions for the chosen road cannot be paid: the village road needs none */
     if(rr&&!c0.afford&&!rr.safe)add(2,`<button class="todo" data-act="koygo" data-i="${i0}"><b>${L`Erzak için akçe yetmiyor`}</b><span>${L`Köy yoluna yolla · bedava`}</span></button>`);
-    else add(2,`<button class="todo wr" data-act="cvgo" data-i="${i0}"><b>${idle.length>1?L`${idle.length} kervan handa boş`:S.cvs.length>1?L`${i0+1}. kervan handa boş`:L('Kervan handa boş')}</b><span>${L`Kur ve yola çıkar`}</span></button>`)}
+    else add(2,`<button class="todo wr" data-act="cvgo" data-i="${i0}"><b>${idle.length>1?L`${idle.length} kervan handa boş`:S.cvs.length>1?L`${i0+1}. kervan handa boş`:L('Kervan bekliyor')}</b><span>${L`Ekibi seç ve gönder`}</span></button>`)}
   if(S.lonca&&S.guild&&actN()<2&&unlocked('lonca'))add(2,`<button class="todo hot" data-act="isgo" data-k="gun"><b>${L`Lonca sözleşme sunuyor (${actN()}/2 dolu)`}</b><span>${L`Seç`}</span></button>`,1);
   const inCv=new Set(S.cvs.flatMap(cv=>Object.values(cv.slots))),gOk=!unlocked('guests')?0:S.orders.filter(o=>owned().some(c=>!inCv.has(c.id)&&guestFits(o,c))).length;if(gOk)add(2,`<button class="todo hot" data-act="isgo" data-k="gun"><b>${L`${gOk} konuğa uygun petin var`}</b><span>${L`${fmtN(S.orders.filter(o=>owned().some(c=>!inCv.has(c.id)&&guestFits(o,c))).reduce((a,o)=>a+o.reward,0))} ak. · İşler`}</span></button>`);
   /* an ageing star with nobody behind it: say so before the line is lost */
@@ -14305,7 +14310,7 @@ function nestFix(){const w=weakNest(),up=ahirUpCost();
   const x=S.nest.slice().sort((a,b)=>(isRare(a)?1:0)-(isRare(b)?1:0)||value(a)-value(b))[0];
   return{act:'nsell',id:x.id,b:L`Ahır dolu · yavruyu sat: ${x.name}`,s:L`+${fmtN(sellPrice(x))} akçe`}}
 function todoHTML(Lq){const hot=h=>/class="todo hot/.test(h),show=Lq.slice(0,3).concat(Lq.slice(3).filter(hot)),rest=Lq.slice(3).filter(h=>!hot(h));
-  return Lq.length?`<section><h2>${L`Sırada bekleyenler`}</h2><div class="todos">${show.join('')}</div>${rest.length?`<details class="fold" style="margin-top:6px;padding-top:0"><summary class="small">${L`${rest.length} iş daha`}</summary><div class="todos">${rest.join('')}</div></details>`:''}</section>`:'';
+  return Lq.length?`<section><h2>${L`Sıradaki işler`}</h2><div class="todos">${show.join('')}</div>${rest.length?`<details class="fold" style="margin-top:6px;padding-top:0"><summary class="small">${L`${rest.length} iş daha`}</summary><div class="todos">${rest.join('')}</div></details>`:''}</section>`:'';
 }
 function growHTML(){
   const wings=WING_ORDER.filter(id=>!S.wings[id]).slice(0,S.visited.tuz?3:1).map(id=>{const w=WINGS[id],r=ROUTE_ORDER.map(k=>ROUTES[k]).find(x=>x.need===id);
@@ -14315,13 +14320,15 @@ function growHTML(){
   const card=(x,k,tag)=>`<div class="card upg"><div class="ut"><div class="eyebrow" style="color:var(--${k==='map'?'sky':'tile'})">${tag}</div><b>${LN(x.n)}</b><div class="muted small">${x.t}</div>${x.disc<1?`<div class="small up">${L`Ustalar bekledi: fiyat %${Math.round((1-x.disc)*100)} indi.`}</div>`:''}${x.req&&!x.req()?`<div class="small down">✗ ${x.reqT}</div>`:''}</div><button class="btn" data-act="exp" data-k="${k}"${k==='bld'&&BUILD.some(y=>y.n===x.n)?` data-n="${x.n}"`:''} ${S.akce<x.cost||(x.req&&!x.req())?'disabled':''}>${L`${fmtN(x.cost)} ak.`}</button></div>`;
   const open=bldOpenList().filter(bldShown),bs=open.length?open.slice(0,3):[b].filter(x=>x&&bldShown(x)),more=open.length-bs.length;
   const bl=S.visited.tuz||S.exp?bs.map(x=>card(x,'bld',L('Yapı: yeni bir iş açar'))).join('')+(open.length?`<button class="btn ghost small" data-act="plango" style="width:100%">${L`${more>0?`${L`${more} açık arsa daha`} · `:''}Bütün yapılar sahnede`}</button>`:''):'';
-  return `<div class="ups">${wings}${bl}${m?card(m,'map',L('Harita: yeni bir yol açar')):''}<p class="muted small" style="margin:2px 0 0">${L`Yapıların sırası sana kalmış: her birinin kendi fiyatı var${m?L(', harita da ayrıca bekler'):''}. Her alım hanı büyütür ve giderleri biraz artırır.`}</p>${done.length?`<p class="muted small" style="margin:2px 0 0">${L`Yapılanlar: ${done.join(' · ')}`}</p>`:''}</div>`;
+  return `<div class="ups">${wings}${bl}${m?card(m,'map',L('Harita: yeni bir yol açar')):''}<p class="muted small" style="margin:2px 0 0">${L`Yapıları istediğin sırayla yaptır; her birinin fiyatı ayrı${m?L(', harita da ayrıca bekler'):''}. Her yapı hanı büyütür, sezon giderini biraz artırır.`}</p>${done.length?`<p class="muted small" style="margin:2px 0 0">${L`Yapılanlar: ${done.join(' · ')}`}</p>`:''}</div>`;
 }
 function seasonHTML(){
   const s=curSeason(),t=S.task,T=TASKS.find(x=>x.k===t.k),md=s.mod,fx=[];
   if(md.heat)fx.push(L`Sıcak +${md.heat}`);if(md.storm)fx.push(L`Fırtına +${md.storm}`);if(md.bandit)fx.push(L`Eşkıya +${md.bandit}`);
   if(kitOn())fx.push(L('Kıtlık: erzak ve yem %40 pahalı, hanlarla alışveriş yok'));if(md.rate)fx.push(L`Sefer kazancı ×${md.rate}`);if(md.cost)fx.push(L`Erzak ×${md.cost}`);if(md.wild)fx.push(L`Yabani yavru ×${md.wild}`);
   Object.entries(s.dem).forEach(([r,v])=>fx.push(`${ROLES[r].n} talebi ×${v}`));if(s.rare)fx.push(L`Gümüş ve parıltılı ×${s.rare}`);
+  /* round 16b (beginner audit): in the first seasons the season card is one fold line */
+  if(S.season.n<4&&!seasonHTML.in){seasonHTML.in=1;try{return `<details class="fold"><summary>${L`Bu sezon: ${s.n}`}</summary>${seasonHTML()}</details>`}finally{seasonHTML.in=0}}
   return `<div class="card season"><div class="row" style="justify-content:space-between"><span class="eyebrow">${L`${S.season.n}. sezon`}</span><span class="muted small tabular">${L`Bitişe`} <span data-left="${S.season.end}"></span></span></div>
    <h3>${s.n}</h3><p class="small" style="margin:4px 0 8px">${s.t}</p>
    <div class="row" style="gap:6px">${fx.map(f=>`<span class="fx">${f}</span>`).join('')}</div>
@@ -14329,7 +14336,7 @@ function seasonHTML(){
    ${S.gozcu&&unlocked('gozcu')&&S.nextS?(()=>{const n=S.nextS,sn=SEASONS.find(x=>x.id===n.id),top=Object.entries(n.dem).filter(([r,v])=>v>1&&ROUTES[r]).sort((a,b)=>b[1]-a[1])[0];return `<p class="small" style="margin:8px 0 0">${L`<b>Gözcü kulesi:</b> gelecek sezon ${sn.n}.${top?` ${L`${ROUTES[top[0]].city} iyi ödeyecek${n.want[top[0]]?`, ${LOADS[n.want[top[0]]].n.toLowerCase()} arayacak`:''}.`}`:''}`}</p>`})():''}
    <div class="task"><div class="row" style="justify-content:space-between"><span class="small">${L`<b>Sezon görevi:</b> ${T.n(t.t)}`}</span><span class="small tabular ${t.done?'up':''}">${t.done?L`Tamamlandı +${fmtN(t.rw)}`:L`${Math.min(t.p,t.t)}/${t.t} · ${fmtN(t.rw)} ak.`}</span></div>
    <div class="bar"><i style="width:${Math.min(1,t.p/t.t)*100}%"></i></div></div>
-   ${S.season.n<=4?`<p class="muted small" style="margin:8px 0 0">${L`Sezon dönünce bütün petler bir yaş büyür. Ömrü dolanlar emekli olup avluya çekilir; soyu yaşatmak sana kalır.`}</p>`:''}</div>`;
+   ${S.season.n<=4?`<p class="muted small" style="margin:8px 0 0">${L`Her sezon sonunda petler bir yaş büyür.`}</p>`:''}</div>`;
 }
 V.ahir=()=>{
   const sel=S.sel&&S.cr[S.sel];
@@ -14558,12 +14565,12 @@ V.kervan=()=>{
   const dem=(()=>{const d=Object.entries(S.season.dem||{}).filter(([r,v])=>v!==1&&ROUTES[r]&&(S.visited[r]||r==='kizil'));return d.length?`<div class="small muted">${L`Bu sezon ${d.map(([r,v])=>v>1?L`<b class="up">${ROUTES[r].city}</b> iyi`:L`<b class="down">${ROUTES[r].city}</b> az`).join(', ')} ödüyor.`}</div>`:''})();
   const openL=Object.entries(LOADS).filter(([id])=>loadOpen(id)),lockL=Object.entries(LOADS).filter(([id])=>!loadOpen(id));
   const lockT=lockL.length?`<p class="muted small" style="margin:6px 0 0">${lockL.map(([,Lq])=>L`${Lq.n}: ${ROUTES[Lq.need].city} yolu açılınca`).join(' · ')}</p>`:'';
-  const loads=rr.safe?'':!unlocked('loads')?`<section><p class="muted small" style="margin:0">${L`Yük: kaba mal. Yeni yollar açtıkça daha değerli yükler de taşınır.`}</p></section>`:`<section><h2 style="margin:0 0 8px">${L('Yük§cargo')}</h2><div class="loads">${openL.map(([id,Lq])=>{
+  const loads=rr.safe?'':!unlocked('loads')?`<section><p class="muted small" style="margin:0">${L`Şimdilik sıradan mal taşıyorsun. Yeni yollar açılınca değerli yükler de gelir.`}</p></section>`:`<section><h2 style="margin:0 0 8px">${L('Yük§cargo')}</h2><div class="loads">${openL.map(([id,Lq])=>{
     const sv=S.load;S.load=id;const c2=caravan(S.route,false);S.load=sv;const on=cv.load===id,want=cityWant(S.route)===id;
     return `<button class="route ${on?'on':''}" data-act="load" data-k="${id}"><h3>${Lq.n}${want?` <span class="up" style="font:700 12px var(--fb);letter-spacing:0">${L`aranıyor`}</span>`:''}</h3>
      <div class="rnet"><b class="tabular ${c2.expect-c2.cost>0?'up':'down'}">${netTxt(c2.expect-c2.cost,1)}</b>${vchip(eloss(c2))}</div>
      ${c2.stake?`<span class="small muted tabular">${L`peşin ${fmtN(c2.stake)} akçe`}</span>`:''}</button>`}).join('')}</div>${lockT}
-   <details class="fold" style="margin-top:8px;padding-top:0"><summary class="small">${L`Yükler nasıl çalışır?`}</summary><p class="muted small" style="margin:6px 0 0">${L`Güvenli, Dikkatli, Riskli: yolun üç tehlikesinden en az birinin kervana zarar verme ihtimali (%10 altı güvenli, %25 altı dikkatli). “Hesabın ayrıntısı” en iyi, çoğu ve en kötü günü gösterir; en kötü gün, hepsi birden vurursa ne kalacağıdır. Değerli yük belayı çeker: kendi tehlikesi hiçbir ekipte sıfıra inmez. Şehrin aradığı mal sezonda tek sipariştir; ilk getiren kervan primi alır.`}</p><p class="muted small" style="margin:6px 0 0">${L`Özel yükü han kendi akçesiyle satın alır: bedeli erzakla birlikte peşin ödenir. Tehlike vurursa mal da para da gider, kilit pet yaralanabilir; en kötü gün bu yüzden eksiye düşebilir.`}</p>${Object.values(LOADS).map(Lq=>`<p class="muted small" style="margin:6px 0 0"><b>${Lq.n}.</b> ${Lq.t}</p>`).join('')}</details></section>`;
+   <details class="fold" style="margin-top:8px;padding-top:0"><summary class="small">${L`Yükler nasıl çalışır?`}</summary><p class="muted small" style="margin:6px 0 0">${L`Güvenli, Dikkatli, Riskli: yolun üç tehlikesinden en az birinin kervana zarar verme ihtimali (%10 altı güvenli, %25 altı dikkatli). “Kazanç nasıl çıktı?” en iyi, çoğu ve en kötü günü gösterir; en kötü gün, hepsi birden vurursa ne kalacağıdır. Değerli yük belayı çeker: kendi tehlikesi hiçbir ekipte sıfıra inmez. Şehrin aradığı mal sezonda tek sipariştir; ilk getiren kervan primi alır.`}</p><p class="muted small" style="margin:6px 0 0">${L`Özel yükü han kendi akçesiyle satın alır: bedeli erzakla birlikte peşin ödenir. Tehlike vurursa mal da para da gider, kilit pet yaralanabilir; en kötü gün bu yüzden eksiye düşebilir.`}</p>${Object.values(LOADS).map(Lq=>`<p class="muted small" style="margin:6px 0 0"><b>${Lq.n}.</b> ${Lq.t}</p>`).join('')}</details></section>`;
   const net=cv.expect-cv.cost;
   /* long or normal: each button shows its time and net akçe per hour, so a frequent player sees that the long trip pays more per trip but less per hour */
   const pace=!rr.safe&&unlocked('long')?(()=>{const sv=S.long;S.long=cv.long?0:1;const alt=caravan(S.route,false);S.long=sv;const cn=cv.long?alt:cv,cl=cv.long?cv:alt,rec=!cv.long&&nightIdle(cn)&&cl.expect-cl.cost>cn.expect-cn.cost,
@@ -14578,7 +14585,7 @@ V.kervan=()=>{
   ${pace}
   ${!r.safe&&S.stats.trips>=3?`<section><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><p class="small muted" style="margin:0">${S.cvs[S.ci].bold?L('Sen yokken yol kararlarında kervanbaşı cesur davranır: tutma şansı %60 ve üstündeyse riskli yolu seçer.'):L('Sen yokken yol kararlarında kervanbaşı temkinli yolu seçer.')}</p><button class="btn ghost small" style="flex:none" data-act="cvbold" data-i="${S.ci}">${S.cvs[S.ci].bold?L('Temkinli yap'):L('Cesur yap')}</button></div></section>`:''}
   <section>
-   <details class="fold" style="margin:0 0 8px;padding-top:0"><summary class="small">${L`Hesabın ayrıntısı`}</summary><div class="sum" style="margin-top:8px"><div><small>${L`Çoğu gün`}</small><b class="tabular ${net>0?'up':'down'}">${fmtN(net)}</b></div><div><small>${L`En iyi gün`}</small><b class="tabular up">▲ ${fmtN(cv.best-cv.cost)}</b></div><div><small>${L`En kötü gün`}</small><b class="tabular ${cv.bad-cv.cost>0?'muted':'down'}">▼ ${fmtN(cv.bad-cv.cost)}</b></div>${r.safe?'':`<div><small>${L`Kayıp riski`}</small><b class="tabular">${pct(Math.round(cv.risk*100))}</b></div>`}<div>${L`<small>Kapasite</small><b>${Math.round(cv.cap)}${cv.capE<cv.cap-.5?` <span class="down small">→ ${Math.round(cv.capE)}</span>`:''}</b>`}</div><div>${L`<small>Satış</small><b>~${fmtN(cv.expect)}</b>`}</div>
+   <details class="fold" style="margin:0 0 8px;padding-top:0"><summary class="small">${L`Kazanç nasıl çıktı?`}</summary><div class="sum" style="margin-top:8px"><div><small>${L`Çoğu gün`}</small><b class="tabular ${net>0?'up':'down'}">${fmtN(net)}</b></div><div><small>${L`En iyi gün`}</small><b class="tabular up">▲ ${fmtN(cv.best-cv.cost)}</b></div><div><small>${L`En kötü gün`}</small><b class="tabular ${cv.bad-cv.cost>0?'muted':'down'}">▼ ${fmtN(cv.bad-cv.cost)}</b></div>${r.safe?'':`<div><small>${L`Kayıp riski`}</small><b class="tabular">${pct(Math.round(cv.risk*100))}</b></div>`}<div>${L`<small>Kapasite</small><b>${Math.round(cv.cap)}${cv.capE<cv.cap-.5?` <span class="down small">→ ${Math.round(cv.capE)}</span>`:''}</b>`}</div><div>${L`<small>Satış</small><b>~${fmtN(cv.expect)}</b>`}</div>
    <div>${L`<small>Fırtına</small>${P('storm')}`}</div><div>${L`<small>Su</small>${P('heat')}`}</div><div>${L`<small>Eşkıya</small>${P('bandit')}`}</div>
    <div><small>${L`Erzak`}</small><b class="down">−${fmtN(cv.cost)}</b></div>${cv.load!=='kaba'?`<div><small>${LOADS[cv.load].n}</small><b class="${cv.prem>=1?'up':'down'}">×${cv.prem.toFixed(2).replace('.',DECS)}</b></div>`:''}${cv.kin?`<div><small>${L`Aile bağı`}</small><b class="up">+${pct(Math.round((cv.kinMul-1)*100))}</b></div>`:''}${cv.long?`<div><small>${L`Uzun sefer`}</small><b class="up">+${pct(Math.round((LONG_PAY()-1)*100))}</b></div>`:''}${cv.softMul<.995?`<div><small>${L`Eksik şart`}</small><b class="down">−${pct(Math.round((1-cv.softMul)*100))}</b></div>`:''}${cv.crowd?`<div><small>${L`Aynı yolda ${cv.crowd} kervan`}</small><b class="down">${L`yarı fiyat`}</b></div>`:''}${cv.bonus>.005?`<div><small>${L`Kapı fazlası`}</small><b class="up">+${pct(Math.round(cv.bonus*100))}</b></div>`:''}</div>
    <p class="muted small" style="margin:8px 0 12px">${L`Fırtına, su ve eşkıya yüzdeleri: tehlike çıkarsa atlatma şansı. Kayıp riski: en az birinin vurma ihtimali. ${Object.values(cv.m).some(c=>fatTag(c))?` ${L`Yorgun üyeler bütün değerlerde geride kalır; yol kapıları da yorgun değere bakar. Bir sefer yorar, üst üste iki sefer bitkin düşürür; dinlenmek yorgunluğu ${String(restHalf()/HOUR).replace('.',DECS)} saatte yarıya indirir. Dinç pet hiç kayıp vermez: iki ekibi sırayla yollamak işe yarar.`}`:''}`}</p></details>
@@ -14595,8 +14602,8 @@ const carV=(c,g)=>c.traits.includes(g)?2:carK(c)?carries(c,g):0;
 const silV=c=>isSilver(c)?2:carK(c)?c.sil.filter(x=>x==='a').length:0;
 const mkArr=sp=>{const h=S.mk&&S.mk.th&&S.mk.th[sp];if(!h||h.length<2)return'<span class="muted">→</span>';const d=h[h.length-1]-h[0];return d>=.05?'<span class="up">↑</span>':d<=-.05?'<span class="down">↓</span>':'<span class="muted">→</span>'};
 const pzR=(v,x)=>fmtN(v>=200?Math.round(v*x/10)*10:Math.round(v*x));
-const pzHint=c=>{const v=refPrice(c);return L`Piyasa: ${pzR(v,.85)}–${pzR(v,1.15)} ${mkArr(c.sp)}`};
-const pzTag=c=>c.fresh?`<span class="tag fresh">${L`Yabancı kan`}</span>`:c.guide?`<span class="tag tuc">${L`Tüccar önerisi`}</span>`:kbOf(c)<LOCI&&buyPrice(c)<refPrice(c)?`<span class="tag fir">${L`Fırsat?`}</span>`:c.rd&&c.rd.w.length&&buyPrice(c)<refPrice(c)?`<span class="tag fir">${L`Fırsat`}</span>`:buyPrice(c)>1.6*refPrice(c)?`<span class="tag pah" title="${glutMul(c.sp)<.85?L('Bu tür çok satıldı; satış fiyatı şimdilik düşük.'):L('Bu tür bu sezon az aranıyor; satış fiyatı düşük.')}">${L`Pahalı`}</span>`:'';
+const pzHint=c=>{const v=refPrice(c);return L`Değeri: ${pzR(v,.85)}–${pzR(v,1.15)} ${mkArr(c.sp)}`};
+const pzTag=c=>c.fresh?`<span class="tag fresh">${L`Yabancı kan`}</span>`:c.guide?`<span class="tag tuc">${L`Sana uygun`}</span>`:kbOf(c)<LOCI&&buyPrice(c)<refPrice(c)?`<span class="tag fir">${L`Fırsat?`}</span>`:c.rd&&c.rd.w.length&&buyPrice(c)<refPrice(c)?`<span class="tag fir">${L`Fırsat`}</span>`:buyPrice(c)>1.6*refPrice(c)?`<span class="tag pah" title="${glutMul(c.sp)<.85?L('Bu tür çok satıldı; satış fiyatı şimdilik düşük.'):L('Bu tür bu sezon az aranıyor; satış fiyatı düşük.')}">${L`Pahalı`}</span>`:'';
 const PZSEG=()=>[['al',L('Al')],['sat',L('Sat')],['yum',L('Yumurta')]];
 const findLC=id=>S.cr[+id]||S.nest.find(c=>c.id===+id);
 V.carsi=()=>{const segs=PZSEG(),p={ilan:'sat',dam:'al'}[S.pzF]||S.pzF,f=segs.some(x=>x[0]===p)?p:'al';
@@ -14605,7 +14612,7 @@ V.carsi=()=>{const segs=PZSEG(),p={ilan:'sat',dam:'al'}[S.pzF]||S.pzF,f=segs.som
 function pzAl(){const st=S.market.stock,fresh=st.find(c=>c.fresh),full=roomLeft()<=0;
   const cards=st.map(c=>ccard(c,{act:'mopen',nolv:1,tag:pzTag(c),sub:pzHint(c),btn:`<button class="btn pri small" data-act="buy" data-id="${c.id}" ${S.akce<buyPrice(c)||full?'disabled':''}>${L`Al · ${fmtN(buyPrice(c))}`}</button>`})).join('');
   return `<section><div class="row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:nowrap"><h2 style="margin:0">${L`Satılık petler`}</h2><span class="muted small tabular">${L`Yeni mal:`} <span data-left="${S.market.next}"></span></span></div>
-  ${full?`<p class="small" style="margin:0 0 6px;color:var(--rose)"><b>${L`Ahır dolu.`}</b></p>`:''}<p class="small muted" style="margin:0 0 10px">${L`Okunmamış boncuklarda sürpriz olur.`}</p>
+  ${full?`<p class="small" style="margin:0 0 6px;color:var(--rose)"><b>${L`Ahır dolu.`}</b></p>`:''}<p class="small muted" style="margin:0 0 10px">${L`Bazı boncukları gizli; okutunca iyi de çıkabilir, kötü de.`}</p>
   ${cards?`<div class="ccg">${cards}</div>`:`<div class="empty">${L`Tezgâhlar boş. Yenilenmesine ${fmtT(S.market.next-now())}.`}</div>`}</section>`}
 function pzSat(){const M=mk(),n=S.season.n,seen=new Set(),mine=new Set([...owned(),...S.nest].map(c=>wantFor(c)).filter(Boolean)),
     ws=(M.wants||[]).filter(w=>!w.taken&&w.end>=n).sort((a,b)=>(mine.has(b)?1:0)-(mine.has(a)?1:0)||b.mul-a.mul).filter(w=>{const t=wantTxt(w);if(seen.has(t))return false;seen.add(t);return true});
@@ -14671,7 +14678,7 @@ V.defter=()=>{
 function ayarSheet(){return `<div class="eyebrow">${L('Menü')}</div><h2>${L`Ayarlar`}</h2>  <p class="muted small" style="margin:0">${kodUrl()&&KOD?L`Hanın bu tarayıcıda ve han kodunla sunucuda saklanıyor.`:L`Hanın yalnız bu tarayıcıda saklanıyor. Kaybetmemek için ara sıra dışa aktar.`}</p>
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="saveout">${L`Kaydı dışa aktar`}</button><button class="btn" style="flex:1" data-act="savein">${L`Kayıt yükle`}</button></div>${kodHTML()}${kodUrl()&&nbOn()?`<button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="nbleave" aria-pressed="true">${L`Komşu hanlar: <b class="up">açık</b>`}</button><p class="small muted" style="margin:6px 0 0">${L`Kapatırsan komşulardan ayrılırsın; yolda bir pusun varsa peşini geri alırsın. Yeniden katılmak için İşler → Komşu hanlar.`}</p>`:''}
   ${instKind()==='bip'?`<button class="btn" style="margin-top:8px;width:100%;min-height:44px" data-act="inst" data-from="defter">${L`Uygulama olarak yükle`}</button>`:instKind()==='ios'?`<p class="small muted" style="margin:8px 0 0"><b>${L`Ana ekrana ekle`}</b> · ${L`Paylaş → Ana Ekrana Ekle. Böylece kaydın kalıcı olur ve oyun tam ekran açılır.`}</p>`:''}
-  <button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="muzik" aria-pressed="${muzOn()}">${muzOn()?L`Müzik: <b class="up">açık</b>`:L`Müzik: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="hekimauto" aria-pressed="${S.hekimAuto!==0}">${S.hekimAuto!==0?L`Hekim gelince kendiliğinden çağır: <b class="up">açık</b>`:L`Hekim gelince kendiliğinden çağır: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="perfov" aria-pressed="${perfOn()}">${perfOn()?L`Performans göstergesi: <b class="up">açık</b>`:L`Performans göstergesi: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="lens" aria-pressed="${lensOn()}">${lensOn()?L`Bulanık arka plan: <b class="up">açık</b>`:L`Bulanık arka plan: kapalı`}</button>${perfOn()?`<p class="small muted" style="margin:6px 0 0">${L`Ekranın üstünde kare hızı, en uzun kare, çizim çağrısı ve ekran kartının adı görünür. Yalnız bu cihazda.`}</p>`:''}${sesOn()?'':`<p class="small muted" style="margin:6px 0 0">${L`Ses kapalıyken müzik de çalmaz.`}</p>`}
+  <button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="muzik" aria-pressed="${muzOn()}">${muzOn()?L`Müzik: <b class="up">açık</b>`:L`Müzik: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="hekimauto" aria-pressed="${S.hekimAuto!==0}">${S.hekimAuto!==0?L`Hekim gelince kendiliğinden çağır: <b class="up">açık</b>`:L`Hekim gelince kendiliğinden çağır: kapalı`}</button><details class="fold" style="margin-top:8px"><summary class="small">${L`Gelişmiş`}</summary><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="perfov" aria-pressed="${perfOn()}">${perfOn()?L`Performans göstergesi: <b class="up">açık</b>`:L`Performans göstergesi: kapalı`}</button><button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="lens" aria-pressed="${lensOn()}">${lensOn()?L`Bulanık arka plan: <b class="up">açık</b>`:L`Bulanık arka plan: kapalı`}</button></details>${perfOn()?`<p class="small muted" style="margin:6px 0 0">${L`Ekranın üstünde kare hızı, en uzun kare, çizim çağrısı ve ekran kartının adı görünür. Yalnız bu cihazda.`}</p>`:''}${sesOn()?'':`<p class="small muted" style="margin:6px 0 0">${L`Ses kapalıyken müzik de çalmaz.`}</p>`}
   ${ntfAble()?`<button class="btn ghost small" style="margin-top:8px;width:100%;min-height:44px" data-act="ntf" aria-pressed="${ntfOn()}">${ntfOn()?L`Kervan dönünce haber ver: <b class="up">açık</b>`:L`Kervan dönünce haber ver: kapalı`}</button><p class="small muted" style="margin:6px 0 0">${L`Yalnız oyun bir sekmede açıkken çalışır; sekme arkada kalabilir.`}</p>`:''}
   ${AN_URL&&S.an?`<button class="btn ghost small" style="margin-top:8px;width:100%;min-height:40px" data-act="antog" aria-pressed="${S.an.ok===1}">${L`İstatistik gönder: ${S.an.ok===1?`<b class="up">${L`açık`}</b>`:L('kapalı')}`}</button><p class="small muted" style="margin:6px 0 0"><a href="privacy.html${LANG==='en'?'#en':''}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${L`Gizlilik`}</a></p>`:''}${I18N_ON||LANG!=='tr'?`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="small muted">${L`Dil`}</span>${[['tr','Türkçe'],['en','English']].map(([k,n])=>`<button class="btn small${LANG===k?' pri':' ghost'}" style="flex:1;min-height:40px" data-act="lang" data-v="${k}" aria-pressed="${LANG===k}" lang="${k}">${n}</button>`).join('')}</div>`:''}
   <div style="margin-top:14px"><button class="btn warn" data-act="reset">${resetSure&&Date.now()-resetSure<10000?L('Emin misin? Bütün ilerleme silinir'):L('Yeni oyun başlat')}</button></div>`}
@@ -14694,8 +14701,8 @@ const evShown=i=>!REALDOM||!window.__art||!window.__art.evOk||window.__art.evOk(
 function closeSheet(){DECW=0;$('#sheet').hidden=true;toastPos();$('#pn').innerHTML='';navSync()}
 function restoreCi(){if(ciBack!=null&&$('#sheet').hidden){if(S.cvs[ciBack]&&!S.planAll)S.ci=ciBack;ciBack=null}}
 /* carriers are known once every bead is read (or the trader said so); until then the window says how to find out */
-const geneLine=c=>carK(c)?([...(!isSilver(c)&&c.sil.includes('a')?[L('Gümüş taşıyıcısı')]:[]),...MUTS.filter(g=>carries(c,g)===1).map(g=>L`${TR[g].n} taşıyıcısı (tek kopya)`)].join(', ')||L('Gizli gen taşımıyor')):L('Taşıyıcı bilgisi için boncukları oku.');
-const carLines=c=>{if(!carK(c))return`<p class="small muted" style="margin:0">${L`Taşıyıcı bilgisi için boncukları oku.`}</p>`;const Lq=[...(!isSilver(c)&&c.sil.includes('a')?[L('Gümüş taşıyıcısı: yavruları gümüş çıkabilir.')]:[]),...MUTS.filter(g=>carries(c,g)===1).map(g=>L`${TR[g].n} taşıyıcısı: yavrularında bu gen ortaya çıkabilir.`)];return Lq.length?`<div class="stack" style="gap:4px">${Lq.map(t=>`<p class="small" style="margin:0;color:var(--saffron)">${t}</p>`).join('')}</div>`:''};
+const geneLine=c=>carK(c)?([...(!isSilver(c)&&c.sil.includes('a')?[L('Gümüş geni taşıyor')]:[]),...MUTS.filter(g=>carries(c,g)===1).map(g=>L`${TR[g].n} taşıyıcısı (tek kopya)`)].join(', ')||L('Gizli gen taşımıyor')):L('Taşıyıcı bilgisi için boncukları oku.');
+const carLines=c=>{if(!carK(c))return`<p class="small muted" style="margin:0">${L`Taşıyıcı bilgisi için boncukları oku.`}</p>`;const Lq=[...(!isSilver(c)&&c.sil.includes('a')?[L('Gümüş geni taşıyor: yavruları gümüş çıkabilir.')]:[]),...MUTS.filter(g=>carries(c,g)===1).map(g=>L`${TR[g].n} taşıyıcısı: yavrularında bu gen ortaya çıkabilir.`)];return Lq.length?`<div class="stack" style="gap:4px">${Lq.map(t=>`<p class="small" style="margin:0;color:var(--saffron)">${t}</p>`).join('')}</div>`:''};
 const fmtP=p=>p>=.995?pct(100):p>=.01?pct(Math.round(p*100)):p>=.001?pct((p*100).toFixed(1).replace('.',DECS)):pct(0);
 const beadRow=(c,k)=>c.gn[k].map(([x,y],i)=>i<kbOf(c)?`<span class="gb ${x&&y?(x===2&&y===2?'f g2':x===2||y===2?'f g1':'f'):x||y?'h':'e'}"></span>`:'<span class="gb u"></span>').join('');
 function beadsHTML(c){
@@ -14734,7 +14741,7 @@ function creatureSheet(c,ctx='ahir',confirm=false){
     if(c.busy)foot=`<p class="muted small" style="margin:0;text-align:center">${c.busy==='egg'?L('Kuluçkada, yavrular çıkınca serbest kalacak.'):c.busy==='guest'?L`Bir konuğa kiralandı; ${fmtT(c.lentUntil-now())} sonra döner.`:L('Seferde, kervan dönünce serbest kalacak.')}</p>`;
     else if(confirm)foot=`${young?'':`<p class="muted small" style="margin:0">${L`Bekletmeden satar; piyasa değerinden %${Math.max(0,Math.round((1-sellPrice(c)/Math.max(1,refPrice(c)))*100))} az öder.`}</p>`}<div class="row"><button class="btn warn" style="flex:1" data-act="sell" data-id="${c.id}">${L`Evet, ${fmtN(sellPrice(c))} akçeye sat`}</button><button class="btn" data-act="open" data-id="${c.id}">${L`Vazgeç`}</button></div>`;
     else{
-      foot=`${young?`<p class="muted small" style="margin:0">${L`Henüz yavru. Eşleşmek için bir sezon büyümesi gerek; sefere çıkabilir.`}</p>`:''}${isSick(c)?`<p class="small" style="margin:0;color:var(--rose)">${c.ill.q?L`Hasta: ${DIS[c.ill.d].n}. Şifahanede yatıyor; ${fmtT(c.ill.u-now())} sonra iyileşir. O zamana kadar sefere çıkamaz, eşleşemez.`:L`Hasta: ${DIS[c.ill.d].n}. ${fmtT(c.ill.u-now())} sonra kendiliğinden iyileşir; o zamana kadar sefere çıkamaz, eşleşemez.`}</p><div class="row"><button class="btn" style="flex:1" data-act="treat" data-id="${c.id}" ${S.akce<treatCost(c)?'disabled':''}>${L`Tedavi et · ${fmtN(treatCost(c))} akçe`}</button></div>`:''}${isInj(c)?`<p class="small" style="margin:0;color:var(--rose)">${L`Yaralı. ${c.hurtWhy||L('Yolda yaralandı.')} ${fmtT(c.hurtUntil-now())} sonra iyileşir; o zamana kadar sefere çıkamaz, eşleşemez.`}</p>`:''}${mkLock(c)?`<p class="muted small" style="margin:0">${L`Yeni alınan: ${fmtT(c.lockT-now())} sonra ilana çıkar.`}</p>`:''}<div class="row"><button class="btn" data-act="sellask" data-id="${c.id}" ${mkLock(c)?'disabled':''}>${L`Hemen sat · ${fmtN(sellPrice(c))}`}</button>${unlocked('carsi')?`<button class="btn" data-act="lsheet" data-id="${c.id}" ${young||mkLock(c)?'disabled':''}>${L`İlan ver`}</button>`:''}</div><div class="row"><button class="btn pri" style="flex:1" data-act="pairpick" data-id="${c.id}" ${young||isHurt(c)?'disabled':''}>${L`Eşleştir`}</button></div>`;
+      foot=`${young?`<p class="muted small" style="margin:0">${L`Henüz yavru. Eşleşmek için bir sezon büyümesi gerek; sefere çıkabilir.`}</p>`:''}${isSick(c)?`<p class="small" style="margin:0;color:var(--rose)">${c.ill.q?L`Hasta: ${DIS[c.ill.d].n}. Şifahanede yatıyor; ${fmtT(c.ill.u-now())} sonra iyileşir. O zamana kadar sefere çıkamaz, eşleşemez.`:L`Hasta: ${DIS[c.ill.d].n}. ${fmtT(c.ill.u-now())} sonra kendiliğinden iyileşir; o zamana kadar sefere çıkamaz, eşleşemez.`}</p><div class="row"><button class="btn" style="flex:1" data-act="treat" data-id="${c.id}" ${S.akce<treatCost(c)?'disabled':''}>${L`Tedavi et · ${fmtN(treatCost(c))} akçe`}</button></div>`:''}${isInj(c)?`<p class="small" style="margin:0;color:var(--rose)">${L`Yaralı. ${c.hurtWhy||L('Yolda yaralandı.')} ${fmtT(c.hurtUntil-now())} sonra iyileşir; o zamana kadar sefere çıkamaz, eşleşemez.`}</p>`:''}${mkLock(c)?`<p class="muted small" style="margin:0">${L`Yeni alınan: ${fmtT(c.lockT-now())} sonra ilana çıkar.`}</p>`:''}<div class="row"><button class="btn ghost" data-act="sellask" data-id="${c.id}" ${mkLock(c)?'disabled':''}>${L`Hemen sat · ${fmtN(sellPrice(c))}`}</button>${unlocked('carsi')?`<button class="btn ghost" data-act="lsheet" data-id="${c.id}" ${young||mkLock(c)?'disabled':''}>${L`İlan ver`}</button>`:''}</div><div class="row"><button class="btn pri" style="flex:1" data-act="pairpick" data-id="${c.id}" ${young||isHurt(c)?'disabled':''}>${L`Eşleştir`}</button></div>`;
       bilX=`${S.saray&&pureKeys(c).length&&(S.hall||0)<10?`<button class="btn small" data-act="palace" data-id="${c.id}">${L`Soy sarayı'na emekli et · seferlere kalıcı +%2`}</button>`:''}`;
       kanX=kbOf(c)<LOCI?`<button class="btn small" data-act="readb" data-id="${c.id}" ${S.akce<readCost(c)?'disabled':''}>${L`Soy kâtibi boncukları okusun · ${readCost(c)?L`${fmtN(readCost(c))} ak.`:L('ilki bedava')}`}</button>`:'';
       degX=fatTag(c)?`<button class="btn small" data-act="rest" data-id="${c.id}" ${S.akce<restCost(c)?'disabled':''}>${L`Hamamda dinlendir · ${fmtN(restCost(c))} ak.`}</button>`:'';
@@ -14742,14 +14749,14 @@ function creatureSheet(c,ctx='ahir',confirm=false){
     }
   }
   if(ctx==='market'&&S.market.stock.includes(c)){const fee=readCost(c),p=buyPrice(c),full=roomLeft()<=0;
-    foot=`${kbOf(c)<LOCI?`<p class="small muted" style="margin:0">${L`Okunmamış: ${LOCI-kbOf(c)} boncuk. Okunmamış boncuklarda sürpriz olur.`}</p>`:c.rd?`<p class="small ${c.rd.w.length?'up':'muted'}" style="margin:0">${c.rd.w.length?L`Gizli değer bulundu: ${c.rd.w.join(', ')}. Okununca piyasa değeri %${c.rd.d} arttı.`:L('Okundu. Gizli değer yok.')}</p>`:''}<div class="row">${kbOf(c)<LOCI?`<button class="btn" data-act="mread" data-id="${c.id}" ${S.akce<fee?'disabled':''}>${L`Boncukları oku · ${fee?fmtN(fee)+L(' akçe'):L('ilki bedava')}`}</button>`:''}<button class="btn pri" style="flex:1" data-act="buy" data-sh="1" data-id="${c.id}" ${S.akce<p||full?'disabled':''}>${full?L('Ahır dolu'):L('Al · ')+fmtN(p)}</button></div>`}
+    foot=`${kbOf(c)<LOCI?`<p class="small muted" style="margin:0">${L`Okunmamış: ${LOCI-kbOf(c)} boncuk. Bazı boncukları gizli; okutunca iyi de çıkabilir, kötü de.`}</p>`:c.rd?`<p class="small ${c.rd.w.length?'up':'muted'}" style="margin:0">${c.rd.w.length?L`Gizli değer bulundu: ${c.rd.w.join(', ')}. Okununca piyasa değeri %${c.rd.d} arttı.`:L('Okundu. Gizli değer yok.')}</p>`:''}<div class="row">${kbOf(c)<LOCI?`<button class="btn" data-act="mread" data-id="${c.id}" ${S.akce<fee?'disabled':''}>${L`Boncukları oku · ${fee?fmtN(fee)+L(' akçe'):L('ilki bedava')}`}</button>`:''}<button class="btn pri" style="flex:1" data-act="buy" data-sh="1" data-id="${c.id}" ${S.akce<p||full?'disabled':''}>${full?L('Ahır dolu'):L('Al · ')+fmtN(p)}</button></div>`}
   if(ctx==='ilan'){const l=S.mk&&S.mk.list.find(x=>x.c===c);foot=`<p class="muted small" style="margin:0">${L`İlandaki pet seferlere çıkamaz, eşleşemez.`}</p>${l&&!l.auc?`<div class="row"><button class="btn" style="flex:1" data-act="lpull" data-id="${l.id}" data-sh="1">${L`Geri çek`}</button></div>`:''}`}
   if(ctx==='retired')foot=`<p class="muted small" style="margin:0">${c.retiredAt?L`${c.retiredAt}. sezonda emekli oldu. Avluda dinleniyor.`:L('Emekli. Avluda dinleniyor.')}</p>${c.lastUsed?`<p class="muted small" style="margin:0">${L`Son kuluçkasını verdi.`}</p>`:`<button class="btn pri" data-act="retpick" data-id="${c.id}">${L`Son bir kuluçka: eş seç`}</button>`}`;
   const tabs=[['deg',L('Değerler')],['kan',L('Kan')],...(ctx==='retired'?[]:[['yet',L('Yetenek')]]),['bil',L('Künye')]],cur=tabs.some(t=>t[0]===CTAB)?CTAB:'deg';
   const pane=(k,h)=>`<div class="ctp" data-p="${k}"${cur===k?'':' hidden'}>${h}</div>`;
-  const ceil=(()=>{const k=keyStats(c.sp)[0];if(!k||!c.gn)return'';const gap=Math.max(0,Math.round(STEP*(2*LOCI-baseScore(c,k)))),cur=eff(c)[k];return `<div class="small muted">${L`${gap>0?L`${SL[k]} ${cur}; boş ve yarım boncukları dolsa ~${cur+gap} olurdu.`:L`${SL[k]} boncuklarının hepsi dolu: bu pet türünün tavanında.`} Altın boncuklar tavanı da aşar.`}</div>`})();
+  const ceil=(()=>{const k=keyStats(c.sp)[0];if(!k||!c.gn)return'';const gap=Math.max(0,Math.round(STEP*(2*LOCI-baseScore(c,k)))),cur=eff(c)[k];return `<div class="small muted">${gap>0?L`${SL[k]} ${cur}; boncukları dolunca ~${cur+gap} olabilir.`:L`${SL[k]} boncuklarının hepsi dolu: bu pet türünün tavanında.`}</div>`})();
   return `<div class="eyebrow">${L`${sp.name} · ${c.gen}. kuşak${st&&st!=='olgun'&&ctx!=='retired'?' · '+STG[st].toLowerCase():''}`}</div><h2>${c.name} ${sxI(c)}</h2>
-   <div class="chead"><canvas class="hero" data-c="${c.id}"></canvas><div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:7px"><div class="row" style="gap:5px">${roleChips(c.sp)}${own?`<span class="lvp">${L`Sv ${lvOf(c)}`}</span>`:''}${traitChips(c)}${carK(c)&&!isSilver(c)&&c.sil.includes('a')?`<span class="trait gold">${L`Gümüş taşıyıcısı`}</span>`:''}${yadOf(c).length?`<span class="trait gold">${L`${yadOf(c).length} yadigâr`}</span>`:''}</div><div class="small muted">${L`${pzHint(c)} · ${c.trips||0} sefer · ${c.kids||0} yavru`}</div>${sigRow(c)}</div></div>
+   <div class="chead"><canvas class="hero" data-c="${c.id}"></canvas><div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:7px"><div class="row" style="gap:5px">${roleChips(c.sp)}${own?`<span class="lvp">${L`Seviye ${lvOf(c)}`}</span>`:''}${traitChips(c)}${carK(c)&&!isSilver(c)&&c.sil.includes('a')?`<span class="trait gold">${L`Gümüş geni taşıyor`}</span>`:''}${yadOf(c).length?`<span class="trait gold">${L`${yadOf(c).length} yadigâr`}</span>`:''}</div><div class="small muted">${c.trips||c.kids?L`${pzHint(c)} · ${c.trips||0} sefer · ${c.kids||0} yavru`:pzHint(c)}</div>${sigRow(c)}</div></div>
    <div class="seg ctabs" role="tablist">${tabs.map(([k,n])=>`<button class="${cur===k?'on':''}" data-act="ctab" data-k="${k}" role="tab">${n}</button>`).join('')}</div>
    ${pane('deg',`${bars(c,true)}${ceil}${fatTag(c)&&!c.busy?`<div class="small" style="color:var(--saffron)">${L`${fatTag(c)}: seferde değerleri −%${Math.round((1-fatMul(c))*100)}. Yorgunluk ${String(restHalf()/HOUR).replace('.',DECS)} saatte yarıya iner; dinç pet hiç kayıp vermez.`}</div>`:''}${degX}${c.traits.includes('ciliz')?`<p class="small" style="color:var(--rose);margin:0">${L`Cılız: yakın akrabalardan doğdu. Bütün değerleri düşük.`}</p>`:''}`)}
    ${pane('kan',`${beadsHTML(c)}${carLines(c)}${dnHTML(c)}${kanX}`)}
@@ -14882,8 +14889,8 @@ function ledgerSheet(){const cur=S.led||{c:{}},prv=S.ledP,due=upkeepDue(),have=S
    ${pane(cur,'cur')}${prv?pane(prv,'prv'):''}
    <p class="small ${have<due?'down':''}" style="margin:0">${L`Sezon sonunda gider ${fmtN(due)}; kasada ${fmtN(S.akce)}${S.dep?L`, sarrafta ${fmtN(S.dep)}`:''}.${have<due?L(' Yetmezse kalanı veresiye yazılır.'):''}`}</p>
    ${S.debt?`<p class="small down" style="margin:0">${L`Veresiye borcu: ${fmtN(S.debt)} akçe. Her seferin kazancından %${Math.round(DEBT_CUT*100)} kesilir. ${DEBT_EGG}`}</p>`:''}
-   <p class="small muted" style="margin:0">${L`Sigorta: ${S.ins?L`Açık. Hırsızın aldığı akçenin %${Math.round(RAID.insC*100)} kadarını öder. Her sezon sonunda ${fmtN(insPrem())} akçe prim kesilir; baskın beklenmiyorken açık tutmak çoğu zaman kaybettirir.`:L`Yok. Kayıp tamamen senin. Sigorta, hırsızın aldığı akçenin %${Math.round(RAID.insC*100)} kadarını öder; sezonda ${fmtN(insPrem())} akçe, ilk prim hemen ödenir.`}`}</p>
-   <div class="row">${S.debt?`<button class="btn" data-act="debtpay" ${S.akce>0?'':'disabled'}>${L`Borcu öde · ${fmtN(Math.min(S.debt,S.akce))}`}</button>`:''}<button class="btn" data-act="sar">${L`Sarraf${S.dep?` · ${fmtN(S.dep)}`:''}`}</button><button class="btn" data-act="insure">${L`Sigorta: ${S.ins?L('Açık§on'):L('Yok§off')}`}</button></div>`}
+   ${S.debt?`<div class="row">${S.debt?`<button class="btn" data-act="debtpay" ${S.akce>0?'':'disabled'}>${L`Borcu öde · ${fmtN(Math.min(S.debt,S.akce))}`}</button>`:''}</div>`:''}
+   ${(x=>S.season.n<RAID.s0&&!S.ins&&!S.dep&&!S.threat?`<details class="fold"><summary class="small">${L`Kasa güvenliği: sarraf ve sigorta`}</summary>${x}</details>`:x)(`<p class="small muted" style="margin:0">${L`Sigorta: ${S.ins?L`Açık. Hırsızın aldığı akçenin %${Math.round(RAID.insC*100)} kadarını öder. Her sezon sonunda ${fmtN(insPrem())} akçe prim kesilir; baskın beklenmiyorken açık tutmak çoğu zaman kaybettirir.`:L`Yok. Kayıp tamamen senin. Sigorta, hırsızın aldığı akçenin %${Math.round(RAID.insC*100)} kadarını öder; sezonda ${fmtN(insPrem())} akçe, ilk prim hemen ödenir.`}`}</p><div class="row"><button class="btn" data-act="sar">${L`Sarraf${S.dep?` · ${fmtN(S.dep)}`:''}`}</button><button class="btn" data-act="insure">${L`Sigorta: ${S.ins?L('Açık§on'):L('Yok§off')}`}</button></div>`)}`}
 function sarSheet(){const d=S.dep||0,cap=sarCap(),room=Math.max(0,cap-d),in1=Math.min(S.akce,room),inH=Math.min(Math.floor(S.akce/2),room);
   return `<div class="eyebrow">${L`Para`}</div><h2 style="margin:0">${L`Sarraf`}</h2>
    <div class="stg">${stt(fmtN(S.akce),L('kasada'))}${stt(fmtN(d),L('sarrafta'),'up')}${stt(fmtN(cap),L('en çok'))}</div>
@@ -15044,7 +15051,7 @@ function bctxHTML(){const n=BCTX&&BCTX.n;if(!n)return'';let name,sub,main='',hav
 function vTop(){$('#view').scrollTop=0;WTOP=1}
 /* windows: every tab but Han opens as a game window over the han; Han itself is the scene, and its feed opens as the "Şimdi" window */
 function winKey(){return S.tab!=='han'?S.tab:MAPV?(LISTW?'map':''):PLANV?(LISTW?'plan':''):HANW?'han':''}
-function winSub(k){return k==='ahir'?`${owned().length}/${ahirCap()}`:k==='kervan'?L`${S.cvs.filter(cv=>cv.trip).length}/${S.cvs.length} yolda`:k==='yonetim'?L`${S.orders.length}/${rooms()} oda`:k==='carsi'?L`${mk().list.length} ilan`:k==='defter'?L`${Object.keys(S.seen).length} tür`:k==='han'?(()=>{const n=todoItems().ready;return n?L`${n} iş`:''})():k==='map'?L`${S.w?S.w.hans.length:0} han · ${wCities().length} şehir`:k==='plan'?L`${BUILD.filter(bBuilt).length+WING_ORDER.filter(id=>S.wings[id]).length}/${BUILD.length+WING_ORDER.length} yapı`:''}
+function winSub(k){return k==='ahir'?`${owned().length}/${ahirCap()}`:k==='kervan'?L`${S.cvs.filter(cv=>cv.trip).length}/${S.cvs.length} yolda`:k==='yonetim'?L`${S.orders.length}/${rooms()} konuk`:k==='carsi'?L`${mk().list.length} ilan`:k==='defter'?L`${Object.keys(S.seen).length} tür`:k==='han'?(()=>{const n=todoItems().ready;return n?L`${n} iş`:''})():k==='map'?L`${S.w?S.w.hans.length:0} han · ${wCities().length} şehir`:k==='plan'?L`${BUILD.filter(bBuilt).length+WING_ORDER.filter(id=>S.wings[id]).length}/${BUILD.length+WING_ORDER.length} yapı`:''}
 function winHTML(k,b){const sub=winSub(k);return `<div class="gdim" data-act="wclose"></div><div class="gwin" data-w="${k}"><div class="gwt">${TABIC[k]||''}<h2>${TABT[k]||''}</h2>${sub?`<span class="gsub">${sub}</span>`:''}<button class="gx" data-act="wclose" aria-label="${L`Kapat`}">${XSVG}</button></div><div class="gwb" data-k="${k}">${b}</div><div class="gwf"></div></div>`}
 /* a tab's own bottom bar (caravan switcher...) becomes the window's footer */
 function winFoot(v){if(!REALDOM)return;const b=v.querySelector('.gwb'),f=v.querySelector('.gwf');if(!b||!f)return;b.querySelectorAll(':scope>.gobar').forEach(g=>f.appendChild(g))}
@@ -15105,7 +15112,7 @@ function menuSheet(){
   const grp=(t,xs)=>`<div class="mg"><div class="mgh">${t}</div><div class="mgrid">${xs.join('')}</div></div>`;
   return `<div class="eyebrow">${L('Menü')}</div><h2>${L('Nereye gitmek istersin?')}</h2>
   ${grp(L('Hanın'),[tile('simdi','simdi',L('Şimdi'),L('Bugün yapılacaklar')),tile('plan','build',L('Yapılar'),L('Yapı, geliştirme, usta')),tile('deco','deco',L('Süsle'),L`Han süsleri · ${decoBought()}/${DECO_CAP}`),tile('map','map',L('Harita'),L('Şehirler, yollar, rakip hanlar'))])}
-  ${grp(L('Petler'),[tile('ahir','ahir',L('Ahır'),L`${owned().length}/${ahirCap()} pet`),tile('kul','egg',L('Yumurta ve yavru'),S.nest.length?L`${kulUsed()}/${kulSlots()} kuluçka · ${S.nest.length} yavru`:L`${kulUsed()}/${kulSlots()} kuluçka dolu`,{hot:S.eggs.some(e=>eggRdy(e))||S.nest.length>0}),tile('pair','pair',L('Eş seç'),L('Yeni yumurta başlat')),tile('kervan','kervan',L('Kervan'),L`${trips}/${S.cvs.length} kervan yolda`)])}
+  ${grp(L('Petler'),[tile('ahir','ahir',L('Ahır'),L`${owned().length}/${ahirCap()} pet`),tile('kul','egg',L('Kuluçka'),S.nest.length?L`${kulUsed()}/${kulSlots()} kuluçka · ${S.nest.length} yavru`:L`${kulUsed()}/${kulSlots()} kuluçka dolu`,{hot:S.eggs.some(e=>eggRdy(e))||S.nest.length>0}),tile('pair','pair',L('Eş seç'),L('Yeni yumurta başlat')),tile('kervan','kervan',L('Kervan'),L`${trips}/${S.cvs.length} kervan yolda`)])}
   ${grp(L('Ticaret'),[tile('carsi','carsi',L('Pazar'),L('Pet al, sat, ilan ver')),tile('yum','yum',L('Yumurta tezgâhı'),L('Gizemli yumurta al')),tile('yonetim','yonetim',L('İşler'),L('Konuklar, yarış, lonca'))])}
   ${grp(L('Kayıt'),[tile('ledger','coin',L('Sezon hesabı'),L('Gelir ve gider')),tile('defter','defter',L('Defter'),L('Türler ve rekorlar')),tile('ayar','gear',L('Ayarlar'),L('Kayıt, dil, bildirim'))])}`;
 }
