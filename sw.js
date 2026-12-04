@@ -1,7 +1,7 @@
 /* Akkum Hanı service worker: offline start after the first visit.
    Own files: network first (2.5 s), cache as fallback. three.js and Google Fonts: cache first (pinned URLs). Bump V on any release that changes the file list.
    The manifest screenshots (screens/) are left out on purpose: only the browser's install dialog fetches them. */
-const V = 'akkum-sw-12';
+const V = 'akkum-sw-13';
 const SHELL = ['index.html', 'manifest.webmanifest', 'manifest.en.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 /* three.js r187 ships no minified build and splits off three.core.js: both files come minified by jsDelivr, and the importmap
    sends three.module.min.js's own import of three.core.js to three.core.min.js (index.html) */

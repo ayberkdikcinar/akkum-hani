@@ -4,9 +4,9 @@
 <title>Akkum Hanı</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Çölde bir han işlet: pet yetiştir, kervan yolla, hanını süsle. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.">
+<meta name="description" content="Çölde bir han işlet: pet yetiştir, kervan yolla, hanını büyüt. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.">
 <meta property="og:title" content="Akkum Hanı">
-<meta property="og:description" content="Çölde bir han işlet: pet yetiştir, kervan yolla, hanını süsle. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.">
+<meta property="og:description" content="Çölde bir han işlet: pet yetiştir, kervan yolla, hanını büyüt. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.">
 <meta name="theme-color" content="#121a2c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -110,6 +110,7 @@ section{display:flex;flex-direction:column}
 .compat.hyb{color:var(--orchid);border:1px solid var(--orchid)}
 .compat.none{color:var(--dim);border:1px solid var(--line)}
 .role{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:5px;border:1px solid currentColor}
+.role svg{width:1.15em;height:1.15em;margin-right:3px;vertical-align:-.22em;fill:currentColor}
 .r-yuk{color:var(--saffron)} .r-rehber{color:var(--tile)} .r-bekci{color:var(--rose)} .r-sucu{color:var(--sky)} .r-sus{color:var(--orchid)}
 .trait{font-size:13px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(217,154,214,.14);color:var(--orchid)}
 .trait.bad{background:rgba(228,106,94,.14);color:var(--rose)}
@@ -910,8 +911,7 @@ html:not(.desk) .wmk.mini.have .ic,html:not(.desk) .wmk.mini.lock .ic{width:24px
 .ri.r-yuk{color:#d98a0a}.ri.r-rehber{color:#12988a}.ri.r-bekci{color:#d4493c}.ri.r-sucu{color:#2f7cc9}.ri.r-sus{color:#9350c2}
 .ccg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .desk .ccg,#sheet .ccg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.ccg.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.desk .ccg.g3{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+/* round 33: no narrower grid; every pet grid has the same card width (label, number and age need it) */
 .cc.v2{display:flex;gap:0;padding:0 0 8px;overflow:hidden;border-radius:15px;text-align:left}
 .cc.v2 .cp{position:relative;display:block;overflow:hidden;margin-bottom:6px;background:radial-gradient(70% 62% at 50% 44%,rgba(255,255,255,.75),rgba(255,255,255,0) 75%),linear-gradient(180deg,var(--rt),color-mix(in srgb,var(--rt) 72%,var(--rc)));border-bottom:2px solid var(--rc)}
 .cc.v2 .cp canvas{display:block;width:100%;max-width:none;margin:12px 0 10px;background:none;border-radius:0}
@@ -931,8 +931,8 @@ html:not(.desk) .wmk.mini.have .ic,html:not(.desk) .wmk.mini.lock .ic{width:24px
 .cc.v2 .ccv{padding:0 9px;margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
 .cc.v2 .pw{display:flex;align-items:center;gap:4px;font:700 13px/1 var(--fb);color:var(--mute);white-space:nowrap;min-width:0}
 .cc.v2 .pw em{margin:0;font:800 19px/1 var(--fd);color:var(--fg)}
-.cc.v2 .ccv:has(.kid){flex-wrap:wrap;gap:3px 5px}.cc.v2 .pw.kid em{font-size:16px}.cc.v2 .pw.hy{color:var(--orchid);font-weight:800;white-space:normal;line-height:1.15}
-.cc.v2 .cag{font:700 12px/1 var(--fb);color:var(--mute);white-space:nowrap}.cc.v2 .cag.up{color:var(--good)}
+.cc.v2 .ccv:has(.kid){flex-wrap:wrap;gap:3px 5px}.cc.v2 .pw.kid{flex-basis:100%}.cc.v2 .pw.kid em{font-size:16px}.cc.v2 .pw.hy{color:var(--orchid);font-weight:800;white-space:normal;line-height:1.15}
+.cc.v2 .cag{font:700 12px/1 var(--fb);color:var(--mute);white-space:nowrap;margin-left:auto}.cc.v2 .cag.down{color:var(--rose)}.cc.v2 .cag.up{color:var(--good)}
 .cc.v2 .ccc{padding:0 9px}
 .cc.v2 .ccb{display:block;padding:8px 9px 0;margin-top:auto}.cc.v2 .ccb>.btn{width:100%;padding-left:4px;padding-right:4px;white-space:nowrap}
 .cc.v2.busy{opacity:1}.cc.v2.busy .cp canvas{opacity:.55}.cc.v2.busy .cp{filter:saturate(.45)}
@@ -1273,9 +1273,9 @@ body.rhb #hlv{display:none}
 .bdr{position:fixed;z-index:6;pointer-events:auto;left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto;
   border-radius:18px;background:linear-gradient(180deg,#2c3a5e,#1d2740);border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 0 #0b1120,0 10px 24px rgba(0,0,0,.4);padding:8px 0 10px;color:#fff;animation:bdup .22s cubic-bezier(.3,1.2,.5,1)}
 @keyframes bdup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-.bdh{display:flex;align-items:center;gap:8px;padding:0 10px 8px 14px}.bdh b{font:800 19px/1.1 var(--fd);min-width:0}.bdk{font:800 13px var(--fb);color:#ffd257;white-space:nowrap}.bdh .gx{position:static;margin:0 0 0 auto;flex:none;transform:none}
+.bdh{display:flex;align-items:center;gap:8px;padding:0 10px 8px 14px}.bdh b{font:800 19px/1.1 var(--fd);min-width:0}.bdk{font:800 13px var(--fb);color:#ffd257;white-space:nowrap}.bdh .gx{position:relative;top:auto;right:auto;margin:0 0 0 auto;flex:none;transform:none}
 .bdb{flex:none;width:44px;height:44px;margin-left:-8px;border:0;background:none;color:#fff;cursor:pointer;padding:9px}.bdb svg{width:100%;height:100%}
-.bdrow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 10px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}.bdrow::-webkit-scrollbar{display:none}
+.bdrow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 10px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}.bdrow::-webkit-scrollbar{display:none}.hsw{position:relative}.hsb{position:absolute;top:36%;z-index:3;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(90,58,34,.45);background:#fff4dc;color:#3b2414;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7),0 3px 0 rgba(60,36,18,.55),0 5px 8px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s}.hsb svg{width:22px;height:22px}.hsb.l{left:2px}.hsb.r{right:2px}.hsw.atl .hsb.l,.hsw.atr .hsb.r{opacity:1;pointer-events:auto}.hsb:active{transform:translateY(2px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.7),0 1px 0 rgba(60,36,18,.55)}.hsdrag,.hsdrag *{cursor:grabbing!important;user-select:none!important}
 .bcd{position:relative;flex:0 0 142px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px 8px;border-radius:14px;cursor:pointer;color:var(--fg);background:var(--panel);border:1px solid var(--line);text-align:center;height:194px;box-sizing:border-box}
 .bcd canvas{width:126px;height:86px;display:block}.bci{height:86px;display:grid;place-items:center}.bci svg{width:60px;height:60px}
 .bcd b{font:800 15.5px/1.12 var(--fd)}.bce{font:700 12.5px/1.2 var(--fb);color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}.bcd b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
@@ -1289,7 +1289,7 @@ body.rhb #hlv{display:none}
 .bdr.sel{max-width:544px;padding-bottom:14px}.bdr.sel p{margin:0;padding:0 14px 8px;font:600 15px/1.35 var(--fb)}.bdr.sel p.bw{color:#ffd257}.bdr.sel p.bg{color:#a9e07a}.bdr.sel>.btn{margin:0 14px 10px}
 .bda{display:flex;gap:8px;padding:0 14px}.bda .btn{flex:1;min-height:50px;font-size:16px}.bda .btn.pri{flex:2;flex-wrap:wrap;gap:0 8px}.bda .btn small{font:700 13px var(--fb);opacity:.8;margin-left:8px}
 body.planv.home{--stage-h:calc(100dvh - var(--nav-h) - 300px)}
-.desk .bdr{left:var(--sx0);right:12px;bottom:18px;margin:0;max-width:1100px}.desk .bdr.sel{max-width:560px}.desk .bdrow{scrollbar-width:thin}.desk body.planv.home{--stage-h:calc(100dvh - var(--top-b) - 12px)}
+.desk .bdr{left:12px;right:12px;bottom:18px;margin:0;max-width:none}@media (max-height:679px){.desk .bdr{left:var(--sx0)}}.desk .bcd{flex-basis:184px;height:244px;gap:4px;padding:8px 10px 10px;border-radius:16px}.desk .bcd canvas{width:164px;height:112px}.desk .bci{height:112px}.desk .bci svg{width:76px;height:76px}.desk .bcd b{font-size:18px;line-height:1.22}.desk .bce{font-size:14px;line-height:1.36}.desk .bcf{height:42px;font-size:16px;border-radius:12px}.desk .bcf.ok{font-size:18px}.desk .bcf.why{font-size:13px}.desk .bcr_,.desk .bcl{font-size:13px;left:8px;top:8px}.desk .bdrow{gap:10px;padding:4px 12px 6px}.desk .bdh b{font-size:22px}.desk .bdk{font-size:15px}.desk .bdr.sel{max-width:560px}.desk .bdrow{scrollbar-width:thin}.desk body.planv.home{--stage-h:calc(100dvh - var(--top-b) - 12px)}
 html:not(.nopaper) .bcd{background:var(--pp-fibD),var(--pp-card);border-color:var(--pp-cut);--fg:#3b2414;--mute:#6b5136;--good:#3c6b1f;color:#3b2414;box-shadow:0 2px 0 var(--pp-edge)}
 html:not(.nopaper) .bcd.ok{border-color:#c98a1c}
 html:not(.nopaper) .bdr{background:var(--pp-fibL),var(--pp-dye);border-color:rgba(255,255,255,.16)}
@@ -1591,11 +1591,19 @@ const plight = (x, y, z, c, i, d) => { const l = new THREE.PointLight(c, 0, d, 1
 /* ---------- world layout ----------
    The han is a Sultanhanı-style complex: court (front) and covered winter hall (back), 36 m wide.
    Everything the player can build sits on a plot in a tight ring around it, so the whole complex reads as one place. */
-const XO = 18, T = 1.6, ZF = 20, ZC = -8, ZB = -31, WH = 8.6, HH = 10.4, Y0 = .2;
-const XI = XO - T, XA = 11.6, PD = 2.6, KX = 0, KZ = 5.5;
-const KUL = { x: -8.6, z: 14.6 }, NEST = { x: -4.4, z: 11.6 }, WELL = { x: 7.8, z: 14.4 };
+/* round 34 (the owner: "our han is too narrow, the court, the hall, its whole size"): the han is HS times its old size, scaled about the
+   gate's line (z = HZP), so the gate, the avenue, the caravans' line, the square and the roads stay where they were; the han grows back and
+   to the sides. hx / hz map an old point of the han to its new place (the kit han is the old model scaled by the same transform). */
+const HS = 1.5, HZP = 20, hx = x => x * HS, hz = z => HZP + (z - HZP) * HS;
+const XO = 18 * HS, T = 1.6 * HS, ZF = 20, ZC = hz(-8), ZB = hz(-31), WH = 8.6 * HS, HH = 10.4 * HS, Y0 = .2 * HS;
+const XI = XO - T, XA = 11.6 * HS, PD = 2.6 * HS, KX = 0, KZ = hz(5.5);
+const KUL = { x: hx(-8.6), z: hz(14.6) }, NEST = { x: hx(-4.4), z: hz(11.6) }, WELL = { x: hx(7.8), z: hz(14.4) };
 const ZHI0 = ZB + T, ZHI1 = ZC - T, ZHM = (ZB + ZC) / 2;
-const DOOR_C = V3(0, 0, -5.0), DOOR_H = V3(0, 0, -11.4);
+const DOOR_C = V3(0, 0, hz(-5.0)), DOOR_H = V3(0, 0, hz(-11.4));
+/* round 33 (the owner: "on the map and the screens everything sits on top of each other; Bannerlord does this well"): the four trade cities
+   on the han's horizon stand LMF times as far out as before (300-410 m, inside the haze); LMO[id] shifts each city's whole group (sea, boats,
+   crystals, salt, the road's end). The village (koy) stays near, as a town's villages do. Looks only. */
+const LMF = 2, LMC = { kizil: [-80, -128], tuz: [104, -142], kanyon: [-42, -182], cam: [30, -204] }, LMO = Object.fromEntries(Object.entries(LMC).map(([k, [x, z]]) => [k, [x * (LMF - 1), z * (LMF - 1)]]));
 const ROUTE_XZ = {
   koy: [[0, 24], [0, 46], [-16, 52], [-40, 52], [-58, 40], [-70, 20], [-80, 2], [-86, -10]],
   kizil: [[0, 24], [0, 46], [-16, 52], [-40, 52], [-58, 40], [-62, 10], [-66, -30], [-70, -80], [-76, -110]],
@@ -1603,6 +1611,7 @@ const ROUTE_XZ = {
   tuz: [[0, 24], [0, 46], [16, 52], [40, 52], [58, 40], [66, 14], [72, -20], [80, -70], [88, -106]],
   cam: [[0, 24], [0, 46], [16, 52], [40, 52], [58, 40], [64, 10], [58, -40], [46, -110], [34, -182]],
 };
+for (const id in LMO) { const xz = ROUTE_XZ[id], e = xz[xz.length - 1], dE = Math.hypot(e[0], e[1]); ROUTE_XZ[id] = xz.map(([x, z]) => { const w = sm(60, dE, Math.hypot(x, z)); return [x + LMO[id][0] * w, z + LMO[id][1] * w]; }); }
 const farXZ = k => [[0, 24], [0, 46], [16, 52], [40, 52], [58, 40], [64, 10], [58, -40], [42, -100], [12 - (k % 4) * 14, -210 - (k % 3) * 20], [-8 - (k % 4) * 26, -300]];
 const CURVES = {};
 const curveOf = id => {
@@ -1610,7 +1619,7 @@ const curveOf = id => {
   const xz = ROUTE_XZ[id] || (id.startsWith('far') ? farXZ(+id.slice(3)) : null); if (!xz) return null;
   return CURVES[id] = new THREE.CatmullRomCurve3(xz.map(([x, z]) => V3(x, 0, z)), false, 'catmullrom', .35);
 };
-const FLAT = [{ x: 0, z: -5, r: 50 }, { x: 28, z: 56, r: 18 }, { x: 0, z: 40, r: 16 }, { x: -56, z: 68, r: 12 }, { x: -26, z: 66, r: 14 }, { x: -90, z: -16, r: 18 }, { x: -80, z: -122, r: 22 }, { x: 90, z: -118, r: 40 }, { x: -42, z: -208, r: 16 }, { x: 30, z: -196, r: 22 }, { x: 44, z: 64, r: 10 }];
+const FLAT = [{ x: 0, z: -12, r: 66 }, { x: 28, z: 56, r: 18 }, { x: 0, z: 40, r: 16 }, { x: -56, z: 68, r: 12 }, { x: -26, z: 66, r: 14 }, { x: -90, z: -16, r: 18 }, { x: -80 + LMO.kizil[0], z: -122 + LMO.kizil[1], r: 22 }, { x: 90 + LMO.tuz[0], z: -118 + LMO.tuz[1], r: 40 }, { x: -42 + LMO.kanyon[0], z: -208 + LMO.kanyon[1], r: 16 }, { x: 30 + LMO.cam[0], z: -196 + LMO.cam[1], r: 22 }, { x: 44, z: 64, r: 10 }];
 const RG = new Map(), RK = (i, j) => i * 100003 + j;
 ['koy', 'kizil', 'kanyon', 'tuz', 'cam', 'far0', 'far1', 'far2', 'far3'].forEach(id => {
   const c = curveOf(id), Lq = c.getLength(), n = Math.ceil(Lq / 3);
@@ -1858,27 +1867,27 @@ function buildHanLive() {
     const win = new THREE.Mesh(new THREE.BoxGeometry(.14, up ? .9 : .7, up ? 1.0 : .8), M_DARKWIN); win.position.set(-XI + .12, Y0 + (up ? 6.6 : 3.2), z - (up ? .5 : 0));
     const lan = new THREE.Mesh(new THREE.CylinderGeometry(.2, .25, .44, 6), M_DARKWIN); lan.position.set(-XA, Y0 + (up ? 7.4 : 3.95), z); lan.castShadow = true;
     const rug = new THREE.Mesh(new THREE.BoxGeometry(up ? .06 : 1.8, up ? 1.6 : .04, up ? 1.2 : 1.2), CLOTH[i % CLOTH.length]); rug.position.set(up ? -XA - .35 : -13.6, up ? Y0 + 5.6 : Y0 + .02, z); rug.receiveShadow = true;
-    HAN.rooms.push({ win, lan, rug, z, x: -14.6, up }); // data holders only: rebuildRooms() bakes them by state
+    HAN.rooms.push({ win, lan, rug, z, x: hx(-14.6), up }); // data holders only: rebuildRooms() bakes them by state
   }
   // torches on the portal
   [-1, 1].forEach(s => {
-    const x = s * (kitHan ? 7.1 : 6.4), y = kitHan ? 4.7 : Y0 + 4.6, z = kitHan ? 22.88 : ZF + PD + .3;
+    const x = s * hx(kitHan ? 7.1 : 6.4), y = kitHan ? 4.7 * HS : Y0 + 4.6 * HS, z = kitHan ? hz(22.88) : ZF + PD + .3;
     const br = new THREE.Mesh(...artPP('torchBr', [new THREE.BoxGeometry(.16, .8, .16), DARK])); br.position.set(x, y - .35, z);
     const fl = new THREE.Mesh(...artPP('flame', [new THREE.ConeGeometry(.24, .72, 6), M_FLAME])); fl.position.set(x, y + .32, z);
     scene.add(br, fl); HAN.torches.push(fl);
     plight(x, y + .7, z + 1, 0xff9a4a, 34, 28);
   });
   plight(KX, Y0 + 6.0, KZ, 0xffb066, 22, 24);
-  plight(0, Y0 + 3.6, 12, 0xffa24a, 26, 34); plight(-13, Y0 + 3.8, 4, 0xff9a40, 18, 22);
+  plight(0, Y0 + 3.6, hz(12), 0xffa24a, 26, 34 * HS); plight(hx(-13), Y0 + 3.8, hz(4), 0xff9a40, 18, 22 * HS);
   HAN.nestLight = plight(NEST.x, 1.8, NEST.z, 0xffc070, 0, 12);
   // flags
-  (kitHan ? [[-18, 19.5, 15.5 - Y0], [18, 19.5, 15.5 - Y0], [18, -31, 17.5 - Y0], [-18, -31, 29.7 - Y0]] : [[-XO, ZF - .5, WH + 2.45], [XO, ZF - .5, WH + 2.45], [-XO, ZB, HH + 1.9], [XO, ZB, HH + 1.9]]).forEach(([x, z, h], i) => {
+  (kitHan ? [[-18, 19.5, 15.5], [18, 19.5, 15.5], [18, -31, 17.5], [-18, -31, 29.7]].map(([x, z, h]) => [hx(x), hz(z), h * HS - Y0]) : [[-XO, ZF - .5, WH + 2.45], [XO, ZF - .5, WH + 2.45], [-XO, ZB, HH + 1.9], [XO, ZB, HH + 1.9]]).forEach(([x, z, h], i) => {
     const pole = new THREE.Mesh(...artPP('pole', [new THREE.CylinderGeometry(.07, .07, 4, 5), DARK])); pole.position.set(x, Y0 + h + 2, z); scene.add(pole);
     HAN.flags.push(flag(x, Y0 + h + 3.9, z, 2.5, 1.4, i < 2 ? 0xb83a30 : 0x2a6aa8));
   });
-  [-1, 1].forEach(s => HAN.banners.push(kitHan ? flag(s * 7.1, 11.4, 22.75, 1.1, 4.6, 0xa8322a, true) : flag(s * 7.3, Y0 + 11.4, ZF + .14, 1.1, 4.6, 0xa8322a, true)));
+  [-1, 1].forEach(s => HAN.banners.push(kitHan ? flag(s * hx(7.1), 11.4 * HS, hz(22.75), 1.1 * HS, 4.6 * HS, 0xa8322a, true) : flag(s * 7.3, Y0 + 11.4, ZF + .14, 1.1, 4.6, 0xa8322a, true)));
   // wealth: cargo by the gate
-  const pile = [[9.6, 17.0], [10.7, 16.2], [9.4, 15.6], [10.8, 17.6], [11.0, 15.0], [9.0, 16.3], [10.0, 14.9], [8.6, 17.4], [11.0, 16.6], [9.7, 18.0], [8.4, 15.6], [10.4, 18.2]];
+  const pile = [[9.6, 17.0], [10.7, 16.2], [9.4, 15.6], [10.8, 17.6], [11.0, 15.0], [9.0, 16.3], [10.0, 14.9], [8.6, 17.4], [11.0, 16.6], [9.7, 18.0], [8.4, 15.6], [10.4, 18.2]].map(([x, z]) => [hx(x), hz(z)]);
   pile.forEach(([x, z], i) => {
     const crate = i % 3 === 2;
     const m = crate ? new THREE.Mesh(...artPP('crate', [new THREE.BoxGeometry(1.0, .9, 1.0), WOOD])) : new THREE.Mesh(...artPP('sack' + [4, 2, 0, 5][i % 4], [new THREE.SphereGeometry(.55, 7, 5), CLOTH[[4, 2, 0, 5][i % 4]]]));
@@ -1886,15 +1895,15 @@ function buildHanLive() {
   });
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * TAU + .3, m = new THREE.Mesh(...artPP('egg', [new THREE.SphereGeometry(.36, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf2e3c2, emissive: 0xffaa44, emissiveIntensity: 0, roughness: .5 })]));
-    m.scale.y = 1.3; m.position.set(NEST.x + Math.cos(a) * 1.2, Y0 + .78, NEST.z + Math.sin(a) * 1.2); m.castShadow = true; m.visible = false; scene.add(m); HAN.eggs.push(m);
+    m.scale.y = 1.3; m.position.set(NEST.x + Math.cos(a) * 1.2 * HS, Y0 + .78, NEST.z + Math.sin(a) * 1.2 * HS); m.castShadow = true; m.visible = false; scene.add(m); HAN.eggs.push(m);
   }
   HAN.bunting = bunting(); HAN.bunting.visible = false;
   if (!(HAN.warBanners = artPaperWar())) { const k = new Bake(); [-1, 1].forEach(s => [13, 4, -3].forEach(z => k.box(.08, 3.2, 1.3, CLOTH[0], s * (XO + .08), Y0 + 2.2, z))); [-8, 8].forEach(x => k.box(1.3, 3.2, .08, CLOTH[0], x, Y0 + 2.4, ZF + .1)); HAN.warBanners = k.done(scene, false); HAN.warBanners.visible = false; }
-  (kitHan ? [[-17.75, 9.6, 10], [17.75, 9.6, 10], [-17.75, 9.6, -2], [17.75, 9.6, -2], [-8, 11.4, -30.55], [8, 11.4, -30.55]] : [[-XO + .2, WH + .8, 10], [XO - .2, WH + .8, 10], [-XO + .2, WH + .8, -2], [XO - .2, WH + .8, -2], [-8, HH + 1.0, ZB + .5], [8, HH + 1.0, ZB + .5]]).forEach(([x, y, z]) => {
+  (kitHan ? [[-17.75, 9.6, 10], [17.75, 9.6, 10], [-17.75, 9.6, -2], [17.75, 9.6, -2], [-8, 11.4, -30.55], [8, 11.4, -30.55]].map(([x, y, z]) => [hx(x), y * HS, hz(z)]) : [[-XO + .2, WH + .8, 10], [XO - .2, WH + .8, 10], [-XO + .2, WH + .8, -2], [XO - .2, WH + .8, -2], [-8, HH + 1.0, ZB + .5], [8, HH + 1.0, ZB + .5]]).forEach(([x, y, z]) => {
     const fl = new THREE.Mesh(...artPP('flame', [new THREE.ConeGeometry(.24, .7, 6), M_FLAME])); fl.position.set(x, y, z); fl.visible = false; scene.add(fl); HAN.extra.push(fl);
   });
   if (!artPaperGreen()) { const k = new Bake(), r = srand(77), G1 = mat(pp(0x6f9a3c, 0x6f7d36)), G2 = mat(pp(0x8fae46, 0x8f9a4a)), FL = [mat(pp(0xe0a43a, 0xe0b04a)), mat(pp(0xd9725a, 0xd9617a)), mat(pp(0xf3ede2, 0xf4e7c8))];
-    [[-56, 68, 18], [-28, 26, 9], [28, 26, 9], [-26, -40, 10], [14, 40, 9], [-70, 40, 10], [46, 14, 9], [-8, 34, 6]].forEach(([cx, cz, rad]) => { for (let i = 0; i < 18; i++) { const a = r() * TAU, d = rad * Math.sqrt(r()), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(x) < 21 && z > -33 && z < 24) continue; if (roadDist(x, z) < 2.8) continue; const y = groundH(x, z); k.geo(new THREE.IcosahedronGeometry(.55 + r() * .5, 0), r() < .5 ? G1 : G2, M4(x, y + .25, z, 0, r() * 3, 0, 1, .7, 1)); if (r() < .35) k.sph(.15, 4, FL[Math.floor(r() * 3)], x + .2, y + .8, z + .1); } });
+    [[-56, 68, 18], [-28, 26, 9], [28, 26, 9], [-26, -40, 10], [14, 40, 9], [-70, 40, 10], [46, 14, 9], [-8, 34, 6]].forEach(([cx, cz, rad]) => { for (let i = 0; i < 18; i++) { const a = r() * TAU, d = rad * Math.sqrt(r()), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(x) < XO + 3 && z > ZB - 2 && z < 24) continue; if (roadDist(x, z) < 2.8) continue; const y = groundH(x, z); k.geo(new THREE.IcosahedronGeometry(.55 + r() * .5, 0), r() < .5 ? G1 : G2, M4(x, y + .25, z, 0, r() * 3, 0, 1, .7, 1)); if (r() < .35) k.sph(.15, 4, FL[Math.floor(r() * 3)], x + .2, y + .8, z + .1); } });
     HAN.green = k.done(scene); HAN.green.visible = false; }
 }
 const FLAGS = [];
@@ -2035,7 +2044,7 @@ function makeBld(key, spec, title) {
   const ghost = new THREE.Group(), gm = new THREE.Mesh(all, GHOST), gl = new THREE.LineSegments(new THREE.EdgesGeometry(all, 28), GLINE);
   gm.renderOrder = 3; gl.renderOrder = 4; ghost.add(gm, gl); ghost.visible = false; scene.add(ghost);
   // the site: a levelled pad with stakes and rope, and scaffolding when it is next
-  const s = new Bake(), pw = w + 2.4, pd = d + 2.4, y0 = key === 'Kubbeli avlu' ? Y0 + 8.62 : 0;
+  const s = new Bake(), pw = w + 2.4, pd = d + 2.4, y0 = key === 'Kubbeli avlu' ? Y0 + 8.62 * HS : 0;
   if (key !== 'Kubbeli avlu') s.box(pw, .06, pd, ST.pad, cx, .02, cz);
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => s.box(.14, 1.1, .14, WOOD, cx + sx * pw / 2, y0, cz + sz * pd / 2));
   [[0, -1, pw, .05], [0, 1, pw, .05], [-1, 0, .05, pd], [1, 0, .05, pd]].forEach(([sx, sz, ww, dd]) => s.box(ww, .05, dd, mat(0xd94a3a), cx + sx * pw / 2, y0 + .95, cz + sz * pd / 2));
@@ -2107,7 +2116,7 @@ const ART_SP = {
   /* phase 2: the rest of the day-one set, the first-road species and the hybrids they make */
   kayabo: { k: .72, pat: [6, 7, .62], dimF: .7, pack: 's' },
   zirh: { k: .8, pat: [6, 7, .62], dimF: .7, pack: 's' },
-  yelken: { k: .7, pat: [7, 9, .66], dimF: .6, pack: [-.1, .78, .32, .6, 0, 0], st: [1, 1, 1] },
+  yelken: { k: .7, pat: [7, 9, .66], dimF: .6, pack: [-.1, .98, .46, .6, 0, 0], st: [1, 1, 1] },
   sukok: { k: .8, pat: [6, 8, .68], dimF: .78, pack: [-.05, 1.24, .5, .9, 1, 1] },
   tulum: { k: .8, pat: [5.5, 7, .44], dimF: .6, pack: [-.1, 1.3, .44, .85, 0, 0] },
   kumkurt: { k: .78, pat: [6, 8, .62], dimF: .78, pack: [-.05, 1.38, .36, .8, 1, 1] },
@@ -2117,10 +2126,10 @@ const ART_SP = {
   /* phase 3: the Kanyon and Cam roads, the light animals of the first roads, the first far ring's wolf, and their hybrids */
   bulutdev: { k: .78, pat: [4.5, 6, .8], dimF: .8, pack: [-.1, 1.62, .62, 1, 0, 1] },
   gokbahce: { k: .74, pat: [5, 6.5, .7], dimF: .8, pack: 's' },
-  kumbal: { k: .92, pat: [4.5, 5.5, .7], dimF: .7, pack: [.1, 1.26, .62, 1.05, 1, 1] },
+  kumbal: { k: .92, pat: [4.5, 5.5, .7], dimF: .7, pack: [.1, 1.34, .7, 1.05, 1, 1] },
   vaha: { k: .8, pat: [5, 6.5, .7], dimF: .7, pack: 's' },
   camkan: { k: .56, pat: [9, 11, .66], dimF: .7, pack: 's' },
-  nurgeyik: { k: .66, pat: [8, 10, .66], dimF: .66, pack: [-.3, 1.8, .28, .75, 0, 1] },
+  nurgeyik: { k: .66, pat: [8, 10, .66], dimF: .66, pack: [-.25, 1.6, .36, .8, 0, 1] },
   bahcekap: { k: .8, pat: [5, 6.5, .7], dimF: .7, pack: 's' },
   seherkedi: { k: .76, pat: [7, 9, .58], dimF: .74, pack: [-.05, 1.38, .36, .8, 1, 1] },
   akkurt: { k: .86, pat: [5, 7, .78], dimF: .78, pack: 's' },
@@ -2136,38 +2145,38 @@ const ART_SP = {
   elmasdev: { k: .9, pat: [5, 6.5, .8], dimF: .8, pack: 's' },
   firtinadev: { k: .82, pat: [5, 6.5, .78], dimF: .8, pack: 's' },
   yildizb: { k: .74, pat: [5, 6, 2], dimF: .7, pack: 's' },
-  yildizgezen: { k: .72, pat: [7, 9, 2], dimF: .7, pack: 's' },
+  yildizgezen: { k: .84, pat: [7, 9, 2], dimF: .7, pack: 's' },
   safakkus: { k: .84, pat: [7, 9, .66], dimF: .7, pack: 's' },
   ipekgu: { k: .56, pat: [6, 8, .66], dimF: .6, pack: 's' },
-  firtinakus: { k: .8, pat: [9, 11, .7], dimF: .6, pack: [0, 1.2, .26, .5, 0, 0] },
+  firtinakus: { k: .8, pat: [9, 11, .7], dimF: .6, pack: [0, 1.2, .4, .5, 0, 0] },
   sazdev: { k: .9, pat: [5.5, 7, .66], dimF: .6, pack: 's' },
   demirdev: { k: .86, pat: [5.5, 7, .62], dimF: .6, pack: [-.36, 1.5, .42, .9, 0, 0] },
   kulkanat: { k: .8, pat: [6, 8, .6], dimF: .8, pack: 's' },
   korbekci: { k: .8, pat: [6, 8, .6], dimF: .8, pack: 's' },
   ayazavci: { k: .92, pat: [6, 8, .74], dimF: .7, pack: 's' },
-  ruzgartay: { k: .66, pat: [8, 10, .66], dimF: .7, pack: [-.05, 2.12, .3, .7, 0, 1] },
+  ruzgartay: { k: .66, pat: [8, 10, .66], dimF: .7, pack: [-.08, 1.8, .32, .75, 0, 1] },
   firtinakos: { k: .72, pat: [8, 10, .66], dimF: .7, pack: 's' },
-  aycey: { k: .62, pat: [8, 10, .68], dimF: .7, pack: [-.2, 1.5, .27, .7, 0, 1] },
+  aycey: { k: .62, pat: [8, 10, .68], dimF: .7, pack: [-.3, 1.37, .27, .7, 0, 1] },
   korsemender: { k: .8, pat: [6, 8, .7], dimF: .7, pack: 's' },
   vahaanasi: { k: .9, pat: [5, 6.5, .7], dimF: .7, pack: 's' },
-  orsboga: { k: .9, pat: [5.5, 7, 2], dimF: .7, pack: [-.72, 1.7, .5, .9, 0, 1] },
+  orsboga: { k: .9, pat: [5.5, 7, 2], dimF: .7, pack: [-.78, 1.44, .48, .9, 0, 1] },
   derinlev: { k: .94, pat: [5, 6.5, .58], dimF: .7, pack: 's' },
   /* round 8: sixteen new species by the second art lead (art/new-species.json, built by art/src/build_new.py) */
-  nobetci: { k: 0.7, pat: [6.5, 8, 0.56, 1], dimF: 0.72, pack: [-0.05, 1.0, 0.36, 0.6, 0, 0] },
-  zipar: { k: 0.78, pat: [7, 9, 0.66], dimF: 0.6, pack: [-0.2, 0.86, 0.3, 0.6, 0, 0] },
+  nobetci: { k: 0.7, pat: [6.5, 8, 0.56, 1], dimF: 0.72, pack: [-.05, 1.0, .38, .6, 0, 0] },
+  zipar: { k: 0.78, pat: [7, 9, 0.66], dimF: 0.6, pack: [-.2, .97, .36, .6, 0, 0] },
   tasgolem: { k: 0.82, pat: [4.5, 6, 2], dimF: 0.6, pack: [0.04, 2.02, 0.5, 1.0, 1, 0] },
-  atesbocek: { k: 0.62, pat: [9, 11, 0.55], dimF: 0.5, pack: [0.1, 1.06, 0.3, 0.5, 0, 0] },
-  kumserit: { k: 0.76, pat: [8, 10, 0.66], dimF: 0.7, pack: [-0.55, 0.56, 0.26, 0.5, 0, 0] },
+  atesbocek: { k: 0.62, pat: [9, 11, 0.55], dimF: 0.5, pack: [.1, 1.11, .31, .5, 0, 0] },
+  kumserit: { k: 0.76, pat: [8, 10, 0.66], dimF: 0.7, pack: [-.55, .64, .27, .5, 0, 0] },
   denizanasi: { k: 0.7, pat: [5.5, 7, 0.58], dimF: 0.6, pack: [0, 1.2, 0.6, 0.7, 0, 0] },
-  kerpen: { k: 0.74, pat: [5, 7.5, 0.52], dimF: 0.7, pack: [-0.1, 0.8, 0.7, 0.8, 0, 0] },
-  kaktun: { k: 0.72, pat: [6, 8, 2], dimF: 0.7, pack: [0, 0.9, 0.56, 0.7, 0, 0] },
+  kerpen: { k: 0.74, pat: [5, 7.5, 0.52], dimF: 0.7, pack: [-.1, .89, .7, .8, 0, 0] },
+  kaktun: { k: 0.72, pat: [6, 8, 2], dimF: 0.7, pack: [0, .9, .62, .7, 0, 0] },
   salyangoz: { k: 0.8, pat: [5.2, 6.5, 0.66], dimF: 0.6, pack: [-0.3, 0.9, 0.6, 1.0, 0, 0] },
-  kurbag: { k: 0.82, pat: [6, 8, 0.66], dimF: 0.7, pack: [-0.2, 0.8, 0.54, 0.75, 0, 0] },
-  halray: { k: 0.82, pat: [5, 6.5, 0.7], dimF: 0.7, pack: [-0.22, 0.98, 0.44, 0.8, 1, 0] },
-  fenerbekci: { k: 0.6, pat: [6.5, 8, 0.56, 1], dimF: 0.75, pack: [-0.05, 1.0, 0.36, 0.6, 0, 0] },
-  sicrar: { k: 0.76, pat: [7, 9, 0.66], dimF: 0.75, pack: [-0.2, 0.8, 0.44, 0.6, 0, 0] },
+  kurbag: { k: 0.82, pat: [6, 8, 0.66], dimF: 0.7, pack: [-.2, .95, .54, .75, 0, 0] },
+  halray: { k: 0.82, pat: [5, 6.5, 0.7], dimF: 0.7, pack: [-.22, 1.03, .44, .8, 1, 0] },
+  fenerbekci: { k: 0.6, pat: [6.5, 8, 0.56, 1], dimF: 0.75, pack: [-.05, 1.0, .39, .6, 0, 0] },
+  sicrar: { k: 0.76, pat: [7, 9, 0.66], dimF: 0.75, pack: [-.2, .87, .47, .6, 0, 0] },
   bulutsalyangoz: { k: 0.78, pat: [5, 6.5, 0.8], dimF: 0.6, pack: [-0.16, 1.1, 0.64, 0.85, 0, 0] },
-  cicekkurba: { k: 0.8, pat: [6, 8, 0.68], dimF: 0.7, pack: [-0.2, 0.8, 0.54, 0.75, 0, 0] },
+  cicekkurba: { k: 0.8, pat: [6, 8, 0.68], dimF: 0.7, pack: [-.2, .91, .54, .75, 0, 0] },
   gokdeniz: { k: 0.9, pat: [5.5, 7, 0.8], dimF: 0.7, pack: [0, 1.2, 0.78, 0.7, 0, 0] },
 };
 const ART = { fr: new Map(), glb: new Map(), lib: null, SU: null, pk: null, pkG: new Map(), want: new Map(), spr: new Map(), rig: new Map(), demo: [], tm: {} };
@@ -2221,7 +2230,30 @@ const ART_OLV = `attribute vec2 aMk; attribute vec2 aMk2; varying vec3 vMk; vary
    silver, seed) ride in two uniforms that the mesh writes just before it is drawn, like gaitMat. `out` = sRGB output for the
    card render target, which three.js leaves linear. uOl = cut edge: width in world units, at least x and at most y pixels, the
    target's height in pixels (written per draw). */
+/* round 35, style B (the owner chose the han kit's low-poly diorama look for the pets): no cut edge, no light bands, no fibre on the
+   pet itself; the pet takes the kit's own card light (paperShader: wrap, the shadow toward the leak colour, flat facets, contact
+   darkening) so it sits in the same world as the han. `?paperpet` shows the paper pets of rounds 7-34. */
+const PET_TOY = !/[?&]paperpet/.test(location.search);
+function artMatToy(o, out) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0, ...o }); m.userData.noPaper = 1;
+  const u = m.userData.au = { a: { value: new THREE.Vector4() }, b: { value: new THREE.Vector4(6, 8, .6, 0) }, ol: { value: new THREE.Vector4() } };
+  m.onBeforeCompile = sh => {
+    if (PAPER.on) paperShader(sh);
+    sh.uniforms.uA = u.a; sh.uniforms.uB = u.b; sh.uniforms.uOl = u.ol; sh.uniforms.uFib = { value: ART_FIB }; sh.uniforms.uInk = { value: new THREE.Color(0x2a1810) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + ART_OLV)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk = vec3(aMk, aMk2.x); vRs = position; vPf = vec2(0.);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + ART_GLSL)
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = artCol(diffuseColor.rgb);')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb * vMk.z * .5;      // crystals, orbs, wings: a soft inner light`);
+    if (out) sh.fragmentShader = sh.fragmentShader.replace('#include <colorspace_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb * 12.92, 1.055 * pow(max(gl_FragColor.rgb, vec3(0.)), vec3(1. / 2.4)) - .055, step(vec3(.0031308), gl_FragColor.rgb));');
+  };
+  m.customProgramCacheKey = () => 'artt' + (out ? 1 : 0) + (PAPER.on ? 1 : 0);
+  m.userData.o = o;
+  return m;
+}
 function artMat(o, out) {
+  if (PET_TOY) return artMatToy(o, out);
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...o });
   const u = m.userData.au = { a: { value: new THREE.Vector4() }, b: { value: new THREE.Vector4(6, 8, .6, 0) }, ol: { value: out ? new THREE.Vector4(0, 2.6, 2.6, 330) : new THREE.Vector4(.034, 1.6, 3.6, 800) } };
   m.onBeforeCompile = sh => {
@@ -2300,7 +2332,7 @@ function artPaperGeo(ge) {
   for (let i = 0; i < n; i++) { const r = FQ(vid[i]); if (!open.has(r)) continue; tot.set(r, (tot.get(r) || 0) + 1); if (kv.get(Math.round(pos[i * 3] * 2e3) + ',' + Math.round(pos[i * 3 + 1] * 2e3) + ',' + Math.round(pos[i * 3 + 2] * 2e3)).some(j => nrm[i * 3] * nrm[j * 3] + nrm[i * 3 + 1] * nrm[j * 3 + 1] + nrm[i * 3 + 2] * nrm[j * 3 + 2] < -.3)) tw.set(r, (tw.get(r) || 0) + 1); }
   let h = m, sheet = 0;
   for (let t = 0; t < m; t += 3) { const a = tri(t), b = tri(t + 1), c = tri(t + 2); ix[t] = a; ix[t + 1] = b; ix[t + 2] = c; const r = FQ(vid[a]);
-    if (open.has(r) && (tw.get(r) || 0) < tot.get(r) * .3) { sheet++; continue; } ix[h] = a + n; ix[h + 1] = c + n; ix[h + 2] = b + n; h += 3; }
+    if (PET_TOY || open.has(r) && (tw.get(r) || 0) < tot.get(r) * .3) { sheet++; continue; } ix[h] = a + n; ix[h + 1] = c + n; ix[h + 2] = b + n; h += 3; }
   out.setIndex(new THREE.BufferAttribute(ix.slice(0, h), 1)); out.userData.n = m; out.userData.kc = kc; out.userData.sheet = sheet;
   return out;
 }
@@ -2899,7 +2931,7 @@ function artRoadside() {
   });
   /* the sea of the salt coast was one 420 x 160 m sheet at y = .3, and the dunes dip under that far inland: flat teal patches showed along the
      northern roads. It is now a round bay off the salt city only. */
-  if (HAN.sea && !HAN.sea.userData.pp4) { HAN.sea.geometry.dispose(); HAN.sea.geometry = new THREE.CircleGeometry(95, 36); HAN.sea.position.set(158, .3, -250); }
+  if (HAN.sea && !HAN.sea.userData.pp4) { HAN.sea.geometry.dispose(); HAN.sea.geometry = new THREE.CircleGeometry(95, 36); HAN.sea.position.set(158 + LMO.tuz[0], .3, -250 + LMO.tuz[1]); }
   if (!G.length) return;
   const m = new THREE.Mesh(mergeGeos(G), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: FLATSH })); m.receiveShadow = true; m.castShadow = false; scene.add(m); ART.road = m;
 }
@@ -2996,7 +3028,9 @@ const ART_EV = { born: {}, ask: {} };
 function artEvOk(i) {
   const S_ = gs(), cv = S_ && S_.cvs[i], ev = cv && cv.trip && cv.trip.ev; if (!ev) return true;
   const key = i + ':' + ev.id + ':' + ev.at, nw = performance.now(); if (!ART_EV.ask[key]) ART_EV.ask[key] = nw;
-  if (!evKind(ev.id) || document.hidden) return true;
+  /* the module waits for the kits (await hvReady()) before evKind is defined; a road decision at load must not throw in tick() meanwhile */
+  let kd = null; try { kd = evKind(ev.id); } catch (e) { return true; }
+  if (!kd || document.hidden) return true;
   const b = ART_EV.born[i]; if (b && b.key === ev.id + ':' + ev.at) return nw - b.t >= 1200;
   return nw - ART_EV.ask[key] > 3000;
 }
@@ -3398,7 +3432,7 @@ async function artSprite(c, G, cf, sl) {
   const bg = x.createRadialGradient(gx, gy - H * .22, 8, gx, gy - H * .22, W * .5); bg.addColorStop(0, 'rgba(170,190,255,.26)'); bg.addColorStop(1, 'rgba(170,190,255,0)'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(8,6,20,.34)'; x.beginPath(); x.ellipse(gx, Math.min(H - 10, gy + 2), gw, 10, 0, 0, TAU); x.fill();
   if (lk.glow) { x.save(); x.shadowColor = 'rgba(255,214,120,.95)'; x.shadowBlur = 26; x.drawImage(sil, 0, 0); x.restore(); }
-  for (let i = 0; i < 12; i++) x.drawImage(sil, Math.cos(i / 12 * TAU) * 3.6, Math.sin(i / 12 * TAU) * 3.6);
+  if (!PET_TOY) for (let i = 0; i < 12; i++) x.drawImage(sil, Math.cos(i / 12 * TAU) * 3.6, Math.sin(i / 12 * TAU) * 3.6);     // style B: no ink outline
   x.drawImage(raw, 0, 0); out.fx = gx; out.fy = gy - H * .26;   // where the animal is, for a closer crop
   return out;
 }
@@ -4322,7 +4356,7 @@ function phWing(b, s) {             // Doğu / Batı kanadı: an outer wall with
 const ART_PB = {
   'Doğu kanadı': b => phWing(b, 1),
   'Batı kanadı': b => phWing(b, -1),
-  'Kubbeli avlu': b => [-1, 1].forEach(s => [14.6, 6.6, -1.4].forEach(z => { const x = s * 13.9; b.prism('p', phNgon(8, 1.3, x, z, Math.PI / 8), Y0 + 8.7, 2.3, 'stoneL', { cl: 'lid' }); b.prism('p', phNgon(8, 1.36, x, z, Math.PI / 8), Y0 + 10.66, .36, 'tile', { cl: 'lid' }); [1, -1].forEach(q => phWin(b, x, Y0 + 10.05, z + q * 1.2, 0, q, .34, .5)); b.dome(x, Y0 + 11.0, z, 3.0, 2.35, 'domeL'); })),
+  'Kubbeli avlu': b => [-1, 1].forEach(s => [14.6, 6.6, -1.4].forEach(z0 => { const x = s * hx(13.9), z = hz(z0), y = Y0 + 8.7 * HS - 8.7; b.prism('p', phNgon(8, 1.3, x, z, Math.PI / 8), y + 8.7, 2.3, 'stoneL', { cl: 'lid' }); b.prism('p', phNgon(8, 1.36, x, z, Math.PI / 8), y + 10.66, .36, 'tile', { cl: 'lid' }); [1, -1].forEach(q => phWin(b, x, y + 10.05, z + q * 1.2, 0, q, .34, .5)); b.dome(x, y + 11.0, z, 3.0, 2.35, 'domeL'); })),      // round 34: on the larger han's gallery ridges
   'Lonca odası': b => {      // the guild hall: two domes, a columned porch under a hipped roof, the guild seal, banners down the sides
     const x = -26, z = 34; phHallBox(b, x, z, 11, 7, 6.2, { merl: .9 });
     [-28.75, -23.25].forEach(dx => phDomeOn(b, dx, 6.3, z, 1.9, { cell: 'domeT' }));
@@ -4539,7 +4573,7 @@ const ART_BB = {
 };
 function artBldBox(key, spec, all) {
   if (!PAPER.on || !ART_PB[key]) return all.boundingBox;
-  const q = ART_BB[key]; if (q) return new THREE.Box3(V3(q[0], 0, q[1]), V3(q[2], q[4], q[3]));
+  const q = ART_BB[key]; if (q) { const bx = new THREE.Box3(V3(q[0], 0, q[1]), V3(q[2], q[4], q[3])); return key === 'Kubbeli avlu' || key === 'Doğu kanadı' || key === 'Batı kanadı' ? bx.applyMatrix4(hvBldM(key)) : bx; }
   const t0 = performance.now(), o = new Bake(), bx = new THREE.Box3(); artBldOld(key, spec, o);
   for (const gs_ of o.m.values()) for (const g of gs_) { g.computeBoundingBox(); bx.union(g.boundingBox); g.dispose(); }
   PH.tBox = (PH.tBox || 0) + performance.now() - t0; return bx;
@@ -4743,7 +4777,7 @@ function artPaperGreen() {
   if (!PAPER.on) return false; if (hvOn()) return true; phMats3c();
   const r = srand(77), b = new PhB();
   [[-56, 68, 18], [-28, 26, 9], [28, 26, 9], [-26, -40, 10], [14, 40, 9], [-70, 40, 10], [46, 14, 9], [-8, 34, 6]].forEach(([cx, cz, rad]) => { for (let i = 0; i < 18; i++) {
-    const a = r() * TAU, d = rad * Math.sqrt(r()), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(x) < 21 && z > -33 && z < 24) continue; if (roadDist(x, z) < 2.8) continue;
+    const a = r() * TAU, d = rad * Math.sqrt(r()), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(x) < XO + 3 && z > ZB - 2 && z < 24) continue; if (roadDist(x, z) < 2.8) continue;
     const y = groundH(x, z), s_ = .55 + r() * .5, g2 = r() < .5, rot = r() * 3, fl = r() < .35, fc = fl ? Math.floor(r() * 3) : 0;
     phRosette(b, x, y, z, s_ * 2.3, s_ * 1.5, { bucket: 'f', rot, n: 5, inner: 2, cell: fl ? (fc === 1 ? 'leafB' : 'leafY') : (g2 ? 'leafL' : 'leaf') }); } });
   const g = new THREE.Group(); g.name = 'phGreen'; phDone(b, g, 'phGreen'); scene.add(g); HAN.green = g; g.visible = false; return true;
@@ -4766,7 +4800,7 @@ function artPaperRoadside() {
       b.put(L, M4(x, y, z, 0, ry, 0, sc));
     }
   });
-  if (HAN.sea && !HAN.sea.userData.pp4) { HAN.sea.geometry.dispose(); HAN.sea.geometry = new THREE.CircleGeometry(95, 36); HAN.sea.position.set(158, .3, -250); }
+  if (HAN.sea && !HAN.sea.userData.pp4) { HAN.sea.geometry.dispose(); HAN.sea.geometry = new THREE.CircleGeometry(95, 36); HAN.sea.position.set(158 + LMO.tuz[0], .3, -250 + LMO.tuz[1]); }
   const g = new THREE.Group(); g.name = 'phRoad'; const ms = phDone(b, g, 'phRoad'); if (ms.p) { ms.p.castShadow = false; ART.road = ms.p; } scene.add(g); return true;
 }
 /* ===== round 7, phase 4 of the papercraft move: the rest of the 3D world in the same paper language, on the one atlas (phDefs4 adds
@@ -4951,7 +4985,7 @@ function artPaperLand() {
     const blades = new THREE.Group(), bm = new THREE.Mesh(phGeo(sb.B('p')), PH.mat); bm.name = 'phMill'; blades.add(bm); blades.position.set(mx + 2.1, 6.2, mz); blades.rotation.y = Math.PI / 2; scene.add(blades); MILLS.push(bm);
     LANDMARKS.koy = V3(cx, 5, cz); }
   // Rubara: pillars of red strata with a broken crest, mud houses under teal domes
-  { const b = new PhB(), cx = -80, cz = -122, r = srand(9);
+  { const b = new PhB(), cx = -80 + LMO.kizil[0], cz = -122 + LMO.kizil[1], r = srand(9);
     for (let i = 0; i < 14; i++) { const a = r() * TAU, d = 8 + r() * 26, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d - 10, h = 6 + r() * 18, rr = 2 + r() * 4, y = groundH(x, z) - .5, rot = r();
       b.tone = .9 + (i % 3) * .06; b.prism('p', phNgon(6, rr, x, z, rot), y, h, 'rockR', { top: .8, cl: false });
       b.prism('p', phNgon(6, rr * .86, x, z, rot + .25), y + h, .8, 'rockR', { cl: false, top: .92 }); b.pyr('p', phNgon(6, rr * .8, x, z, rot + .25), y + h + .8, rr * .22, 'rockR'); }
@@ -4959,13 +4993,13 @@ function artPaperLand() {
     for (let i = 0; i < 6; i++) { const L_ = new PhB(); phHouse(L_, 3.2, 2.8, 3.2, 'mud', 'lid', { ov: .14, lh: .14 }); L_.prism('p', phNgon(8, 1.32, 0, 0, Math.PI / 8), 2.94, .34, 'stoneL', { cl: 'lid' }); phGore(L_, 'p', 0, 3.28, 0, 1.4, 'tileF', { segs: 8, rings: 3, rot: Math.PI / 8 }); b.put(L_, M4(cx + 4 + i * 4.2, 0, cz + 16 + (i % 2) * 4)); }
     add(b, 'phKizil'); LANDMARKS.kizil = V3(cx, 10, cz + 10); }
   // the salt flat: a torn white crust with salt cones, white houses under lapis roofs; the bay, its foam, four boats that rock (SWAY)
-  { const b = new PhB(), cx = 92, cz = -120, sx = cx - 6, sz = cz + 14;
+  { const b = new PhB(), cx = 92 + LMO.tuz[0], cz = -120 + LMO.tuz[1], sx = cx - 6, sz = cz + 14;
     phFloor(b, 'p', .1, phTornRing(sx, sz, 32, 48, .06, 31, .02), [], 'salt');
     const r = srand(13); for (let i = 0; i < 22; i++) { const a = r() * TAU, d = r() * 28, rad = .8 + r() * 1.2, h = 1 + r() * 1.6; b.pyr('p', phNgon(5, rad, sx + Math.cos(a) * d, sz + Math.sin(a) * d, i), .1, h, 'salt'); }
     for (let i = 0; i < 8; i++) { const L_ = new PhB(); phHouse(L_, 3.6, 3 + (i % 3), 3.6, 'plaster', 'lapisF', { ov: .24, lh: .3 }); b.put(L_, M4(cx + 10 + (i % 4) * 4.6, 0, cz - 30 - Math.floor(i / 4) * 5)); }
     add(b, 'phTuz');
-    const sb = new PhB(), sea = phTornRing(158, -250, 95, 72, .018, 33, .012);
-    phFloor(sb, 'p', .3, sea, [], 'sea'); phFloor(sb, 'p', .27, phTornRing(158, -250, 98.5, 72, .03, 34, .012), [sea.slice().reverse()], 'salt');
+    const sb = new PhB(), sea = phTornRing(158 + LMO.tuz[0], -250 + LMO.tuz[1], 95, 72, .018, 33, .012);
+    phFloor(sb, 'p', .3, sea, [], 'sea'); phFloor(sb, 'p', .27, phTornRing(158 + LMO.tuz[0], -250 + LMO.tuz[1], 98.5, 72, .03, 34, .012), [sea.slice().reverse()], 'salt');
     const sm_ = new THREE.Mesh(phGeo(sb.B('p')), PH.mat); sm_.name = 'phSea'; sm_.receiveShadow = true; sm_.userData.pp4 = 1; scene.add(sm_); HAN.sea = sm_;
     for (let i = 0; i < 4; i++) {
       const t = new PhB(), hull = [[-2.5, 0], [-1.9, -.85], [1.7, -.85], [2.6, 0], [1.7, .85], [-1.9, .85]];
@@ -4977,7 +5011,7 @@ function artPaperLand() {
     }
     LANDMARKS.tuz = V3(cx + 14, 6, cz - 30); }
   // the canyon gate: walls of red strata blocks with a broken crest, two dark towers, the iron gate under a crenellated lintel
-  { const b = new PhB(), cx = -42, cz = -208, r = srand(21);
+  { const b = new PhB(), cx = -42 + LMO.kanyon[0], cz = -208 + LMO.kanyon[1], r = srand(21);
     for (let i = 0; i < 18; i++) [-1, 1].forEach(s => { const z = cz + 40 - i * 7, x = cx + s * (9 + r() * 4) - (i * .4), h = 16 + r() * 20, w = 6 + r() * 6, ry = r() * .4, X = x + s * w / 2;
       b.tone = .88 + ((i + (s > 0 ? 1 : 0)) % 3) * .06; b.box('p', X, -1, z, w, h, 8, 'rockR', { ry, cl: false, top: .93 });
       const c = Math.cos(ry), sn = Math.sin(ry), P = (a_, b_) => [X + a_ * c + b_ * sn, z - a_ * sn + b_ * c], k = .93; b.pyr('p', [P(-w / 2 * k, -4 * k), P(w / 2 * k, -4 * k), P(w / 2 * k, 4 * k), P(-w / 2 * k, 4 * k)], h - 1, h * .07, 'rockR'); });
@@ -4988,7 +5022,7 @@ function artPaperLand() {
     b.tone = .78; b.box('p', cx, 7.5, cz + 44, 12.4, 1.4, 2, 'stoneD', { cl: 'lid' }); phCrown(b, phRect(cx, cz + 44, 12.4, 2), 8.9, { k: 1.3, cell: 'stoneD' }); b.tone = 1;
     add(b, 'phKanyon'); LANDMARKS.kanyon = V3(cx, 12, cz + 44); }
   // the glass city: crystals lit from within (folded bipyramids), white houses under glass domes
-  { const b = new PhB(), cx = 30, cz = -196, r = srand(33);
+  { const b = new PhB(), cx = 30 + LMO.cam[0], cz = -196 + LMO.cam[1], r = srand(33);
     for (let i = 0; i < 24; i++) { const a = r() * TAU, d = r() * 26, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, h = 4 + r() * 22, ry = r() * 3, rz = (r() - .5) * .3, sx = 1.2 + r() * 1.6, sz = 1.2 + r() * 1.6;
       const t = new PhB(), poly = phNgon(6, 1, 0, 0); t.tone = .92 + (i % 3) * .05; t.pyr('g', poly, 0, 1, 'glass'); t.pyr('g', poly, 0, -1, 'glass'); b.put(t, M4(x, h * .5, z, 0, ry, rz, sx, h * .5, sz)); }
     for (let i = 0; i < 5; i++) { const L_ = new PhB(); phHouse(L_, 4, 3.4, 4, 'plaster', 'lid', { ov: .12, lh: .14 }); L_.prism('p', phNgon(10, 1.7, 0, 0), 3.5, .3, 'tile', { cl: 'lid' }); phGore(L_, 'g', 0, 3.8, 0, 1.75, 'glass', { segs: 10, rings: 3 }); b.put(L_, M4(cx - 18 + i * 5.5, 0, cz + 26)); }
@@ -6057,7 +6091,7 @@ function mvBuildPlaces(sc) {
   if (MV.kit.mill_rotor && WM.city.koy) { const H = [11.4, 10, -6.35], r = new THREE.Mesh(MV.kit.mill_rotor, mvMat(false)); r.castShadow = true; r.position.set(H[0], H[1], H[2]); WM.city.koy.add(r); MV.rotor = r; }
 }
 function mvHan(h, i) { const g = mvPlace(WM.scene, 'han' + i, h.at, ['han_a', 'han_b', 'han_c'][i % 3], 1, { acc: hex(h.col).getHex(), ry: (i * .9) % 1 - .5 }); return g; }
-const MV_INST = { camel: 150, camel_b: 90, donkey_cart: 50, leader: 60, rider: 48, rider_b: 48, gazelle: 60, goat: 40, banner: 48, dhow: 10, fishboat: 8, bird: 42, eagle: 4, campfire: 16 };
+const MV_INST = { camel: 150, camel_b: 90, donkey_cart: 50, leader: 60, rider: 48, rider_b: 48, thief: 24, chief: 8, gazelle: 60, goat: 40, banner: 48, dhow: 10, fishboat: 8, bird: 42, eagle: 4, campfire: 16 };
 function mvBuildMovers(sc) {
   for (const [k, n] of Object.entries(MV_INST)) { if (!MV.kit[k]) continue; const g = new THREE.BufferGeometry(); for (const [a, v] of Object.entries(MV.kit[k].attributes)) g.setAttribute(a, v); g.setIndex(MV.kit[k].index);
     const iPh = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); iPh.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iPh', iPh); const fl = k === 'bird' || k === 'eagle', m = new THREE.InstancedMesh(g, mvMat(true, fl), n); m.customDepthMaterial = mvMat(true, fl).userData.dep;
@@ -6092,11 +6126,11 @@ function mvTick(dt, t, S_, P, zk) {
   /* your caravans and the rivals' */
   for (const q of P) { const k = (q.me ? 1.95 : 1.5) * Math.max(1, zk * .9); mvCaravan(at0(q), q.u, q.len, q.out ? 1 : -1, k, Math.max(2, Math.min(5, q.n)), q.col, t, q.me, q.h ? q.h.i : 0);
     if (q.raid) mvRiders(q.p.x, q.p.z, 13 * k, 4, t, .55, k * .95, 1, 1);
-    if (q.ev) { const kd = q.ev; if (kd === 'raid' || kd === 'thief') mvRiders(q.p.x, q.p.z, 11 * k, kd === 'raid' ? 5 : 2, t, .6, k, 0); else if (kd === 'storm' || kd === 'djinn' || kd === 'sandwall') mvStorm(q.p.x + 10, q.p.z - 6, 24 * Math.max(1, zk * .7), t, 1); else { const x = q.p.x + 8 * k, z = q.p.z + 5 * k; mvFire(x, z, 1.1 * k, t); mvPut('leader', x + 3 * k, mvY(x + 3 * k, z), z, -2, k, 0, 0); } } }
+    if (q.ev) { const kd = q.ev; if (kd === 'raid' || (kd === 'thief' && !MV.kit.thief)) mvRiders(q.p.x, q.p.z, 11 * k, kd === 'raid' ? 5 : 2, t, .6, k, 0); else if (kd === 'thief') for (let j = 0; j < 2; j++) { const a = t * .5 + j * .5, x = q.p.x + Math.cos(a) * 9 * k, z = q.p.z + Math.sin(a) * 9 * k; mvPut('thief', x, mvY(x, z), z, Math.atan2(-Math.sin(a), Math.cos(a)), k, j * 1.7, 1.6); } else if (kd === 'storm' || kd === 'djinn' || kd === 'sandwall') mvStorm(q.p.x + 10, q.p.z - 6, 24 * Math.max(1, zk * .7), t, 1); else { const x = q.p.x + 8 * k, z = q.p.z + 5 * k; mvFire(x, z, 1.1 * k, t); mvPut('leader', x + 3 * k, mvY(x + 3 * k, z), z, -2, k, 0, 0); } } }
   /* trade caravans on every road */
   for (const tr of WM.trade || []) { const u0 = ((t * tr.v / tr.L + tr.ph) % 2), u = u0 < 1 ? u0 : 2 - u0, nn = tr.pts.length - 1; mvCaravan(v => { const f = v * nn, k0 = Math.min(nn - 1, Math.floor(f)); return _wp.copy(tr.pts[k0]).lerp(tr.pts[k0 + 1], f - k0).clone(); }, u, tr.L, u0 < 1 ? 1 : -1, 1.35 * Math.max(1, zk * .82), tr.n, tr.col, t, 0, Math.round(tr.ph * 9)); }
   /* bandit bands: a camp with a fire, riders out on the roads */
-  WM.bands.forEach((b, i) => { b.a += dt * .05; b.p.set(b.c.x + Math.cos(b.a) * b.r * 1.5, 0, b.c.z + Math.sin(b.a * 1.3) * b.r); b.p.x = Math.min(b.p.x, wmCoast(b.p.z) - 62); mvFire(b.c.x + 1, b.c.z + 1, 1.2, t); const k = 1.6 * Math.max(1, zk * .82); const hd = Math.atan2(-Math.sin(b.a) * 1.5, Math.cos(b.a * 1.3) * 1.3); for (let j = 0; j < 4; j++) { const ox = (j % 2 ? 1 : -1) * 2.6 * k, oz = -Math.floor(j / 2) * 5.2 * k, x = b.p.x + Math.cos(hd) * ox + Math.sin(hd) * oz, z = b.p.z - Math.sin(hd) * ox + Math.cos(hd) * oz; mvPut(j === 3 ? 'rider_b' : 'rider', x, mvY(x, z), z, hd, k, j * 2.1, 1.35); const q = (t * 1.2 + j * .3) % 1; mvPuff(x - Math.sin(hd) * (2 + q * 4), mvY(x, z) + .6 + q, z - Math.cos(hd) * (2 + q * 4), (1.2 + q * 2.4) * k, .56, .39, .22, .28 * (1 - q) * Math.min(1, q * 6)); } mvPut('banner', b.p.x, mvY(b.p.x, b.p.z), b.p.z, hd, k * .95, 2, 0, 0x8a1f1a); });
+  WM.bands.forEach((b, i) => { b.a += dt * .05; b.p.set(b.c.x + Math.cos(b.a) * b.r * 1.5, 0, b.c.z + Math.sin(b.a * 1.3) * b.r); b.p.x = Math.min(b.p.x, wmCoast(b.p.z) - 62); mvFire(b.c.x + 1, b.c.z + 1, 1.2, t); const k = 1.6 * Math.max(1, zk * .82); const hd = Math.atan2(-Math.sin(b.a) * 1.5, Math.cos(b.a * 1.3) * 1.3); for (let j = 0; j < 4; j++) { const ox = (j % 2 ? 1 : -1) * 2.6 * k, oz = -Math.floor(j / 2) * 5.2 * k, x = b.p.x + Math.cos(hd) * ox + Math.sin(hd) * oz, z = b.p.z - Math.sin(hd) * ox + Math.cos(hd) * oz; mvPut(j === 0 && MV.kit.chief ? 'chief' : j === 3 ? 'rider_b' : 'rider', x, mvY(x, z), z, hd, k, j * 2.1, 1.35); const q = (t * 1.2 + j * .3) % 1; mvPuff(x - Math.sin(hd) * (2 + q * 4), mvY(x, z) + .6 + q, z - Math.cos(hd) * (2 + q * 4), (1.2 + q * 2.4) * k, .56, .39, .22, .28 * (1 - q) * Math.min(1, q * 6)); } mvPut('banner', b.p.x, mvY(b.p.x, b.p.z), b.p.z, hd, k * .95, 2, 0, 0x8a1f1a); });
   /* wild herds */
   WM.herds.forEach((h, hi) => { h.a += dt * .03; h.p.set(h.c.x + Math.cos(h.a) * h.r, 0, h.c.z + Math.sin(h.a * .8) * h.r * .8); const hd = Math.atan2(-Math.sin(h.a), Math.cos(h.a * .8) * .64); for (let j = 0; j < h.n + 1; j++) { const x = h.p.x + Math.cos(j * 2.1 + hi) * (4 + j * 1.5), z = h.p.z + Math.sin(j * 2.1 + hi) * (4 + j * 1.5), go = Math.sin(t * .25 + j + hi) > -.2 ? 1 : 0; mvPut(hi % 3 === 2 ? 'goat' : 'gazelle', x, mvY(x, z), z, hd + Math.sin(j * 3) * .4, (1.35 + .15 * (j % 3)) * Math.max(1, zk * .7), j * 1.3, go * .8); } });
   /* smoke over the towns; boats with wakes; birds */
@@ -6112,7 +6146,8 @@ function mvTick(dt, t, S_, P, zk) {
   for (const k in MV.mv) { const M = MV.mv[k]; M.m.count = M.n; if (M.n) { M.m.instanceMatrix.needsUpdate = true; M.ph.needsUpdate = true; if (M.m.instanceColor) M.m.instanceColor.needsUpdate = true; } }
   F.g.instanceCount = F.n; F.P.needsUpdate = F.C.needsUpdate = true; PL.g.instanceCount = PL.n; PL.P.needsUpdate = PL.C.needsUpdate = true; PL.m.visible = n > .2;
   /* towns and hans grow a little as you pull away, so they still read */
-  { const k = lerp(1.08, 1.42, sm(110, 430, WM.R)); for (const id in WM.city) WM.city[id].scale.setScalar(k * (id.startsWith('far') ? .96 : 1)); WM.home.scale.setScalar(k * 1.12); MV.pk = k; }
+  /* round 33 (owner, Bannerlord as the reference): places no longer grow as the camera pulls back (was 1.08 -> 1.42); they stay small so the land between them reads as distance */
+  { const k = lerp(.6, .72, sm(110, 430, WM.R)); for (const id in WM.city) WM.city[id].scale.setScalar(k * (id.startsWith('far') ? .78 : 1)); WM.home.scale.setScalar(k * 1.12); MV.pk = k; }
   /* light */
   const W_ = WM, hz = hex(0xf4dfb6).lerp(hex(0x141b3c), n); W_.hemi.color.setHex(0xfff4e2).lerp(hex(0x5f78c8), n); W_.hemi.groundColor.setHex(0xcf9e66).lerp(hex(0x20223f), n); W_.hemi.intensity = lerp(1.45, .62, n); W_.sun.intensity = lerp(2.3, 1.05, n); W_.sun.color.setHex(0xffedcb).lerp(hex(0xa9bdff), n);
   W_.scene.background.copy(hz); W_.scene.fog.color.copy(hz); renderer.toneMappingExposure = lerp(1.0, 1.12, n); MV.seaM.uniforms.uSun.value.copy(MV.sun); MV.seaM.uniforms.uCam.value.copy(W_.cam.position);
@@ -6132,10 +6167,10 @@ function mvOne(k, s, ph = 0, sp = 1) {      // one kit piece as an animated obje
   const K = MV.kit && MV.kit[k]; if (!K) return null; const g = new THREE.BufferGeometry(); for (const [a, v] of Object.entries(K.attributes)) g.setAttribute(a, v); g.setIndex(K.index); g.setAttribute('iPh', new THREE.InstancedBufferAttribute(new Float32Array([ph, sp]), 2));
   const m = new THREE.InstancedMesh(g, mvMat(true), 1); m.setMatrixAt(0, _m4.makeScale(s, s, s)); m.setColorAt(0, _tc.setHex(0xd8503a)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = mvMat(true).userData.dep; return m;
 }
-function mvActor(kind) {
+function mvActor(kind, id) {
   if (!PAPER.on || !MV.kit || !MV.kit.rider) return null; const g = new THREE.Group(), put = (k, x, z, ry, s, sp = 0) => { const o = mvOne(k, s, x * 3 + z, sp); if (o) { o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); } return o; };
-  if (kind === 'raid') { g.userData.riders = []; for (let k = 0; k < 4; k++) { const r = new THREE.Group(), o = mvOne(k % 2 ? 'rider_b' : 'rider', .85, k * 2, 1.4); r.add(o); r.userData.a = k / 4 * TAU; g.add(r); g.userData.riders.push(r); } return g; }
-  if (kind === 'thief') { const f = new THREE.Group(); f.add(mvOne('rider', .8, 1, 1)); g.add(f); g.userData.f = f; return g; }
+  if (kind === 'raid') { g.userData.riders = []; for (let k = 0; k < 4; k++) { const r = new THREE.Group(), o = mvOne(id === 'bas' && k === 0 && MV.kit.chief ? 'chief' : k % 2 ? 'rider_b' : 'rider', .85, k * 2, 1.4); r.add(o); r.userData.a = k / 4 * TAU; g.add(r); g.userData.riders.push(r); } return g; }
+  if (kind === 'thief') { const f = new THREE.Group(); f.add(MV.kit.thief ? mvOne('thief', .9, 1, 1.6) : mvOne('rider', .8, 1, 1)); g.add(f); g.userData.f = f; return g; }
   if (kind === 'traveler') { const f = new THREE.Group(); f.add(mvOne('leader', .95, 0, 0)); g.add(f); g.userData.f = f; put('donkey_cart', -3.4, .8, .2, .7); return g; }
   if (kind === 'camp') { put('camp_trade', 0, 0, .4, .42); return g; }
   if (kind === 'fire') { put('campfire', 0, 0, 0, .8); return g; }
@@ -6180,15 +6215,15 @@ function hvMergeG(parts) {
 }
 /* ---- the han ---- */
 function hvHan() {
-  const m = hvMesh(HV.kit.han, 'hvHan'); m.geometry.computeBoundingSphere(); m.userData.noFloor = 0; scene.add(m); HAN.paper = m;
+  const m = hvMesh(HV.kit.han, 'hvHan'); m.geometry.computeBoundingSphere(); m.userData.noFloor = 0; hvScale(m); scene.add(m); HAN.paper = m;
   HAN.roof = new THREE.Group(); HAN.hallIn = new THREE.Group(); scene.add(HAN.roof, HAN.hallIn);
-  [[14.5, 17.1], [14.5, 2.6], [-14.5, 10.6]].forEach(([x, z]) => SMOKE.push({ p: V3(x, 11.6, z), rate: .4 }));
-  if (PLOT['Hamam'] && PLOT['Hamam'].smoke) PLOT['Hamam'].smoke.set(-31, 7.4, -22);
+  [[14.5, 17.1], [14.5, 2.6], [-14.5, 10.6]].forEach(([x, z]) => SMOKE.push({ p: V3(hx(x), 11.6 * HS, hz(z)), rate: .4 }));
+  if (PLOT['Hamam'] && PLOT['Hamam'].smoke) { const o = PLOT_PUSH['Hamam'] || [0, 0]; PLOT['Hamam'].smoke.set(-31 + o[0], 7.4, -22 + o[1]); }
 }
 function hvRooms(nr, ng) {
   const list = [];
-  HAN.rooms.forEach((r, i) => { const open = i < Math.min(12, nr), lit = i < ng, c = CLOTH[i % CLOTH.length].color; list.push({ k: 'room_' + (r.up ? 'up' : 'dn') + '_' + (lit ? 'guest' : open ? 'open' : 'shut'), x: -XI, y: r.up ? Y0 + 5.02 : Y0, z: r.z, acc: c.getHex() }); });
-  const g = new THREE.Group(); g.add(hvMesh(hvPut(list), 'hvRooms')); scene.add(g); HAN.roomMesh = g;
+  HAN.rooms.forEach((r, i) => { const open = i < Math.min(12, nr), lit = i < ng, c = CLOTH[i % CLOTH.length].color; list.push({ k: 'room_' + (r.up ? 'up' : 'dn') + '_' + (lit ? 'guest' : open ? 'open' : 'shut'), x: -XI / HS, y: (r.up ? Y0 + 5.02 * HS : Y0) / HS, z: HZP + (r.z - HZP) / HS, acc: c.getHex() }); });
+  const g = new THREE.Group(); g.add(hvMesh(hvPut(list), 'hvRooms')); hvScale(g); scene.add(g); HAN.roomMesh = g;
 }
 const HV_SACK = [0xe9d9b4, 0xc9a26a, 0xb8473a, 0xe0b04a, 0xd8c09a, 0x2c8c80];
 /* the small live parts (artPP asks here first): [geometry, material] */
@@ -6201,7 +6236,14 @@ function hvPP(k) {
 }
 /* a plot's building (artBld): one kit mesh into the Bake */
 const HV_B = { 'Doğu kanadı': 'b_dogu', 'Batı kanadı': 'b_bati', 'Kubbeli avlu': 'b_kubbe', 'Lonca odası': 'b_lonca', 'Rasathane': 'b_rasat', 'Hamam': 'b_hamam', 'Gözcü kulesi': 'b_kule', 'Elçilik': 'b_elci', 'Göç defteri': 'b_goc', 'Yarış locası': 'b_yaris', 'Altın ocağı': 'b_altin', 'Soy kütüğü': 'b_soyk', 'Damızlık ağılı': 'b_agil', 'Soy sarayı': 'b_saray', 'Bedesten': 'b_bedesten', 'Bilgeler odası': 'b_bilge', 'Açık artırma evi': 'b_acik', 'Kervanbaşı okulu': 'b_okul', 'w:ambar': 'b_ambar', 'w:karakol': 'b_karakol', 'w:kapi': 'b_kapi' };
-function hvBld(key, b) { const g = HV.kit && HV.kit[HV_B[key]]; if (!g) return false; b.geo(g, hvMat(), PH_I4); return true; }
+/* round 34: the han is HS times larger (hx, hz in the layout block): the dome court scales with it, the two wings stay their size and
+   move out with the side walls */
+const HV_SC = new THREE.Matrix4().makeScale(HS, HS, HS).setPosition(0, 0, HZP * (1 - HS));
+const hvScale = o => { o.scale.setScalar(HS); o.position.z = HZP * (1 - HS); };
+/* a decor point laid out round the old han, moved out of the larger one: beside the side walls out by the walls' move, behind the back wall back by its move */
+const hpo = (x, z) => [Math.abs(x) > 16 && z < 26 ? x + Math.sign(x) * (XO - 18) : x, z < -29 ? z + (ZB + 31) : z];
+const hvBldM = key => key === 'Kubbeli avlu' ? HV_SC : key === 'Doğu kanadı' || key === 'Batı kanadı' ? new THREE.Matrix4().makeTranslation((key === 'Doğu kanadı' ? 1 : -1) * (XO - 18), 0, 0) : PH_I4;
+function hvBld(key, b) { const g = HV.kit && HV.kit[HV_B[key]]; if (!g) return false; b.geo(g, hvMat(), hvBldM(key)); return true; }
 function hvStall(b, i) { const g = HV.kit && HV.kit['stall' + i]; if (!g) return false; b.geo(g, hvMat(), PH_I4); return true; }
 /* ---- the ground: the map's sand, steps and prints on the han's terrain ---- */
 function hvGround() {
@@ -6223,15 +6265,15 @@ function hvGround() {
   col.needsUpdate = true; t.userData.src = t.material.onBeforeCompile; t.material = mvGroundMat(false, { off: null }); t.name = 'hvGround';
   for (const id in ROADS) hvRoad(ROADS[id]);
 }
-const HV_GREEN = [[-23, 27, 13, .4], [23, 28, 13, .4], [-25, -38, 14, .4], [26, -14, 12, .35], [51, 40, 13, .4], [-48, 30, 13, .4], [-10, 36, 9, .35], [12, 62, 11, .35], [-58, -28, 16, .4], [60, 4, 12, .3]];
+const HV_GREEN = [[-23, 27, 13, .4], [23, 28, 13, .4], [-25, -38, 14, .4], [26, -14, 12, .35], [51, 40, 13, .4], [-48, 30, 13, .4], [-10, 36, 9, .35], [12, 62, 11, .35], [-58, -28, 16, .4], [60, 4, 12, .3]].map(([x, z, r, a]) => [...hpo(x, z), r, a]);
 function hvRoad(m) { if (!HV.kit || !m) return; m.material = HV.rd = HV.rd || mvRoadMat(null, null, 1); m.renderOrder = 1; }
 /* ---- plants, rocks, the oasis ---- */
 const HV_PALMS = [[-46, 74, 7.5], [-49, 58, 6.6], [-65, 60, 8], [-66, 77, 7], [-56, 81, 8.4], [-60, 70, 5.8], [-23, 26, 7], [23, 27, 7.4], [-24, -38, 7.2], [24, -14, 6.4], [52, 40, 7], [-48, 30, 6.4], [-10, 36, 6], [12, 62, 6.6], [25.5, 29, 5.4], [-25, 28.5, 5.2], [-26.5, -36.2, 5.6], [-50, 28, 5], [54, 42.4, 5.2], [-45, 63, 6], [-67, 68, 6.4], [-52, 83, 6], [-58, -27, 6.6], [-60.5, -29, 5.2], [61, 3, 6], [63, 5, 5]];
 function hvDecor() {
   const r = srand(77), L_ = [], Lf = [], K = HV.kit, rk = i => i % 2 ? 'rock_a' : 'rock_b';
-  const free = (x, z, m = 0) => !(Math.abs(x) < 22 + m && z > -34 - m && z < 27 + m) && roadDist(x, z) > 3.4 + m && !HV_KEEP.some(q => x > q[0] - m && x < q[2] + m && z > q[1] - m && z < q[3] + m);
+  const free = (x, z, m = 0) => !(Math.abs(x) < XO + 4 + m && z > ZB - 3 - m && z < 27 + m) && roadDist(x, z) > 3.4 + m && !HV_KEEP.some(q => x > q[0] - m && x < q[2] + m && z > q[1] - m && z < q[3] + m);
   const put = (k, x, z, s, o = {}) => { const near = Math.hypot(x, z) < 80; (near ? L_ : Lf).push({ k, x, z, y: groundH(x, z) - .06 * s, s, ry: r() * TAU, ...o }); };
-  HV_PALMS.forEach(([x, z, h], i) => { if (Object.values(ART_BB).some(q => x > q[0] - 2 && x < q[2] + 2 && z > q[1] - 2 && z < q[3] + 2)) return; put('palm', x, z, h / 7.6, { sy: .94 + (i % 4) * .05 }); for (let j = 0; j < 3; j++) { const a = r() * TAU, d = 1 + r() * 2.2; put(j % 3 ? 'grass' : 'bush', x + Math.cos(a) * d, z + Math.sin(a) * d, .55 + r() * .45); } });
+  HV_PALMS.forEach(([x0, z0, h], i) => { const [x, z] = hpo(x0, z0); if (Object.keys(ART_BB).map(k => hvBB(k)).some(q => x > q[0] - 2 && x < q[2] + 2 && z > q[1] - 2 && z < q[3] + 2) || (Math.abs(x) < XO + 3 && z > ZB - 3 && z < 25)) return; put('palm', x, z, h / 7.6, { sy: .94 + (i % 4) * .05 }); for (let j = 0; j < 3; j++) { const a = r() * TAU, d = 1 + r() * 2.2; put(j % 3 ? 'grass' : 'bush', x + Math.cos(a) * d, z + Math.sin(a) * d, .55 + r() * .45); } });
   // clumps near the han: a rock, bushes and grass together, never loose dots
   for (let i = 0; i < 64; i++) {
     const a = r() * TAU, d = 34 + Math.pow(r(), 1.2) * 62, x = Math.cos(a) * d * 1.05, z = -2 + Math.sin(a) * d * .95, k = r(); if (!free(x, z, 1.6)) continue;
@@ -6261,7 +6303,9 @@ function hvDecor() {
     const rm = hvMesh(hvPut(G), 'hvRoadside', false); scene.add(rm); ART.road = rm; }
 }
 /* no plant stands where a building can (its box and a margin), on the market or on the caravans' square */
-const HV_KEEP = [...Object.values(ART_BB).map(q => [q[0] - 1.5, q[1] - 1.5, q[2] + 1.5, q[3] + 1.5]), [17, 44, 43, 60], [-13, 20, 13, 50], [-65, 59, -47, 77]];
+/* round 34: each building's box where it stands now (the larger han moved the wings and pushed some plots, PLOT_PUSH) */
+const hvBB = (k, q = ART_BB[k]) => { if (k === 'Kubbeli avlu' || k === 'Doğu kanadı' || k === 'Batı kanadı') { const b = new THREE.Box3(V3(q[0], 0, q[1]), V3(q[2], 1, q[3])).applyMatrix4(hvBldM(k)); return [b.min.x, b.min.z, b.max.x, b.max.z]; } const o = (typeof PLOT_PUSH !== 'undefined' && PLOT_PUSH[k]) || [0, 0]; return [q[0] + o[0], q[1] + o[1], q[2] + o[0], q[3] + o[1]]; };
+const HV_KEEP = [...Object.keys(ART_BB).map(k => { const q = hvBB(k); return [q[0] - 1.5, q[1] - 1.5, q[2] + 1.5, q[3] + 1.5]; }), [17, 44, 43, 60], [-13, 20, 13, 50], [-65, 59, -47, 77]];
 /* ---- the far places: the map's own cities, rocks and mountains (when the map's kit is in) ---- */
 /* ---- the journey's road (round 11) in the map's look: filler, far peaks and places from the kits ---- */
 function hvJrProps(c, g) {
@@ -6308,28 +6352,28 @@ function hvJrPiece(k) {
   const K = { ...MV.kit, ...HV.kit }, P = (HVJ[k] || (() => null))(); if (!P || P.some(q => !K[q[0]])) return null;
   const g = new THREE.Group(); g.add(hvMesh(mvMerge(P.map(([n, x, z, s, ry, tint]) => ({ k: n, x, y: -.05, z, s, ry: ry || 0, tint })), K), 'hvJrPc')); return g;
 }
-function hvLandInit() { LANDMARKS.koy = V3(-90, 5, -16); LANDMARKS.kizil = V3(-80, 10, -112); LANDMARKS.tuz = V3(106, 6, -150); LANDMARKS.kanyon = V3(-42, 12, -164); LANDMARKS.cam = V3(30, 16, -186); HV.land = 1;
+function hvLandInit() { LANDMARKS.koy = V3(-90, 5, -16); LANDMARKS.kizil = V3(-80 + LMO.kizil[0], 10, -112 + LMO.kizil[1]); LANDMARKS.tuz = V3(106 + LMO.tuz[0], 6, -150 + LMO.tuz[1]); LANDMARKS.kanyon = V3(-42 + LMO.kanyon[0], 12, -164 + LMO.kanyon[1]); LANDMARKS.cam = V3(30 + LMO.cam[0], 16, -186 + LMO.cam[1]); HV.land = 1;
   HAN.sea = hvSeaM(); scene.add(HAN.sea); if (MV.kit) hvLand(); else mvLoad(); }
 /* the bay off the salt coast: surf, shallows, deep water (vertex colours) */
 function hvSeaM() {
   const R = [99, 95.5, 92, 78, 50, 0], C = [hex(0xc6a673), hex(0xfbf6e6), hex(0x7fd0bd), hex(0x3aa5a8), hex(0x1f7c96), hex(0x1a6a8a)], n = 72, pos = [], col = [], idx = [], q = srand(33), w = Array.from({ length: n }, (_, i) => 1 + .025 * Math.sin(i * .6) + .02 * (q() - .5));
-  R.forEach((r_, k) => { for (let i = 0; i <= n; i++) { const a = i / n * TAU, rr = r_ * (k < 4 ? w[i % n] : 1); pos.push(158 + Math.cos(a) * rr, .3 - (k ? .02 : .2), -250 + Math.sin(a) * rr); col.push(C[k].r, C[k].g, C[k].b); if (k && i < n) { const a_ = (k - 1) * (n + 1) + i, b_ = k * (n + 1) + i; idx.push(a_, b_, a_ + 1, b_, b_ + 1, a_ + 1); } } });
+  R.forEach((r_, k) => { for (let i = 0; i <= n; i++) { const a = i / n * TAU, rr = r_ * (k < 4 ? w[i % n] : 1); pos.push(158 + LMO.tuz[0] + Math.cos(a) * rr, .3 - (k ? .02 : .2), -250 + LMO.tuz[1] + Math.sin(a) * rr); col.push(C[k].r, C[k].g, C[k].b); if (k && i < n) { const a_ = (k - 1) * (n + 1) + i, b_ = k * (n + 1) + i; idx.push(a_, b_, a_ + 1, b_, b_ + 1, a_ + 1); } } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx.map((_, i) => idx[i - i % 3 + [0, 2, 1][i % 3]])); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.material.userData.ppSmooth = 1; m.name = 'hvSea'; m.userData.pp4 = 1; m.receiveShadow = true; return m;
 }
 function hvLand() {
-  if (!HV.kit || HV.land !== 1 || !MV.kit) return; HV.land = 2; const K = { ...MV.kit, ...HV.kit }, L_ = [], F = [], r = srand(44), add = (k, x, z, s, o = {}) => L_.push({ k, x, z, y: -.1, s, ...o });
-  add('city_koy', -92, -20, .86, { ry: .35 }); add('city_kizil', -80, -128, 1.25, { ry: .12 }); add('city_tuz', 104, -142, 1.15); add('city_kanyon', -42, -182, 1.35); add('city_cam', 30, -204, 1.25);
-  [[-128, -150, 'mesa_a', .8], [-112, -186, 'mesa_b', 1], [-50, -158, 'mesa_b', .45], [-126, -104, 'hill_rock', 1.1], [-84, -196, 'mesa_a', .9], [-4, -214, 'mesa_b', 1.1], [-58, -236, 'mesa_a', 1.1], [66, -224, 'hill_rock', 1.1], [86, -182, 'hill_rock', .9], [-150, -40, 'mesa_b', .8], [150, -40, 'hill_rock', 1.3], [176, 30, 'mesa_a', .8], [-170, 70, 'mesa_b', .9]].forEach(([x, z, k, s]) => add(k, x, z, s, { y: groundH(x, z) - 1.4, ry: r() * TAU }));
-  for (let i = 0; i < 10; i++) add('crystal', 30 + (r() - .5) * 70, -186 + (r() - .5) * 50, 1 + r() * 1.6, { ry: r() * TAU }); for (let i = 0; i < 9; i++) add('salt_cones', 84 + (r() - .5) * 46, -104 + (r() - .5) * 34, .9 + r() * .6, { ry: r() * TAU });
+  if (!HV.kit || HV.land !== 1 || !MV.kit) return; HV.land = 2; const K = { ...MV.kit, ...HV.kit }, L_ = [], F = [], r = srand(44), add = (k, x, z, s, o = {}) => L_.push({ k, x, z, y: -.1, s, ...o }), at = (id, x, z) => [x + LMO[id][0], z + LMO[id][1]];
+  add('city_koy', -92, -20, .86, { ry: .35 }); add('city_kizil', ...at('kizil', -80, -128), 1.25, { ry: .12 }); add('city_tuz', ...at('tuz', 104, -142), 1.15); add('city_kanyon', ...at('kanyon', -42, -182), 1.35); add('city_cam', ...at('cam', 30, -204), 1.25);
+  [[-128, -150, 'mesa_a', .8], [-112, -186, 'mesa_b', 1], [-50, -158, 'mesa_b', .45], [-126, -104, 'hill_rock', 1.1], [-84, -196, 'mesa_a', .9], [-4, -214, 'mesa_b', 1.1], [-58, -236, 'mesa_a', 1.1], [66, -224, 'hill_rock', 1.1], [86, -182, 'hill_rock', .9], [-150, -40, 'mesa_b', .8], [150, -40, 'hill_rock', 1.3], [176, 30, 'mesa_a', .8], [-170, 70, 'mesa_b', .9]].forEach(([x, z, k, s]) => { const ry = r() * TAU; if (roadDist(x, z) > 18) add(k, x, z, s, { y: groundH(x, z) - 1.4, ry }); });
+  for (let i = 0; i < 10; i++) add('crystal', ...at('cam', 30 + (r() - .5) * 70, -186 + (r() - .5) * 50), 1 + r() * 1.6, { ry: r() * TAU }); for (let i = 0; i < 9; i++) add('salt_cones', ...at('tuz', 84 + (r() - .5) * 46, -104 + (r() - .5) * 34), .9 + r() * .6, { ry: r() * TAU });
   for (let i = 0; i < 4; i++) add('field', -72 + (i % 2) * 14, -38 + Math.floor(i / 2) * 9 + 2, .8, { ry: .35 });
   // a ring of mountains, higher to the north
-  for (let i = 0; i < 30; i++) { const a = -Math.PI * 1.06 + i / 30 * Math.PI * 1.12 + r() * .05, d = 350 + r() * 120, x = Math.cos(a) * d, z = Math.sin(a) * d - 40, hi = Math.sin(a) < -.5, k = ['peak_a', 'peak_b', 'peak_c', hi && r() < .4 ? 'peak_snow' : 'peak_b'][i % 4], s = 1 + r() * (hi ? 1.4 : .7); F.push({ k, x, z, y: -8, s, sy: .8 + r() * .5, ry: r() * TAU }); }
-  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + r() * .3, d = 230 + r() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.hypot(x - 158, z + 250) < 130) continue; F.push({ k: r() < .5 ? 'mesa_b' : 'hill_rock', x, z, y: groundH(x, z) - 2, s: 1 + r() * .8, ry: r() * TAU }); }
+  for (let i = 0; i < 30; i++) { const a = -Math.PI * 1.06 + i / 30 * Math.PI * 1.12 + r() * .05, d = 520 + r() * 150, x = Math.cos(a) * d, z = Math.sin(a) * d - 40, hi = Math.sin(a) < -.5, k = ['peak_a', 'peak_b', 'peak_c', hi && r() < .4 ? 'peak_snow' : 'peak_b'][i % 4], s = 1 + r() * (hi ? 1.4 : .7); F.push({ k, x, z, y: -8, s, sy: .8 + r() * .5, ry: r() * TAU }); }
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + r() * .3, d = 230 + r() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.hypot(x - 158 - LMO.tuz[0], z + 250 - LMO.tuz[1]) < 130 || Object.keys(LMC).some(id => Math.hypot(x - LMC[id][0] * LMF, z - LMC[id][1] * LMF) < 80) || roadDist(x, z) < 20) continue; F.push({ k: r() < .5 ? 'mesa_b' : 'hill_rock', x, z, y: groundH(x, z) - 2, s: 1 + r() * .8, ry: r() * TAU }); }
   const m = hvMesh(mvMerge(L_, K), 'hvLand', false), f = hvMesh(mvMerge(F, K), 'hvPeaks', false); scene.add(m, f); f.matrixAutoUpdate = m.matrixAutoUpdate = false;
   /* the mill's sails and the boats */
   if (K.mill_rotor) { const bl = new THREE.Group(), sp = new THREE.Group(), bm = hvMesh(K.mill_rotor, 'hvMill', false), s = .86, ry = .35, c = Math.cos(ry), sn = Math.sin(ry), o = [11.4, 10, -6.35]; bl.position.set(-92 + (o[0] * c + o[2] * sn) * s, o[1] * s - .1, -20 + (-o[0] * sn + o[2] * c) * s); bl.rotation.y = ry - Math.PI / 2; bl.scale.setScalar(s); bm.rotation.y = Math.PI / 2; sp.add(bm); bl.add(sp); scene.add(bl); MILLS.push(bm); }
-  for (let i = 0; i < 4; i++) { const g = new THREE.Group(), b = hvMesh(K[i % 2 ? 'fishboat' : 'dhow'], 'hvBoat', false); g.add(b); g.position.set(118 + i * 15, .4, -196 - (i % 2) * 14); g.rotation.y = .5 * i; scene.add(g); SWAY.push({ o: g, ph: i, amp: .03, boat: true }); }
+  for (let i = 0; i < 4; i++) { const g = new THREE.Group(), b = hvMesh(K[i % 2 ? 'fishboat' : 'dhow'], 'hvBoat', false); g.add(b); g.position.set(118 + LMO.tuz[0] + i * 15, .4, -196 + LMO.tuz[1] - (i % 2) * 14); g.rotation.y = .5 * i; scene.add(g); SWAY.push({ o: g, ph: i, amp: .03, boat: true }); }
 }
 window.__art = { moon: () => PH6.moon.value.toArray(), evOk: artEvOk, card: artCard, skill: id => artSkill(AG.get(+id)), SP: ART_SP, st: ART, demo: artDemo, gh: (x, z) => groundH(x, z), deco: { T: ART_DT, Y: ART_DTY, D: ART_DECO, y: artDecoY, top: artDecoTop, view: artDecoView, vis: artDecoVis, ppl: () => PEOPLE.filter(q => q.m.visible && !CVS.some(c => c.p === q)).map(q => [q.pos.x, q.pos.z]) }, view: (x, z, R, ms = 60000) => { cine(V3(x, 1, z), R, ms); camS.t.set(x, 1, z); camS.R = R; } };
 /* ===== /ART ===== */
@@ -6886,12 +6930,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 /* ---------- state mirrored from the game ---------- */
 const AG = new Map(), CHICK = new Map(), STOCK = new Map(), RET = new Map();
 const HLEN = ZHI1 - ZHI0;
-const PIERS = []; [-9.6, -3.4, 3.4, 9.6].forEach(x => { for (let k = 0; k <= 4; k++) PIERS.push({ x, z: ZHI0 + k * HLEN / 4, r: 1.0 }); });
+const PIERS = []; [-9.6, -3.4, 3.4, 9.6].forEach(x => { for (let k = 0; k <= 4; k++) PIERS.push({ x: hx(x), z: ZHI0 + k * HLEN / 4, r: HS }); });
+/* the court's walkable box and its obstacles, written in the old han's coordinates and mapped (round 34) */
+const hob = ([x, z, r]) => ({ x: hx(x), z: hz(z), r: r * HS });
 const AREA = {
-  court: { x0: -10.6, x1: 10.2, z0: -4.4, z1: 17.6, obst: [{ x: KX, z: KZ, r: 4.8 }, { x: KUL.x, z: KUL.z, r: 3.3 }, { x: NEST.x, z: NEST.z, r: 2.9 }, { x: WELL.x, z: WELL.z, r: 2.0 }, { x: 9.7, z: .6, r: 1.5 }, { x: 9.7, z: 3.4, r: 1.5 }, { x: 0, z: -6.4, r: 2.5 }, { x: 9.6, z: -4.2, r: 2.0 }, { x: 10, z: 16.6, r: 2.6 }, { x: -6.8, z: 4.8, r: 2.3 }, { x: 6.2, z: 5.9, r: 1.4 }, { x: 8.6, z: 5.9, r: 1.4 }] },
-  hall: { x0: -12.4, x1: 12.4, z0: ZHI0 + 1.2, z1: ZHI1 - 1.0, obst: PIERS.concat([{ x: 0, z: ZHI1 - 4.2, r: 3.0 }]) },
+  court: { x0: hx(-10.6), x1: hx(10.2), z0: hz(-4.4), z1: hz(17.6), obst: [{ x: KX, z: KZ, r: 4.8 * HS }, { x: KUL.x, z: KUL.z, r: 3.3 * HS }, { x: NEST.x, z: NEST.z, r: 2.9 * HS }, { x: WELL.x, z: WELL.z, r: 2.0 * HS }].concat([[9.7, .6, 1.5], [9.7, 3.4, 1.5], [0, -6.4, 2.5], [9.6, -4.2, 2.0], [10, 16.6, 2.6], [-6.8, 4.8, 2.3], [6.2, 5.9, 1.4], [8.6, 5.9, 1.4]].map(hob)) },
+  hall: { x0: hx(-12.4), x1: hx(12.4), z0: ZHI0 + 1.2, z1: ZHI1 - 1.0, obst: PIERS.concat([{ x: 0, z: ZHI1 - 4.2 * HS, r: 3.0 * HS }]) },
 };
-const STALL = []; [-1, 1].forEach(s => { for (let k = 0; k < 6; k++) STALL.push(V3(s * 14.7, 0, ZHI0 + (k + .5) * HLEN / 6)); });
+const STALL = []; [-1, 1].forEach(s => { for (let k = 0; k < 6; k++) STALL.push(V3(s * hx(14.7), 0, ZHI0 + (k + .5) * HLEN / 6)); });
 const GATE_IN = V3(0, 0, ZF - T - 1.8), GATE_OUT = V3(0, 0, ZF + PD + 2.0);
 const zoneOf = p => (p.z > ZF - .6 || Math.abs(p.x) > XO) ? 'out' : p.z < ZC - .3 ? 'hall' : 'court';
 function pathTo(from, to) {
@@ -6902,10 +6948,16 @@ function pathTo(from, to) {
 function goTo(a, p) { a.tgt.copy(p); a.via = pathTo(zoneOf(a.pos), zoneOf(p)); }
 function freeSpot(area = 'court', margin = .9) {
   const A_ = AREA[area];
-  for (let k = 0; k < 40; k++) { const x = rnd(A_.x0, A_.x1), z = rnd(A_.z0, A_.z1); if (A_.obst.every(o => Math.hypot(x - o.x, z - o.z) > o.r + margin)) return V3(x, 0, z); }
+  /* round 34 (the owner: the court felt narrow; pets stood in heaps): of up to six free spots, the one farthest from where the other pets
+     stand or walk to, so the idle pets spread over the whole court */
+  let best = null, bd = -1;
+  for (let k = 0, n = 0; k < 40 && n < 6; k++) { const x = rnd(A_.x0, A_.x1), z = rnd(A_.z0, A_.z1); if (!A_.obst.every(o => Math.hypot(x - o.x, z - o.z) > o.r + margin)) continue; n++;
+    let d = 1e9; for (const b of AG.values()) { if (b.home !== area) continue; d = Math.min(d, Math.hypot(x - b.tgt.x, z - b.tgt.z), Math.hypot(x - b.pos.x, z - b.pos.z)); }
+    if (d > bd) { bd = d; best = V3(x, 0, z); } }
+  if (best) return best;
   return area === 'hall' ? V3(rnd(-1.5, 1.5), 0, ZHM + 3) : V3(rnd(-4, 4), 0, 12);
 }
-const nestSpot = () => { const a = Math.random() * TAU; return V3(NEST.x + Math.cos(a) * 3.4, 0, NEST.z + Math.sin(a) * 3.2); };
+const nestSpot = () => { const a = Math.random() * TAU; return V3(NEST.x + Math.cos(a) * 3.4 * HS, 0, NEST.z + Math.sin(a) * 3.2 * HS); };
 const CSCALE = 1.4;
 const lineSpot = (i, n, j) => V3((i - (n - 1) / 2) * 4.8, 0, 42 - j * 3.6);
 function makeAgent(c, kind, mul = 1) {
@@ -7079,7 +7131,7 @@ const GHOST_OK = new THREE.MeshBasicMaterial({ color: 0x8ce07a, transparent: tru
 const GHOST_BAD = new THREE.MeshBasicMaterial({ color: 0xff6a5a, transparent: true, opacity: .38, depthWrite: false });
 const GLINE_BAD = new THREE.LineBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: .9, depthWrite: false });
 /* a moved building's offset from where it was drawn: its chosen cell's corner less its old box corner (game tables FOOT, GRID) */
-function bldOff(k, S_) { const f = typeof FOOT !== 'undefined' && FOOT[k], p = f && S_ && S_.bpos && S_.bpos[k]; return p ? [GRID.x0 + GRID.c * p.i - f[0], GRID.z0 + GRID.c * p.j - f[1]] : [0, 0]; }
+function bldOff(k, S_) { const f = typeof FOOT0 !== 'undefined' && FOOT0[k], p = f && S_ && S_.bpos && S_.bpos[k]; return p ? [GRID.x0 + GRID.c * p.i - f[0], GRID.z0 + GRID.c * p.j - f[1]] : (typeof PLOT_PUSH !== 'undefined' && PLOT_PUSH[k]) || [0, 0]; }
 function bldMove(B, dx, dz) {
   if (B.dx === dx && B.dz === dz) return; B.dx = dx; B.dz = dz;
   B.g.position.set(B.spec.x + dx, 0, B.spec.z + dz); B.ghost.position.set(dx, 0, dz); B.site.position.set(dx, 0, dz); B.scaf.position.set(dx, 0, dz);
@@ -7475,8 +7527,8 @@ function shadowAt(Lq, c) {
 }
 /* ---------- camera ---------- */
 const PRESET = {
-  han: { t: V3(1, 0, -3.5), yaw: 30, pitch: 50, R: 28.5 },
-  place: { t: V3(0, 0, 4), yaw: 30, pitch: 64, R: 46 },      // round 32: moving a building (the old build view at R 60, 350 m up, is gone; the row of cards leaves the camera where it is)
+  han: { t: V3(hx(1), 0, hz(-3.5)), yaw: 30, pitch: 50, R: 28.5 * HS },      // round 34: the same framing of the larger han
+  place: { t: V3(0, 0, hz(4)), yaw: 30, pitch: 64, R: 46 * 1.12 },      // round 32: moving a building (the old build view at R 60, 350 m up, is gone; the row of cards leaves the camera where it is)
   ahir: { t: V3(0, 1, ZHM + 1), yaw: -14, pitch: 62, R: 17 },
   kervan: { t: V3(0, 1.5, 34), yaw: 36, pitch: 28, R: 16 },
   carsi: { t: V3(28, 1.2, 53), yaw: 26, pitch: 32, R: 15 },
@@ -7885,8 +7937,8 @@ function figure(m, s = 1, eyes = true) {
   if (eyes) [-1, 1].forEach(k => add(new THREE.SphereGeometry(.05 * s, 5, 4), EYE_M, .22 * s, 1.64 * s, k * .09 * s));
   return g;
 }
-function buildActor(kind) {
-  const mv_ = mvActor(kind); if (mv_) return mv_;
+function buildActor(kind, id) {
+  const mv_ = mvActor(kind, id); if (mv_) return mv_;
   const ag_ = artActor(kind); if (ag_) return ag_;
   const g = new THREE.Group();
   if (kind === 'thief') { const f = figure(CLOAK_M); const bag = new THREE.Mesh(new THREE.SphereGeometry(.3, 7, 5), MOUNT_M); bag.position.set(-.35, .95, .3); f.add(bag); g.add(f); g.userData.f = f; }
@@ -7915,7 +7967,7 @@ function updateActors(dt, t) {
     live.add(i);
     let A_ = EVA.get(i);
     if (A_ && A_.key !== key) { endActor(i, A_); A_ = null; }
-    if (!A_) { const g = buildActor(kind); scene.add(g); A_ = { g, kind, key, born: t, hzo }; EVA.set(i, A_); artHaz(i, kind); }
+    if (!A_) { const g = buildActor(kind, ev && ev.id); scene.add(g); A_ = { g, kind, key, born: t, hzo }; EVA.set(i, A_); artHaz(i, kind); }
     const age = t - A_.born, hd = rt.head; _fwd.set(Math.cos(hd), 0, Math.sin(hd)); _side.set(-_fwd.z, 0, _fwd.x);
     const off = kind === 'thief' ? Math.max(2.6, 7 - age * .45) : kind === 'djinn' ? 5.5 : kind === 'raid' ? 0 : 4.6;
     _pp.copy(rt.p).addScaledVector(_side, off).addScaledVector(_fwd, kind === 'fountain' || kind === 'traveler' ? 4 : kind === 'djinn' ? 3 : 0);
@@ -8311,7 +8363,7 @@ function wmBuild() {
   // places first: the ground flattens under them and along the roads between them
   const C = wCities(), places = [['akkum', [0, 0]], ...['koy', ...ROUTE_ORDER].map(id => [id, wAt(id)])];
   for (let k = 0; k < FAR.length; k++) places.push(['far' + k, farAt(k)]);
-  WM_FLAT.length = 0; places.forEach(([id, p]) => WM_FLAT.push({ x: p[0], z: p[1], r: v2 ? (id === 'akkum' ? 27 : id === 'koy' ? 26 : 32) : id === 'akkum' ? 20 : 22, y: v2 && id === 'tuz' ? -1.1 : .4 })); S_.w.hans.forEach(h => WM_FLAT.push({ x: h.at[0], z: h.at[1], r: v2 ? 19 : 14, y: .4 }));
+  WM_FLAT.length = 0; places.forEach(([id, p]) => WM_FLAT.push({ x: p[0], z: p[1], r: v2 ? (id === 'akkum' ? 18 : id === 'koy' ? 17 : 21) : id === 'akkum' ? 20 : 22, y: v2 && id === 'tuz' ? -1.1 : .4 })); S_.w.hans.forEach(h => WM_FLAT.push({ x: h.at[0], z: h.at[1], r: v2 ? 13 : 14, y: .4 }));
   const roads = [];
   ['koy', ...ROUTE_ORDER].forEach(id => roads.push({ k: 'akkum>' + id, a: [0, 0], b: wAt(id), me: 1 }));
   for (let k = 0; k < FAR.length; k++) roads.push({ k: 'akkum>far' + k, a: [0, 0], b: farAt(k), me: 1, far: k });
@@ -8486,7 +8538,7 @@ function wmCamera(dt) {
   cam.lookAt(WM.t); cam.aspect = aspect; cam.far = dist * 4 + 1500; WM.scene.fog.near = dist * 1.25; WM.scene.fog.far = dist * 3; cam.setViewOffset(Wv, sh, -x0, offY, W, H); cam.updateProjectionMatrix();
 }
 function wmPan(dx, dy) { WM.goal = null; const k = WM.R * .0028, c = Math.cos(WM.yaw), s = Math.sin(WM.yaw); WM.t.x -= (dx * c + dy * s / Math.sin(WM.pitch)) * k; WM.t.z -= (-dx * s + dy * c / Math.sin(WM.pitch)) * k; }
-function wmZoom(f) { WM.goal = null; WM.R = Math.max(mvOn() ? 34 : 70, Math.min(600, WM.R * f)); }      // round 16: was 820; the world now goes on past the sheet, and further out the towns were a 60 px cluster
+function wmZoom(f) { WM.goal = null; WM.R = Math.max(mvOn() ? 24 : 70, Math.min(600, WM.R * f)); }      // round 33: 24 (was 34), the places are smaller      // round 16: was 820; the world now goes on past the sheet, and further out the towns were a 60 px cluster
 function wmTap(e) {
   const S_ = wmS(); if (!S_ || !WM.built) return;
   const x0 = e.clientX, y0 = e.clientY, scr = p => { _wp.copy(p).project(WM.cam); return [(_wp.x * .5 + .5) * innerWidth, (-_wp.y * .5 + .5) * innerHeight]; };
@@ -8648,8 +8700,8 @@ const EN={
 "bekçiler":"guards",
 "Sucu":"Waterfinder",
 "sucular":"waterfinders",
-"Süs":"Charmer",
-"süs petleri":"charmers",
+"Maskot":"Mascot",
+"maskotlar":"mascots",
 "Sırtında tuz kristalleri büyür. Ağır yükü sabırla taşır.":"Salt crystals grow on its back. It hauls heavy loads with patience.",
 "Ufak ama kendi ağırlığının yirmi katını kaldırır.":"Tiny, but it can lift twenty times its own weight.",
 "Seraplara kanmaz. Sahte vahayı uzaktan sezer.":"No mirage can fool it. It spots a false oasis from afar.",
@@ -8674,8 +8726,8 @@ const EN={
 "Sırtındaki dikenler eşkıyayı yükten uzak tutar.":"The spines on its back keep bandits away from the cargo.",
 "Kumda yüzen bir dev ile suyu içinde saklayan buluşursa, çöl ona vaha der. Dev, Kristalya'da görülür.":"When a giant that swims in sand meets one that keeps water inside, the desert calls their child an oasis. Seek the giant in Kristalya.",
 "Gittiği yere su götürür. Efsaneler onu anlatır.":"Brings water wherever it goes. Old legends speak of it.",
-"Kristalya'nın süs peti bir rehberle buluşursa yavrusu ışığı kırar, kumu aşar.":"When Kristalya's charmer meets a guide, their child bends light and crosses the sand.",
-"Hem en hızlı rehber hem en güzel süs.":"The fastest of guides and the fairest of charmers.",
+"Kristalya'nın maskotu bir rehberle buluşursa yavrusu ışığı kırar, kumu aşar.":"When Kristalya's mascot meets a guide, their child bends light and crosses the sand.",
+"Hem en hızlı rehber hem en güzel maskot.":"The fastest of guides and the fairest of mascots.",
 "Karda iz bırakmadan yürür. Buzda bile nöbet tutar.":"Walks on snow without leaving a track. Keeps watch even on ice.",
 "Albora'da sürüyle dolaşırmış.":"Said to roam Albora in packs.",
 "Kabuğunun içinde tatlı su ve bazen bir inci saklar.":"Keeps fresh water in its shell, and sometimes a pearl.",
@@ -8762,7 +8814,7 @@ const EN={
 "Bereket":"Harvest Season",
 "Hasat bol, çarşılar mal bekliyor. Seferler daha kârlı, erzak ucuz.":"A rich harvest, and the bazaars want goods. Trips pay more and provisions are cheap.",
 "Panayır":"Festival",
-"Kristalya'da büyük panayır var. Nadir renkler ve süs petleri servet ediyor.":"Kristalya is holding a great festival. Rare colors and charmers sell for a fortune.",
+"Kristalya'da büyük panayır var. Nadir renkler ve maskotlar servet ediyor.":"Kristalya is holding a great festival. Rare colors and mascots sell for a fortune.",
 "Göç Mevsimi":"Migration Season",
 "Yabani sürüler yer değiştiriyor. Seferlerden yavru dönme şansı iki kat.":"Wild herds are on the move. Trips are twice as likely to bring back a hatchling.",
 "Tuzu saklayacak yer olmadan Portamar'a kervan yollanmaz.":"You need a place to store salt before a caravan can go to Portamar.",
@@ -8827,6 +8879,11 @@ const EN={
 "sedef":"mother-of-pearl",
 "harita":"maps",
 "Yavru":"Hatchling",
+"Yavru§card":"Chick","Sola kaydır":"Scroll left","Sağa kaydır":"Scroll right","Yarış§card":"Race","Konuk§card":"Guests","Kuluçka§card":"Hatch","Şifa§card":"Healing",
+"Güç§card":"Str.",
+"Hız§card":"Spd.",
+"Dayan.§card":"End.",
+"Ces.§card":"Cou.",
 "Olgun":"Adult",
 "Yaşlı":"Elder",
 "Son sezonu":"Last season",
@@ -9394,7 +9451,7 @@ const EN={
 "Rehberleriyle tanınır":"Known for its Guides",
 "Bekçileriyle tanınır":"Known for its Guards",
 "Sucularıyla tanınır":"Known for its Waterfinders",
-"Süs petleriyle tanınır":"Known for its Charmers",
+"Maskotlarıyla tanınır":"Known for its mascots",
 "tür":"species",
 "satılan pet":"pets sold",
 "Han kartın":"Your han card",
@@ -10069,7 +10126,7 @@ const EN={
 "ebeveyni {0}":"parent {0}",
 "yavrusu {0}":"offspring {0}",
 "kardeşi {0}":"sibling {0}",
-"Süs peti":"Charmer",
+
 "Aile kervanı: en az iki aile bağı":"Family caravan: at least two family ties",
 "Dar geçit: en çok dört pet":"Narrow pass: four pets at most",
 "En az iki aile bağı":"At least two family ties",
@@ -10470,7 +10527,9 @@ const EN={
 "Akkum Çölü":"Akkum Desert",
 "Şehirler ve hanlar":"Cities and hans",
 "Yapılar ve arsalar":"Buildings and plots",
-"{0}/{1} pet · {2}/{3} kuluçka":"{0}/{1} pets · {2}/{3} nests",
+"{0}/{1} kuluçka":"{0}/{1} nests",
+"Yumurtalar ve yavrular":"Eggs and chicks",
+"Yumurtalar burada çatlar. Çıkan yavruyu tut ya da sat.":"Eggs hatch here. Keep each chick or sell it.",
 "{0}/{1} kervan yolda":"{0}/{1} caravans out",
 "{0}/{1} oda dolu":"{0}/{1} rooms taken",
 "{0} pet satılık":"{0} {0|pet|pets} for sale",
@@ -10643,7 +10702,7 @@ const EN={
 "{0} rehber daha":"{0} more {0|guide|guides}",
 "{0} bekçi daha":"{0} more {0|guard|guards}",
 "{0} sucu daha":"{0} more {0|waterfinder|waterfinders}",
-"{0} süs daha":"{0} more {0|charmer|charmers}",
+"{0} maskot daha":"{0} more {0|mascot|mascots}",
 "medresesi":"Academy",
 "aşevi":"Kitchens",
 "rasat kulesi":"Star Tower",
@@ -11227,7 +11286,7 @@ const EN={
 "“Önerilen eş” yazan pete dokun.":"Tap the pet marked “Suggested mate”.",
 "Yeni tür: {0}":"New species: {0}",
 "Yeni şehir":"New city",
-"Çölde bir han işlet: pet yetiştir, kervan yolla, hanını süsle. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.":"Run a desert caravanserai: breed pets, send caravans, decorate your han. Real-time, ad-free, no sign-up, right in your browser.",
+"Çölde bir han işlet: pet yetiştir, kervan yolla, hanını büyüt. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.":"Run a desert caravanserai: breed pets, send caravans, grow your han. Real-time, ad-free, no sign-up, right in your browser.",
 "Kervan şehre vardı; satıştan önce kararını bekliyor.":"The caravan is in the city, waiting for your decision before it sells.",
 "Kervan yürümeye devam ediyor; şehre varınca da kararını bekler.":"The caravan keeps walking. It will wait for your decision in the city.",
 "Kervan yola çıktı: {0}":"Caravan on its way: {0}",
@@ -11971,7 +12030,6 @@ const EN={
 "Şimdi {0} için bir eş seç.":"Now pick a mate for {0}.",
 "Yeni tür çıkar":"A new species",
 "Eş olabilenler":"Possible mates",
-"Yavru: {0}":"Young: {0}",
 "▲ yavrunun anneyi de babayı da geçme şansı":"▲ the chance that the young beats both parents",
 "Eşleşemeyenler · {0}":"Can't pair now · {0}",
 "Hazır çiftlere bak":"See ready pairs",
@@ -12225,9 +12283,9 @@ const STATS=['guc','hiz','day','ces'];
 const SL={guc:L('Güç'),hiz:L('Hız'),day:L('Dayanıklılık'),ces:L('Cesaret')};
 const SS={guc:L('GÜÇ'),hiz:L('HIZ'),day:L('DAYAN.'),ces:L('CES')},Ss={guc:L('güç'),hiz:L('hız'),day:L('dayan.§short'),ces:L('ces')};
 const W=[0,0,0,0];
-const ROLES={yuk:{n:L('Yük'),pl:L('yük petleri'),stat:'guc'},rehber:{n:L('Rehber'),pl:L('rehberler'),stat:'hiz'},bekci:{n:L('Bekçi'),pl:L('bekçiler'),stat:'ces'},sucu:{n:L('Sucu'),pl:L('sucular'),stat:'day'},sus:{n:L('Süs'),pl:L('süs petleri'),stat:null}};
+const ROLES={yuk:{n:L('Yük'),pl:L('yük petleri'),stat:'guc'},rehber:{n:L('Rehber'),pl:L('rehberler'),stat:'hiz'},bekci:{n:L('Bekçi'),pl:L('bekçiler'),stat:'ces'},sucu:{n:L('Sucu'),pl:L('sucular'),stat:'day'},sus:{n:L('Maskot'),pl:L('maskotlar'),stat:null}};
 /* "3 more haulers": one key per role, so English can put the plural on the role */
-const moreRole=(r,n)=>r==='yuk'?L`${n} yük daha`:r==='rehber'?L`${n} rehber daha`:r==='bekci'?L`${n} bekçi daha`:r==='sucu'?L`${n} sucu daha`:r==='sus'?L`${n} süs daha`:L`${n} ${ROLES[r].n.toLowerCase()} daha`;
+const moreRole=(r,n)=>r==='yuk'?L`${n} yük daha`:r==='rehber'?L`${n} rehber daha`:r==='bekci'?L`${n} bekçi daha`:r==='sucu'?L`${n} sucu daha`:r==='sus'?L`${n} maskot daha`:L`${n} ${ROLES[r].n.toLowerCase()} daha`;
 const SLOTS=[['rehber','rehber'],['yuk1','yuk'],['yuk2','yuk'],['bekci','bekci'],['sucu','sucu']];
 
 const SP={
@@ -12262,7 +12320,7 @@ const SP={
  vaha:{name:'Oazura',role:['yuk','sucu'],m:{guc:86,hiz:30,day:82,ces:45,boy:96},hue:190,sat:30,light:52,parts:['big','long','fins','hump','orbs'],val:520,hybrid:true,
    riddle:L('Kumda yüzen bir dev ile suyu içinde saklayan buluşursa, çöl ona vaha der. Dev, Kristalya\'da görülür.'),note:L('Gittiği yere su götürür. Efsaneler onu anlatır.')},
  gokkusagi:{name:'Kamiris',role:['rehber','sus'],m:{guc:25,hiz:80,day:50,ces:30,boy:25},hue:190,sat:62,light:66,parts:['long','wings','sail','tail','crystal'],val:420,hybrid:true,
-   riddle:L('Kristalya\'nın süs peti bir rehberle buluşursa yavrusu ışığı kırar, kumu aşar.'),note:L('Hem en hızlı rehber hem en güzel süs.')},
+   riddle:L('Kristalya\'nın maskotu bir rehberle buluşursa yavrusu ışığı kırar, kumu aşar.'),note:L('Hem en hızlı rehber hem en güzel maskot.')},
 
  akkurt:{name:'Nevaro',role:['bekci'],m:{guc:55,hiz:58,day:70,ces:72,boy:55},hue:210,sat:12,light:84,parts:['long','ears','fangs','tail','bushy','mane'],val:320,wild:true,
    note:L('Karda iz bırakmadan yürür. Buzda bile nöbet tutar.'),where:L('Albora\'da sürüyle dolaşırmış.')},
@@ -12469,7 +12527,7 @@ const SEASONS=[
  {id:'ruzgar',n:L('Rüzgâr Mevsimi'),t:L('Çöl yerinde durmuyor. Fırtınalar sıklaştı, iyi rehber aranıyor.'),mod:{storm:20},dem:{rehber:1.35}},
  {id:'eskiya',n:L('Eşkıya Yılı'),t:L('Dağlardan inen çeteler yolları kesiyor.'),mod:{bandit:20},dem:{bekci:1.4}},
  {id:'bereket',n:L('Bereket'),t:L('Hasat bol, çarşılar mal bekliyor. Seferler daha kârlı, erzak ucuz.'),mod:{rate:1.3,cost:.8},dem:{yuk:1.3}},
- {id:'panayir',n:L('Panayır'),t:L('Kristalya\'da büyük panayır var. Nadir renkler ve süs petleri servet ediyor.'),mod:{},dem:{sus:1.8},rare:1.5},
+ {id:'panayir',n:L('Panayır'),t:L('Kristalya\'da büyük panayır var. Nadir renkler ve maskotlar servet ediyor.'),mod:{},dem:{sus:1.8},rare:1.5},
  {id:'goc',n:L('Göç Mevsimi'),t:L('Yabani sürüler yer değiştiriyor. Seferlerden yavru dönme şansı iki kat.'),mod:{wild:2},dem:{}},
 ];
 const TASKS=[
@@ -12845,6 +12903,9 @@ function migrate(){
   if(S.w&&S.w.hans)S.w.hans.forEach(h=>{if(h.name==='Obsidra Hanı'&&h.kind==='tuccar')h.kind='kurnaz'});loMig();nameMig();
   /* round 32: land is not bought any more; what it cost comes back once */
   if(S.land){const g=Math.round((S.land>1?1.7:.5)*tradeAvg()/100)*100;delete S.land;S.akce+=g;led('dg',g);S.news.unshift(L`Arazi artık bedava: ödediğin ${fmtN(g)} akçe geri geldi.`)}
+  /* round 34: the han grew; a building moved by hand onto its new ground goes to the nearest free place */
+  if(S.bpos&&(S.gridZ||-70)!==GRID.z0)for(const k in S.bpos)S.bpos[k].j+=((S.gridZ||-70)-GRID.z0)/GRID.c;S.gridZ=GRID.z0;
+  if(S.bpos)for(const k in S.bpos){const p=S.bpos[k];if(!FOOT[k]){delete S.bpos[k];continue}if(bOkAt(k,p.i,p.j)==='mask'){delete S.bpos[k];const q=bAuto(k);if(q)S.bpos[k]=q}}
   sexMigrate();if(!S.wk){const W=S.wk={on:1,i:0,nx:0,d:{},ev:{},pd:{}};if(!(S.tut&&!S.tut.done)){const n=S.season?S.season.n:1;if(n>=8)W.on=0;else{const b=S.stats.born||0,mark=id=>{W.d[id]=n;W.pd[id]=1};if(b>=2)mark('es');if(b>=8)mark('kan');if((S.stats.trips||0)>=6)mark('imza');if((S.stats.sick||0)>0)mark('hasta');if(S.mk&&((S.mk.list||[]).length||(S.mk.done||[]).length))mark('pazar');if(S.w&&S.w.seen)mark('harita');W.i=WKO.filter(x=>W.d[x]).length;W.nx=n}}}delete S.care;/* round 23: decorating the han is gone (the owner: unnecessary, adds complexity); a prop bought in an old save is paid back in full */if(S.deco){const K={fener:.04,cesme:.25,hali:.06,palmiye:.08,bayrak:.05,kup:.05,sedir:.07,cicek:.06},b=(Array.isArray(S.deco)?S.deco:[]).reduce((a,d)=>a+(d&&K[d.k]?Math.max(100,Math.round(K[d.k]*Math.max(2000,tradeAvg())/50)*50):0),0);delete S.deco;delete S.decoOwn;delete S.sealsDeco;if(b>0){S.akce+=b;led('dg',b);S.news.unshift(L`Han süsleme kaldırıldı. Süslere verdiğin para geri geldi: ${fmtN(b)} akçe.`)}}if(!Array.isArray(S.yad)){S.yad=[];for(const r of Object.keys(S.visited||{}))if(yadDef(r))S.yad.push({id:r,s:null,p:'',r})}if(!S.gp)S.gp=[{n:S.season?S.season.n:1,seals:S.seals||0,inc:0}];if(S.dxm==null){S.dx=S.dx||{b:{}};[...owned(),...(S.nest||[]),...(S.retired||[])].forEach(c=>{if(c.p&&c.p.length)S.dx.b[c.sp]=1});const n=dxN();S.dxm=DXM.filter(x=>x[0]<=n).length;if(n&&S.news){const nx=DXM[S.dxm];S.news.unshift(nx?L`Tür defteri: ${n} türde. Sıradaki ödül ${nx[0]} türde.`:L`Tür defteri: ${n} türde, tamam.`)}}
 }
 /* payoffs the player should see where they are looking (the strip over every window); presentation only, the money is already credited.
@@ -13846,7 +13907,7 @@ function hekimAuto(){if(S.hekimAuto===0||!offerOn()||!hekimFit(S.offer))return f
 function doorHTML(){if(!offerOn())return'';const o=S.offer,idle=S.cvs.findIndex(cv=>!cv.trip&&!cv.report),tn=o.k==='heal'?tiredN():0;
   return `<div class="card stack" style="border-color:var(--orchid);gap:8px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="eyebrow" style="color:var(--orchid)">${L`Kapıda biri var`}</span><span class="small muted tabular" style="flex:none">${L`gitmesine <span data-left="${o.until}"></span>`}</span></div><details><summary class="small" style="color:var(--fg);min-height:40px;display:flex;align-items:center">${({rush:L`${o.r&&ROUTES[o.r]?ROUTES[o.r].city:''} kâhyası: ilk kervana +%50`,chick:L`Çoban: ${o.c?SP[o.c.sp].name:''} yavrusu`,heal:tn?L`Hekim: ${tn} yorgun pet dinçleşir`:L('Hekim: şu an yorgun pet yok'),read:L('Kâtip: üç petin soyunu söyler')})[o.k]}</summary><div class="small muted">${o.t}</div></details>
    ${o.k==='heal'?`<p class="small muted" style="margin:0">${L('Yorgun pet kervanda daha az verir. Hekim hepsini birden dinlendirir.')}</p><button class="btn ghost small" style="min-height:40px" data-act="hekimauto" aria-pressed="${S.hekimAuto!==0}">${S.hekimAuto!==0?L`Hekim gelince kendiliğinden çağır: <b class="up">açık</b>`:L`Hekim gelince kendiliğinden çağır: kapalı`}</button>`:''}
-   ${o.k==='chick'?`<div class="row" style="gap:10px;flex-wrap:nowrap"><canvas data-oc="1" style="width:64px;aspect-ratio:160/110;flex:none"></canvas><span class="small muted">${L`${keyStats(o.c.sp).map(k=>`${SL[k]} ${eff(o.c)[k]}`).join(' · ')||L('Süs peti')} · soyu bilinmiyor`}</span></div>`:''}
+   ${o.k==='chick'?`<div class="row" style="gap:10px;flex-wrap:nowrap"><canvas data-oc="1" style="width:64px;aspect-ratio:160/110;flex:none"></canvas><span class="small muted">${L`${keyStats(o.c.sp).map(k=>`${SL[k]} ${eff(o.c)[k]}`).join(' · ')||L('Maskot')} · soyu bilinmiyor`}</span></div>`:''}
    <div class="row" style="gap:6px">${o.k==='rush'?(idle>=0?`<button class="btn pri" style="flex:1" data-act="offergo" data-i="${idle}">${L`${ROUTES[o.r].city} için kervan kur (+%50)`}</button>`:`<span class="small muted">${L`Handa boş kervan yok; biri dönerse yetişebilirsin.`}</span>`):`<button class="btn pri" style="flex:1" data-act="offerok" ${S.akce<o.cost?'disabled':''}>${o.k==='chick'?L`Al · ${fmtN(o.cost)} ak.`:L`Kabul · ${fmtN(o.cost)} ak.`}</button>`}<button class="btn ghost" data-act="offerno">${L`Geri çevir`}</button></div></div>`}
 /* friendship with a city grows with every caravan that reaches it (two when it brings what the city asked for): known at 5, friend at 15, sister city at 30 */
 const FR=[5,15,30],FRN=[L('yabancı'),L('tanıdık'),L('dost§city'),L('kardeş şehir')];
@@ -13966,7 +14027,7 @@ function sigWhy(c){const g=SIG[c.sp];if(!g)return null;
   for(const cv of S.cvs||[]){const mem=cv.trip?cv.trip.members:cv.slots,sl=Object.keys(mem||{}).find(k=>mem[k]===c.id);if(!sl)continue;
     if(sigAct(sigMM(mem)).some(x=>x.c===c))return null;return g.leg||g.s.includes(slotRole(sl))?L('aynı yetenek kervanda bir kez sayılır'):L('bu yerde çalışmaz')}
   return L('şu an kervanda değil')}
-const sigRow=c=>{const g=SIG[c.sp];if(!g||!sigShow())return'';const w=sigWhy(c);return `<div class="small"><b>${L`Özel yetenek: ${g.n}`}</b> · ${sigFx(g)}. <span class="muted">${sigWhere(g)}${w?` · ${w}`:''}.</span></div>`};
+const sigRow=c=>{const g=SIG[c.sp];if(!g||(!sigShow()&&!g.home))return'';const w=sigWhy(c);return `<div class="small"><b>${L`Özel yetenek: ${g.n}`}</b> · ${sigFx(g)}. <span class="muted">${sigWhere(g)}${w?` · ${w}`:''}.</span></div>`};
 const sigDex=s=>{const g=SIG[s];return g?`<p class="small" style="margin:0"><b>${L`Özel yetenek: ${g.n}`}</b> · ${sigFx(g)}. <span class="muted">${sigWhere(g)}.</span></p>`:''};
 function caravan(routeId,real){
   const r=routeNow(routeId),get=(c,k)=>(real?eff(c)[k]:est(c,k).mid)*fatMul(c)*lvMul(c);
@@ -14994,7 +15055,7 @@ function rep(sp){const m=SP[sp].m;return{id:sp.length*13,sp,g:{...m},hue:0,pat:[
 function drawAll(root){if(REALDOM&&window.__bldThumb)root.querySelectorAll('canvas[data-bld]').forEach(cv=>window.__bldThumb(cv));root.querySelectorAll('canvas[data-oc]').forEach(cv=>{if(S.offer&&S.offer.c)drawC(cv,S.offer.c)});root.querySelectorAll('canvas[data-c]').forEach(cv=>{const c=findC(cv.dataset.c);if(c)drawC(cv,c)});root.querySelectorAll('canvas[data-sp]').forEach(cv=>drawC(cv,rep(cv.dataset.sp)))}
 
 /* ================= UI PIECES ================= */
-const roleChips=sp=>SP[sp].role.map(r=>`<span class="role r-${r}">${ROLES[r].n}</span>`).join('');
+const rChip=r=>`<span class="role r-${r}">${RIC[r]}${ROLES[r].n}</span>`,roleChips=sp=>SP[sp].role.map(rChip).join('');
 function traitChips(c){
   const out=c.traits.map(t=>`<span class="trait ${TR[t].bad?'bad':TR[t].gold?'gold':''}">${TR[t].n}</span>`);
   if(isSilver(c))out.unshift(`<span class="trait gold">${L`Gümüş`}</span>`);
@@ -15024,23 +15085,26 @@ const rowChips=(c,rare)=>{const all=[...pureKeys(c).map(()=>`<span class="trait 
 /* a creature as a card in the stable grid: picture first, one big number, level and one tag */
 /* round 24 (owner: "why is the age not shown?"): a pet's age in years (one a season) next to its species; the last two years in red */
 const ageTxt=c=>c.age==null?'':stage(c)==='yavru'?L('yavru'):L`${c.age} yaş`;
-const ageC=c=>{const t=ageTxt(c);return t?` · <span class="${stage(c)==='yasli'||stage(c)==='son'?'down':''}">${t}</span>`:''};
 /* round 28 (owner: "the tags and the cards are very bad UX"): a picture tile in the role's colour with the role's icon, one status ribbon at
-   most, then the name and one number. o.word: the number's name in words (mixed lists); without it the list's heading names the number */
+   most, then the name, species · age and one named number. Round 33 (owner: "the same thing looks different on each tab"): every grid draws the same card (all role icons, species · age, the number with its short name, CSL); o.word is no longer read. Was: o.word: the number's name in words (mixed lists); without it the list's heading names the number */
 const RIC={yuk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5 12 4l8 4.5v7.5L12 20.5 4 16z" fill="currentColor"/><path d="M4 8.5 12 13l8-4.5M12 13v7.5M8 6.2l8 4.6" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="1.5"/></svg>',
- rehber:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M16.2 7.8 13.6 13.6 7.8 16.2 10.4 10.4z" fill="rgba(0,0,0,.5)"/></svg>',
+ rehber:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.5h2.8v19h-2.8z" fill="currentColor"/><path d="M10.6 2.5h2.8v19h-2.8z" fill="rgba(0,0,0,.38)"/><path d="M3.5 4.6h12.6l3.4 3.1-3.4 3.1H3.5z" fill="currentColor"/><path d="M20.5 12.4H7.9l-3.4 3.1 3.4 3.1h12.6z" fill="currentColor"/><path d="M6 7.7h7.6M9.5 15.5h8.5" stroke="rgba(0,0,0,.32)" stroke-width="1.5" stroke-linecap="round"/></svg>',
  bekci:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10v-6z" fill="currentColor"/><path d="M12 5v13.8c3.2-1.6 5.4-4 5.4-7.3V7.1z" fill="rgba(0,0,0,.28)"/></svg>',
  sucu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.4 4.4 6.4 8 6.4 11.8a6.4 6.4 0 0 1-12.8 0C5.6 10.5 8.6 6.9 12 2.5z" fill="currentColor"/><path d="M9 14.5a3 3 0 0 0 2.6 2.9" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.6" stroke-linecap="round"/></svg>',
  sus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg>'};
 const rIc=r=>`<i class="ri r-${r}" title="${ROLES[r].n}">${RIC[r]}</i>`;
-const stLine=(c,r=SP[c.sp].role[0])=>{const k=ROLES[r].stat||keyStats(c.sp)[0];return k?[SL[k],eff(c)[k]]:[L`Değer`,fmtN(sellPrice(c))]};
+const CSL={guc:L('Güç§card'),hiz:L('Hız§card'),day:L('Dayan.§card'),ces:L('Ces.§card')};
+/* round 34: a mascot (süs) has no value of its own; its card and row show what it does at the han (its home skill) */
+const homeFx=c=>{const g=SIG[c.sp];if(!g||!g.home)return null;const p=sigP(g.v);
+  return {fair:[L('Yarış§card'),'+'+p],guest:[L('Konuk§card'),'+'+p],egg:[L('Kuluçka§card'),'−'+p],rest:[L('Şifa§card'),'+'+p]}[g.home]||null};
+const stLine=(c,r=SP[c.sp].role[0])=>{const k=ROLES[r].stat||keyStats(c.sp)[0];return k?[CSL[k],eff(c)[k]]:homeFx(c)||[L`Değer`,fmtN(sellPrice(c))]};
 function ccard(c,o={}){const r=o.r||SP[c.sp].role[0],tg=o.tag!=null?o.tag:busyTag(c)||stTag(c),rr=rowChips(c,true),[sn,sv]=stLine(c,r),off=o.off||c.busy||isHurt(c);
-  return `<div class="cc v2 ro-${r}${off?' busy':''}${o.sel?' sel':''}" role="button" tabindex="0" data-act="${o.act||'open'}" data-id="${c.id}"><span class="cp"><canvas data-c="${c.id}" class="pcv"></canvas><span class="cri">${SP[c.sp].role.slice(0,2).filter(x=>x!==o.r).map(rIc).join('')}</span>${c.sx?`<span class="csx">${sxI(c)}</span>`:''}${rr?`<i class="crare${c.traits.some(t=>TR[t].bad)&&!isRare(c)?' bad':''}" title="${L`Nadir`}">✦</i>`:''}${tg?`<span class="cst">${tg}</span>`:''}</span><b class="ell">${c.name}</b><span class="ccs ell">${o.cs||SP[c.sp].name+(o.word?ageC(c):'')}</span>${o.sub?`<span class="ccp">${o.sub}</span>`:''}<span class="ccv">${o.val!=null?o.val:o.word?`<span class="pw">${sn} <em>${sv}</em></span>`:`<span class="pw">${o.r?'':rIc(r)}<em>${sv}</em></span><small class="cag">${ageTxt(c)}</small>`}</span>${o.word&&rr?`<span class="ccc">${rr}</span>`:''}${o.btn?`<span class="ccb">${o.btn}</span>`:''}</div>`}
+  return `<div class="cc v2 ro-${r}${off?' busy':''}${o.sel?' sel':''}" role="button" tabindex="0" data-act="${o.act||'open'}" data-id="${c.id}"><span class="cp"><canvas data-c="${c.id}" class="pcv"></canvas><span class="cri">${SP[c.sp].role.slice(0,2).map(rIc).join('')}</span>${c.sx?`<span class="csx">${sxI(c)}</span>`:''}${rr?`<i class="crare${c.traits.some(t=>TR[t].bad)&&!isRare(c)?' bad':''}" title="${L`Nadir`}">✦</i>`:''}${tg?`<span class="cst">${tg}</span>`:''}</span><b class="ell">${c.name}</b><span class="ccs ell">${SP[c.sp].name}</span>${o.sub?`<span class="ccp">${o.sub}</span>`:''}<span class="ccv">${o.val!=null?o.val:`<span class="pw">${sn} <em>${sv}</em></span>`}<small class="cag${stage(c)==='yasli'||stage(c)==='son'?' down':''}">${ageTxt(c)}</small></span>${rr?`<span class="ccc">${rr}</span>`:''}${o.btn?`<span class="ccb">${o.btn}</span>`:''}</div>`}
 function crow(c,o={}){
   const ks=keyStats(c.sp);
   return `<div class="cr${o.cls?' '+o.cls:''} ${c.busy||isHurt(c)?'busy':''} ${o.sel?'sel':''}" role="button" tabindex="0" data-act="${o.act||'open'}" data-id="${c.id}"><canvas data-c="${c.id}"></canvas>
    <span class="ci"><span class="cn"><b>${c.name}</b>${sxI(c)}${o.nolv||(lvOf(c)<5&&!c.spt)?'':`<span class="lvt${c.spt?' up':''}">${lvOf(c)}</span>`}${o.notag?'':stTag(c)+busyTag(c)}</span><span class="cs">${o.line!=null?o.line:`<span class="ell">${SP[c.sp].name}</span>${o.role?roleChips(c.sp):''}`}${o.line!=null&&!o.chips?'':rowChips(c,o.rare)}</span></span>
-   ${o.right!=null?o.right:ks.length?`<span class="cvr">${ks.slice(0,2).map(k=>kv2(c,k)).join('')}${ks.length===1&&c.gn&&kbOf(c)>0&&!o.nob&&!(S.tut&&!S.tut.done)?`<span class="kv2"><small style="letter-spacing:0;font-weight:500">${L`soy: ${soyOf(c,ks[0])}`}</small></span>`:''}</span>`:''}${o.btn||''}</div>`;
+   ${o.right!=null?o.right:!ks.length&&homeFx(c)?`<span class="cvr"><span class="kv2"><small>${homeFx(c)[0]}</small><b>${homeFx(c)[1]}</b></span></span>`:ks.length?`<span class="cvr">${ks.slice(0,2).map(k=>kv2(c,k)).join('')}${ks.length===1&&c.gn&&kbOf(c)>0&&!o.nob&&!(S.tut&&!S.tut.done)?`<span class="kv2"><small style="letter-spacing:0;font-weight:500">${L`soy: ${soyOf(c,ks[0])}`}</small></span>`:''}</span>`:''}${o.btn||''}</div>`;
 }
 const lvl=(l,max)=>`<span class="lvl">${Array.from({length:max+1},(_,i)=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span>`;
 const statLabel=st=>st.split('+').map(k=>SL[k].toLowerCase()).join(' + ');
@@ -15366,7 +15430,7 @@ const V={};
 /* ===== KULUÇKA (round 27, the owner: "I must see clearly what is active and when it is done") =====
    The Ahır window has two pages: Petler and Kuluçka. Kuluçka lists every nest slot: the egg, its parents, the time left and the clock time it is
    ready (the next one first), the free slots, the next slot to build, then the chicks that wait. Same rows in the Şimdi window (filled ones only). */
-let AHV='pet',EGGNEW=0;
+let EGGNEW=0;
 const EGK={yuk:['#f8ead0','#e0a526'],rehber:['#ecf3e6','#1fa196'],bekci:['#fae6da','#d8503f'],sucu:['#e6eefb','#3f7fd0'],sus:['#f3e9fa','#9a63cc'],hy:['#f1ddf8','#7d4fa8'],kum:['#f3dcab','#b07a2c'],vaha:['#cdf2ea','#1f8f84'],safak:['#ffd9c4','#d2542f']};
 const eggSvg=([a,b])=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125"><defs><clipPath id="e"><path d="M50 4C74 4 92 44 92 74C92 102 73 121 50 121C27 121 8 102 8 74C8 44 26 4 50 4Z"/></clipPath></defs><g clip-path="url(#e)"><rect width="100" height="125" fill="${a}"/><path d="M70 0C92 40 92 92 62 125L100 125L100 0Z" fill="#5a2f10" opacity=".13"/><path d="M0 66L10 58L24 70L38 58L52 70L66 58L80 70L94 58L104 66L104 84L94 76L80 88L66 76L52 88L38 76L24 88L10 76L0 84Z" fill="${b}"/><path d="M0 66L10 58L24 70L38 58L52 70L66 58L80 70L94 58L104 66" fill="none" stroke="#fff8e6" stroke-opacity=".7" stroke-width="2"/><g fill="${b}" opacity=".8"><circle cx="36" cy="36" r="5"/><circle cx="60" cy="28" r="4"/><circle cx="69" cy="46" r="5.5"/><circle cx="48" cy="49" r="3"/><circle cx="32" cy="102" r="4"/><circle cx="55" cy="106" r="5"/><circle cx="72" cy="99" r="3.5"/></g><path d="M50 4C26 4 8 44 8 74" fill="none" stroke="#fffdf2" stroke-opacity=".85" stroke-width="7"/></g><path d="M50 4C74 4 92 44 92 74C92 102 73 121 50 121C27 121 8 102 8 74C8 44 26 4 50 4Z" fill="none" stroke="#5a3a22" stroke-width="3"/></svg>`;
 const eggVars=()=>{if(REALDOM)Object.entries(EGK).forEach(([k,v])=>document.documentElement.style.setProperty('--eg-'+k,`url("data:image/svg+xml,${encodeURIComponent(eggSvg(v))}")`))};
@@ -15394,7 +15458,7 @@ let HXP=null,HXB=null;const HXSEEN=new Set(),HXT=2400;
 const hxKids=(ids,kind)=>{if(!REALDOM)return;const xs=ids.filter(id=>!HXSEEN.has(id)).map(findLC).filter(Boolean).map(c=>({c,kind:kind||(SP[c.sp].hybrid?'hy':SP[c.sp].role[0])}));if(xs.length)HXP=[...(HXP||[]),...xs]};
 const hxOf=id=>(S.hatched||[]).some(x=>!x.an&&x.ids.includes(id));
 /* where a finished clutch opens by itself: the han, and the Kuluçka page */
-const hxPlace=()=>S.tab==='han'||(S.tab==='ahir'&&AHV==='kul'&&!S.pairMode&&!S.sel);
+const hxPlace=()=>S.tab==='han'||(S.tab==='kul');
 const hxSnd=f=>{try{const s=window.__han3d&&window.__han3d.snd;if(s)f(s)}catch(e){}};
 const HXR=c=>isSilver(c)?['rgba(206,226,255,.8)',L('Nadir')]:eggIsRare(c)?['rgba(255,206,74,.85)',L('Nadir')]:SP[c.sp].hybrid?['rgba(214,150,255,.65)','']:['rgba(255,231,170,.42)',''];
 function hxEgg(o,d){const {c,kind}=o,[rc,tag]=HXR(c),col=EGK[kind]||EGK.sus,sd=Array.from({length:11},(_,i)=>{const a=i/11*6.28+(c.id%7)*.3,q=70+((c.id*(i+3))%9)*9;return `<i class="sd" style="background:${col[i%2]};--x:${Math.round(Math.cos(a)*q)}px;--y:${Math.round(Math.sin(a)*q-34)}px;--r:${i*67}deg"></i>`}).join('');
@@ -15594,28 +15658,30 @@ function pairView(){
   const head=`<div class="ptop"><div class="pslots">${slot(a,'a')}<span class="pegg"><i class="eggshape"></i></span>${slot(b,'b')}</div>${sum||`<p class="phint">${hint}</p>`}${why?`<p class="gate no" style="margin:6px 0 0">${why}</p>`:''}</div>`;
   let body;
   if(a){const ok=all.filter(c=>!pairNo(a,c)).map(c=>({c,...pairKids(a,c)})).sort((x,y)=>(y.c===tm)-(x.c===tm)||(y.P?y.P.better:y.o.type==='hybrid'?.5:-1)-(x.P?x.P.better:x.o.type==='hybrid'?.5:-1)||(y.P?y.P.hi:0)-(x.P?x.P.hi:0)),no=all.filter(c=>pairNo(a,c));
-    const val=x=>x.P?`<span class="pw kid"><em>${x.P.lo}–${x.P.hi}</em></span>${newb?'':`<small class="cag up">▲${fmtP(x.P.better)}</small>`}`:`<span class="pw kid hy">${S.seen[x.o.sp]?L`Melez: ${SP[x.o.sp].name}`:L('Yeni tür çıkar')}</span>`;
+    const val=x=>x.P?`<span class="pw kid">${L('Yavru§card')} <em>${x.P.lo}–${x.P.hi}</em></span>${newb?'':`<small class="cag up">▲${fmtP(x.P.better)}</small>`}`:`<span class="pw kid hy">${S.seen[x.o.sp]?L`Melez: ${SP[x.o.sp].name}`:L('Yeni tür çıkar')}</span>`;
     const ss=all.filter(c=>c.sp===a.sp&&stage(c)!=='yavru'&&!sexOk(a,c)).length,lone=ss&&!ok.some(x=>x.c.sp===a.sp);
-    body=`<div class="rh"><b>${L`Eş olabilenler`}</b><span class="rhn">${ok.length}</span></div>${ok.length?`<div class="ccg g3">${ok.map(x=>ccard(x.c,{val:val(x),cs:x.P?L`Yavru: ${SL[x.k]}`:'',tag:x.c===tm?`<span class="tag tuc">${L('Önerilen eş')}</span>`:kinLvl(kinF(a,x.c))?kinChip(a,x.c):''})).join('')}</div>${newb?'':`<p class="muted small" style="margin:6px 0 0">${L`▲ yavrunun anneyi de babayı da geçme şansı`}</p>`}`:`<div class="empty">${L`Şu an uygun eş yok.`}</div>`}${lone?`<p class="small" style="margin:8px 0 0;color:var(--saffron)">${a.sx==='e'?L`Ahırdaki öbür ${ss} ${SP[a.sp].name} de erkek. Aynı türden yavru için dişi bir eş gerek: Pazar ya da Damızlık.`:L`Ahırdaki öbür ${ss} ${SP[a.sp].name} de dişi. Aynı türden yavru için erkek bir eş gerek: Pazar ya da Damızlık.`}</p>`:''}${no.length?`<details class="fold" style="margin-top:12px"><summary>${L`Eşleşemeyenler · ${no.length}`}</summary><div class="ccg g3">${no.map(c=>ccard(c,{off:1,tag:`<span class="tag">${pairNo(a,c)}</span>`})).join('')}</div></details>`:''}`}
+    body=`<div class="rh"><b>${L`Eş olabilenler`}</b><span class="rhn">${ok.length}</span></div>${ok.length?`<div class="ccg g3">${ok.map(x=>ccard(x.c,{val:val(x),tag:x.c===tm?`<span class="tag tuc">${L('Önerilen eş')}</span>`:kinLvl(kinF(a,x.c))?kinChip(a,x.c):''})).join('')}</div>${newb?'':`<p class="muted small" style="margin:6px 0 0">${L`▲ yavrunun anneyi de babayı da geçme şansı`}</p>`}`:`<div class="empty">${L`Şu an uygun eş yok.`}</div>`}${lone?`<p class="small" style="margin:8px 0 0;color:var(--saffron)">${a.sx==='e'?L`Ahırdaki öbür ${ss} ${SP[a.sp].name} de erkek. Aynı türden yavru için dişi bir eş gerek: Pazar ya da Damızlık.`:L`Ahırdaki öbür ${ss} ${SP[a.sp].name} de dişi. Aynı türden yavru için erkek bir eş gerek: Pazar ya da Damızlık.`}</p>`:''}${no.length?`<details class="fold" style="margin-top:12px"><summary>${L`Eşleşemeyenler · ${no.length}`}</summary><div class="ccg g3">${no.map(c=>ccard(c,{off:1,tag:`<span class="tag">${pairNo(a,c)}</span>`})).join('')}</div></details>`:''}`}
   else{const can=c=>!busyW(c)&&all.some(d=>d!==c&&!pairNo(c,d)),ok=all.filter(can),no=all.filter(c=>!can(c));
     body=`${coach?'':`<button class="btn" style="width:100%;margin-top:4px" data-act="ideas">${L`Hazır çiftlere bak`}</button>`}${roleGroups(ok,0)}${ok.length?'':`<div class="empty" style="margin-top:10px">${L`Şu an eşleşebilecek iki pet yok.`}</div>`}${no.length?`<details class="fold" style="margin-top:12px"><summary>${L`Eşleşemeyenler · ${no.length}`}</summary><div class="ccg g3">${no.map(c=>ccard(c,{off:1,tag:`<span class="tag">${busyW(c)||L('Eşi yok')}</span>`})).join('')}</div></details>`:''}`}
   return `<section class="pairpg">${head}${body}</section><div class="gobar ahf"><div class="in"><button class="btn" data-act="pairoff">${L`Vazgeç`}</button><button class="btn pri" data-act="breed" data-a="${a?a.id:0}" data-b="${b?b.id:0}" ${a&&b&&!why?'':'disabled'}>${a&&b?L`Kuluçkaya koy · ${fmtN(cost)} ak. · ${fmtT(eggT(a,b))}`:L('Kuluçkaya koy')}</button></div></div>`}
 /* the Ahır's pets by role: a heading names the role and its number; max 0 = all */
 const AROLE=['yuk','rehber','bekci','sucu','sus'];
 const aKey=(c,r)=>ROLES[r].stat?eff(c)[ROLES[r].stat]:value(c);
-const roleGroups=(xs,max)=>AROLE.map(r=>[r,xs.filter(c=>SP[c.sp].role[0]===r).sort((a,b)=>aKey(b,r)-aKey(a,r))]).filter(([,l])=>l.length).map(([r,l])=>`<div class="rh">${rIc(r)}<b>${ROLES[r].n}</b><span class="rhn">${l.length}</span><span class="rhs">${ROLES[r].stat?SL[ROLES[r].stat]:L('Değer')}</span></div><div class="ccg g3">${(max?l.slice(0,max):l).map(c=>ccard(c,{r})).join('')}</div>${max&&l.length>max?`<button class="btn ghost small" style="margin-top:8px;width:100%" data-act="ahirmore" data-k="${r}">${moreRole(r,l.length-max)}</button>`:''}`).join('');
+const roleGroups=(xs,max)=>AROLE.map(r=>[r,xs.filter(c=>SP[c.sp].role[0]===r).sort((a,b)=>aKey(b,r)-aKey(a,r))]).filter(([,l])=>l.length).map(([r,l])=>`<div class="rh">${rIc(r)}<b>${ROLES[r].n}</b><span class="rhn">${l.length}</span></div><div class="ccg g3">${(max?l.slice(0,max):l).map(c=>ccard(c,{r})).join('')}</div>${max&&l.length>max?`<button class="btn ghost small" style="margin-top:8px;width:100%" data-act="ahirmore" data-k="${r}">${moreRole(r,l.length-max)}</button>`:''}`).join('');
 V.ahir=()=>{
   if(S.pairMode||S.sel&&S.cr[S.sel])return pairView();
   const cnt=k=>owned().filter(c=>!k||SP[c.sp].role.includes(k)).length,flt=S.ahirF&&cnt(S.ahirF)?S.ahirF:null;
   const chips=owned().length<9&&!flt?'':`<div class="rtabs" role="tablist">${[['',L('Hepsi')],...AROLE.map(k=>[k,ROLES[k].n])].filter(([k])=>!k||cnt(k)).map(([k,n])=>`<button role="tab" class="${(flt||'')===k?'on':''}${k?' ro-'+k:''}" data-act="ahirf" data-k="${k}">${k?rIc(k):`<b class="rta">${cnt('')}</b>`}<span>${n}</span></button>`).join('')}</div>`;
-  const body=flt?`<div class="rh">${rIc(flt)}<b>${ROLES[flt].n}</b><span class="rhn">${cnt(flt)}</span><span class="rhs">${ROLES[flt].stat?SL[ROLES[flt].stat]:L('Değer')}</span></div><div class="ccg g3">${owned().filter(c=>SP[c.sp].role.includes(flt)).sort((a,b)=>aKey(b,flt)-aKey(a,flt)).map(c=>ccard(c,{r:flt})).join('')}</div>${cnt(flt)>5?`<button class="btn ghost small" style="margin-top:8px;width:100%" data-act="cull" data-k="${flt}">${L`Zayıfları seç ve sat`}</button>`:''}`:roleGroups(owned(),6);
+  const body=flt?`<div class="rh">${rIc(flt)}<b>${ROLES[flt].n}</b><span class="rhn">${cnt(flt)}</span></div><div class="ccg g3">${owned().filter(c=>SP[c.sp].role.includes(flt)).sort((a,b)=>aKey(b,flt)-aKey(a,flt)).map(c=>ccard(c,{r:flt})).join('')}</div>${cnt(flt)>5?`<button class="btn ghost small" style="margin-top:8px;width:100%" data-act="cull" data-k="${flt}">${L`Zayıfları seç ve sat`}</button>`:''}`:roleGroups(owned(),6);
   /* eggs and hatchlings live in the Ahır too (not only in the Şimdi window), above the monsters */
-  const gd=REALDOM&&gdOn(),kv=AHV==='kul'&&!gd,segY=gd?'':`<div class="seg" role="tablist" style="margin-bottom:10px"><button class="${kv?'':'on'}" data-act="ahv" data-k="pet" role="tab">${L`Petler`} · ${owned().length}</button><button class="${kv?'on':''}" data-act="ahv" data-k="kul" role="tab">${L`Kuluçka`} · ${kulN()}/${kulSlots()}${S.nest.length||S.eggs.some(eggRdy)?'<i class="segd"></i>':''}</button></div>`;
+  const gd=REALDOM&&gdOn();
   const avluF=!flt&&S.retired.length?`<details class="fold" style="margin-top:10px"><summary>${L`Avlu · ${S.retired.length}`}</summary>${hanParts().avlu}</details>`:'';
   const free=kulFree(),foot=free>0&&owned().length>1?`<div class="gobar ahf"><div class="in"><button class="btn" style="white-space:nowrap" data-act="ideas">${L`Hazır çiftler`}</button><button class="btn pri" data-act="pairmode">${L`Eş seç · ${free} boş yuva`}</button></div></div>`:'';
-  return `<section>${segY}${kv?kulView():`${gd&&(S.eggs.length||S.nest.length)?kulView():''}${chips}
-  ${sifaLine()}${owned().length?'':`<div class="empty" style="margin-top:12px">${L`Ahır boş. Bekleyen yavruları tut ya da Pazardan pet al.`}</div>`}${body}${avluF}${(()=>{const fb=feedBill();return fb.total?`<p class="small muted" style="margin:14px 0 0">${L`Sezonluk yem`} <b style="color:var(--fg)">${L`${fmtN(fb.total)}</b> akçe${fb.crowd?` · <span class="down">${L`kalabalık gideri ${fmtN(fb.crowd)}`}</span>${fb.top[1]>8?`<br>${L`Aynı türden sekizden sonraki her pet iki kat yem yer: ${fb.top[1]} ${SP[fb.top[0]].name}.`}`:''}`:''}`}</p>`:''})()}`}</section>${foot}`;
+  return `<section>${gd&&(S.eggs.length||S.nest.length)?kulView():''}${chips}
+  ${sifaLine()}${owned().length?'':`<div class="empty" style="margin-top:12px">${L`Ahır boş. Bekleyen yavruları tut ya da Pazardan pet al.`}</div>`}${body}${avluF}${(()=>{const fb=feedBill();return fb.total?`<p class="small muted" style="margin:14px 0 0">${L`Sezonluk yem`} <b style="color:var(--fg)">${L`${fmtN(fb.total)}</b> akçe${fb.crowd?` · <span class="down">${L`kalabalık gideri ${fmtN(fb.crowd)}`}</span>${fb.top[1]>8?`<br>${L`Aynı türden sekizden sonraki her pet iki kat yem yer: ${fb.top[1]} ${SP[fb.top[0]].name}.`}`:''}`:''}`}</p>`:''})()}</section>${foot}`;
 };
+/* the Kuluçka: its own window (round 34; was the Ahır's second page). Eggs, free nests, the next nest to build and the waiting chicks; a free nest's row starts a new egg */
+V.kul=()=>`<section>${kulView()}</section>`;
 /* is there a clearly better plan for this caravan than the one it last ran? the freshest team is tried on every open road with every load */
 const gapMin=()=>clamp((S.gapAvg||0)/MIN*S.speed,0,480);
 function planAlt(){
@@ -15883,7 +15949,7 @@ function pzSat(){const M=mk(),n=S.season.n,seen=new Set(),mine=new Set([...owned
     ws=(M.wants||[]).filter(w=>!w.taken&&w.end>=n).sort((a,b)=>(mine.has(b)?1:0)-(mine.has(a)?1:0)||b.mul-a.mul).filter(w=>{const t=wantTxt(w);if(seen.has(t))return false;seen.add(t);return true});
   const wrow=w=>`<button class="dchip want${mine.has(w)?' on':''}" data-act="how" data-t="w" data-wid="${w.id}" title="${L`Aradığı gibi bir pete %${Math.round((w.mul-1)*100)} fazla öder.`}"><span>${L`<b>Aranan:</b> ${wantTxt(w)}`}</span><em class="up">+${pct(Math.round((w.mul-1)*100))}</em></button>`;
   const wl=ws.length?`<div class="wants">${ws.map(wrow).join('')}</div>`:`<p class="muted small" style="margin:0">${L`Bu sezon özel istek yok.`}</p>`;const wtip=ws.length?`<p class="muted small" style="margin:6px 0 0">${L`Bir isteğe dokun: nasıl yetiştirileceğini gör, hedef yap.`}</p>`:'';
-  const dem=['yuk','rehber','bekci','sucu','sus'].map(r=>[r,seasonDem(r)]).filter(([,d])=>d>1.05||d<.95).map(([r,d])=>`<span class="dchip"><span class="role r-${r}">${ROLES[r].n}</span><b class="${d>1?'up':'down'}">${d>1?L('aranıyor'):L('az aranıyor')} ×${d.toFixed(1).replace('.',DECS)}</b></span>`).join('')||`<span class="muted small">${L`Bu sezon bütün roller normal fiyatta.`}</span>`;
+  const dem=['yuk','rehber','bekci','sucu','sus'].map(r=>[r,seasonDem(r)]).filter(([,d])=>d>1.05||d<.95).map(([r,d])=>`<span class="dchip">${rChip(r)}<b class="${d>1?'up':'down'}">${d>1?L('aranıyor'):L('az aranıyor')} ×${d.toFixed(1).replace('.',DECS)}</b></span>`).join('')||`<span class="muted small">${L`Bu sezon bütün roller normal fiyatta.`}</span>`;
   const g=Object.keys(SP).map(sp=>[sp,glutMul(sp)]).filter(([,m])=>m<.93).sort((a,b)=>a[1]-b[1]),gl=g.length?`<p class="small" style="margin:8px 0 0">${L`<b>Pazar doydu:</b> ${g.slice(0,3).map(([sp,m])=>`${SP[sp].name} <span class="down">−${pct(Math.round((1-m)*100))}</span>`).join(', ')}${g.length>3?` ${L`ve ${g.length-3} tür daha`}`:''}. Satmaya ara verince fiyat toparlanır.`}</p>`:'';
   const xs=[...owned(),...S.nest].filter(c=>stage(c)!=='yavru'&&!c.busy).map(c=>({c,w:wantFor(c),v:refPrice(c)})).sort((a,b)=>(b.w?1:0)-(a.w?1:0)||b.v-a.v);
   const cards=xs.map(({c,w})=>ccard(c,{act:'lsheet',word:1,tag:w?`<span class="tag fir">${L`Aranan`}</span>`:'',sub:pzHint(c),btn:`<button class="btn small" data-act="lsheet" data-id="${c.id}">${L`İlan ver`}</button>`})).join('');
@@ -16084,7 +16150,7 @@ function slotSheet(slot){
   const delta=c=>{S.slots[slot]=c.id;const x=caravan(S.route,false);S.slots[slot]=cur;return{d:x.expect-x.cost-net0,bad:x.bad-x.cost}};
   const list=owned().filter(c=>(free?SP[c.sp].role.some(q=>q!=='sus'):SP[c.sp].role.includes(role))&&!c.busy&&!isHurt(c)&&!used.has(c.id)&&c.id!==cur&&!isGuard(c)).map(c=>({c,...delta(c)})).sort((a,b)=>b.d-a.d).slice(0,14);
   return `<h2 style="margin:0">${free?L('Serbest yer'):L`${ROLES[role].n} seç`}</h2><p class="muted small" style="margin:0">${L`${free?L('İkinci bir yük peti gücünün %60\'ını yüke katar. İkinci bir rehber, bekçi ya da sucu yük taşımaz ama baktığı tehlikenin kaybını yarıya indirir: değerli ya da kırılgan malla, zorlu yolda işe yarar.'):L`Bu yer ${SL[st].toLowerCase()} değerine bakar.`} Sağdaki sayı, şimdiki ekibe göre beklenen kazanç farkı.`}</p>
-   ${list.length?list.map(({c,d,bad})=>{const fr=free&&!SP[c.sp].role.includes('yuk')?SP[c.sp].role.find(q=>q!=='sus'):role,fs=ROLES[fr].stat;return `<div class="pick"><canvas data-c="${c.id}"></canvas><div class="pi"><b>${c.name}</b> ${free?`<span class="role r-${fr}">${ROLES[fr].n}</span>`:''}<div class="muted small">${SP[c.sp].name} · ${SL[fs].toLowerCase()} ${est(c,fs).mid}</div><div class="small tabular"><b class="${d>0?'up':d<0?'down':'muted'}">${L`${(d>=0?'+':'−')+fmtN(Math.abs(d))} ak.`}</b> <span class="muted">· ${L`en kötü gün ${fmtN(bad)}`}</span></div>${(()=>{const k=SLOTS.map(([sl])=>sl!==slot&&S.slots[sl]&&S.cr[S.slots[sl]]).filter(o=>o&&isKin(c,o));return k.length?`<div class="small up">${L`Aile bağı: ${k.map(o=>kinWord(c,o)).join(', ')}`}</div>`:''})()}${fatTag(c)?`<div class="small" style="color:var(--saffron)">${L`${fatTag(c)}: değerleri şu an −%${Math.round((1-fatMul(c))*100)}`}</div>`:''}</div><button class="btn tile" data-act="slotset" data-s="${slot}" data-id="${c.id}">${L`Seç`}</button></div>`}).join(''):`<div class="empty">${L`Uygun boşta pet yok.`}</div>`}
+   ${list.length?list.map(({c,d,bad})=>{const fr=free&&!SP[c.sp].role.includes('yuk')?SP[c.sp].role.find(q=>q!=='sus'):role,fs=ROLES[fr].stat;return `<div class="pick"><canvas data-c="${c.id}"></canvas><div class="pi"><b>${c.name}</b> ${free?rChip(fr):''}<div class="muted small">${SP[c.sp].name} · ${SL[fs].toLowerCase()} ${est(c,fs).mid}</div><div class="small tabular"><b class="${d>0?'up':d<0?'down':'muted'}">${L`${(d>=0?'+':'−')+fmtN(Math.abs(d))} ak.`}</b> <span class="muted">· ${L`en kötü gün ${fmtN(bad)}`}</span></div>${(()=>{const k=SLOTS.map(([sl])=>sl!==slot&&S.slots[sl]&&S.cr[S.slots[sl]]).filter(o=>o&&isKin(c,o));return k.length?`<div class="small up">${L`Aile bağı: ${k.map(o=>kinWord(c,o)).join(', ')}`}</div>`:''})()}${fatTag(c)?`<div class="small" style="color:var(--saffron)">${L`${fatTag(c)}: değerleri şu an −%${Math.round((1-fatMul(c))*100)}`}</div>`:''}</div><button class="btn tile" data-act="slotset" data-s="${slot}" data-id="${c.id}">${L`Seç`}</button></div>`}).join(''):`<div class="empty">${L`Uygun boşta pet yok.`}</div>`}
    <div class="row">${S.slots[slot]?`<button class="btn warn" data-act="slotclear" data-s="${slot}">${L`Yeri boşalt`}</button>`:''}<button class="btn ghost" data-act="close">${L`Kapat`}</button></div>`;
 }
 function orderSheet(o){
@@ -16271,8 +16337,10 @@ function bldCard(x,rec){
 /* what to build next: the wing of the next road, else the cheapest open building the kasa covers or nearly covers */
 function bldRec(Lq){const id=nextRoad(),w=id&&ROUTES[id]&&ROUTES[id].need||(!S.visited.tuz&&WING_ORDER.find(k=>!S.wings[k])),wx=w&&!S.wings[w]&&Lq.find(x=>x.key==='w:'+w&&x.st==='next');if(wx)return wx.n;
   const y=Lq.find(x=>x.st==='next'&&!x.why&&!x.up&&x.n!=='map'&&x.n!=='eser')||Lq.find(x=>x.st==='next'&&!x.why&&x.n!=='eser');return y?y.n:''}
+/* round 34: arrows on a horizontal row (shown only toward a side that has more), see the HORIZONTAL ROWS block */
+const hsBtn=d=>`<button class="hsb ${d<0?'l':'r'}" data-d="${d}" aria-label="${d<0?L`Sola kaydır`:L`Sağa kaydır`}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 function buildBar(){const Lq=bldCards(),r=bldRec(Lq);const j=Lq.findIndex(x=>x.n===r);if(j>0&&!S.usta)Lq.unshift(...Lq.splice(j,1));
-  return `<div class="bdr"><div class="bdh"><b>${L`Yapılar`}</b><span class="bdk">${S.usta?L`Usta çalışıyor`:L`Usta boşta`}</span><button class="gx" data-act="plan" aria-label="${L`Kapat`}">${XSVG}</button></div><div class="bdrow" data-bdrow>${Lq.map(x=>bldCard(x,x.n===r&&!x.up&&(!S.usta||x.ok))).join('')}</div></div>`}
+  return `<div class="bdr"><div class="bdh"><b>${L`Yapılar`}</b><span class="bdk">${S.usta?L`Usta çalışıyor`:L`Usta boşta`}</span><button class="gx" data-act="plan" aria-label="${L`Kapat`}">${XSVG}</button></div><div class="hsw">${hsBtn(-1)}<div class="bdrow" data-bdrow>${Lq.map(x=>bldCard(x,x.n===r&&!x.up&&(!S.usta||x.ok))).join('')}</div>${hsBtn(1)}</div></div>`}
 /* the chosen building: its name, what it does, what it still needs, one main button */
 const bUnb=n=>{const x=!/^up:/.test(n)&&bldStatus().find(y=>y.n===n);return !!x&&x.st!=='var'};
 function bselHTML(){const n=BCTX&&BCTX.n,x=n&&bldCards().find(y=>y.n===n);if(!x)return'';const up=x.up,B=up?null:bldStatus().find(y=>y.n===n),m=n==='map'?nextMap():n==='eser'?nextBld():null,wing=B&&B.k==='wing';
@@ -16292,11 +16360,30 @@ function bldSheet(n){
 }
 /* the top of every screen is a window on the han; the HUD on it says which season it is and where you are looking */
 const TABIC={han:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11h18v10z" fill="#f4cf88"/><path d="M3 11h18v2.2H3z" fill="#d89b4c"/><path d="M7.4 11a4.6 4.6 0 0 1 9.2 0z" fill="#36d1c4"/><path d="M10 21v-4a2 2 0 0 1 4 0v4z" fill="#6b4422"/><path d="M12 6.4V2.8" stroke="#6b4422" stroke-width="1.3"/><path d="M12.2 2.6h3.6l-1.1 1.1 1.1 1.1h-3.6z" fill="#ff6b5e"/><path d="M2.6 9.4h2.6v1.6H2.6zM18.8 9.4h2.6v1.6h-2.6z" fill="#f4cf88"/></svg>',yonetim:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="2.2" fill="#f7e5bd"/><path d="M5 5a2.2 2.2 0 0 1 2.2-2.2H6.2A2.2 2.2 0 0 0 4 5v14a2.2 2.2 0 0 0 2.2 2.2h1A2.2 2.2 0 0 1 5 19z" fill="#d6b06f"/><path d="M8.6 7.6h6.8M8.6 10.8h6.8M8.6 14h4.4" stroke="#8a5a2b" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="17.4" r="2.5" fill="#ff6b5e"/><circle cx="16" cy="17.4" r="1" fill="#ffd0c8"/></svg>',ahir:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.6" ry="4.6" fill="#b88cff"/><circle cx="5.8" cy="10.4" r="2.3" fill="#b88cff"/><circle cx="9.4" cy="6.6" r="2.3" fill="#b88cff"/><circle cx="14.6" cy="6.6" r="2.3" fill="#b88cff"/><circle cx="18.2" cy="10.4" r="2.3" fill="#b88cff"/><ellipse cx="12" cy="15.2" rx="3" ry="2.1" fill="#e6d6ff"/></svg>',kervan:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#62ccff"/><circle cx="12" cy="12" r="7.2" fill="#2d6fc4"/><path d="M12 4.8l2.3 7.2H9.7z" fill="#ff6b5e"/><path d="M12 19.2l-2.3-7.2h4.6z" fill="#f7e5bd"/><circle cx="12" cy="12" r="1.4" fill="#ffd257"/></svg>',carsi:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 11h15.2v10H4.4z" fill="#e0a35a"/><path d="M8 14h8v7H8z" fill="#6b4422"/><path d="M3 6.2L5 3h14l2 3.2v2.2a2.6 2.6 0 0 1-4.5 1.6 2.6 2.6 0 0 1-4.5 0 2.6 2.6 0 0 1-4.5 0A2.6 2.6 0 0 1 3 8.4z" fill="#ff6b5e"/><path d="M8.2 3.2l-.6 6.6M12 3.2v7.2M15.8 3.2l.6 6.6" stroke="#fff3e6" stroke-width="1.8"/></svg>',defter:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.6A1.6 1.6 0 0 1 6.6 3H19.4v15.2H6.6A1.6 1.6 0 0 0 5 19.8z" fill="#2fb3a8"/><path d="M5 19.8A1.6 1.6 0 0 0 6.6 21.4h12.8v-3.2H6.6A1.6 1.6 0 0 0 5 19.8z" fill="#f7e5bd"/><path d="M9 3h3.2v7.2L10.6 9 9 10.2z" fill="#ff6b5e"/><circle cx="15" cy="10.6" r="2.5" fill="#ffd257"/></svg>'};
+TABIC.kul='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.6 0 6.5 5.4 6.5 10.2A6.5 6.5 0 0 1 12 20a6.5 6.5 0 0 1-6.5-6.8C5.5 8.4 8.4 3 12 3z" fill="#f7e5bd"/><path d="M8 12.5l2 1.6 2-2 2 2 2-1.6" stroke="#d89b4c" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>';
 TABIC.map='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" fill="#f7e5bd"/><path d="M9 4v13.5l6 2.5V6.5z" fill="#e0b877"/><path d="M5 10l2 1.5M11 9.5l2 2M17 12l2-1" stroke="#2d6fc4" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.5" cy="8.5" r="1.6" fill="#ff6b5e"/></svg>';TABIC.plan='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6z" fill="#ffd257"/><path d="M11 9L4 16l4 4 7-7z" fill="#e0a35a"/><path d="M4 16l4 4" stroke="#6b4422" stroke-width="1.6"/></svg>';
-const TABT={map:L('Çöl'),plan:L('Yapılar'),han:L('Şimdi'),yonetim:L('İşler'),ahir:L('Ahır'),kervan:L('Kervan'),carsi:L('Pazar'),defter:L('Defter')};
+const TABT={map:L('Çöl'),plan:L('Yapılar'),han:L('Şimdi'),yonetim:L('İşler'),ahir:L('Ahır'),kul:L('Kuluçka'),kervan:L('Kervan'),carsi:L('Pazar'),defter:L('Defter')};
 const BCIC={eser:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16l-1.6-3H5.6z" fill="#8a5a2c"/><path d="M7 18l1.6-12h6.8L17 18z" fill="#f2d9a0"/><path d="M12 1.6l1.5 3 3.2.4-2.4 2.2.7 3.2-3-1.6-3 1.6.7-3.2L7.300 5l3.2-.4z" fill="#f6a91c" stroke="#8a5a00" stroke-width=".9" stroke-linejoin="round"/><path d="M9 13h6" stroke="#b98a4a" stroke-width="1.4" stroke-linecap="round"/></svg>`,'up:ahir':TABIC.ahir,'up:kulucka':`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2 5 16 5 18 0l-2 5H5z" fill="#b57a3c"/><path d="M12 3c3.6 0 6 5 6 8.4A6 6 0 0 1 12 17.6 6 6 0 0 1 6 11.4C6 8 8.4 3 12 3z" fill="#fff1d0"/><circle cx="10" cy="9" r="1.2" fill="#e0a35a"/><circle cx="14" cy="12" r="1.4" fill="#e0a35a"/></svg>`,'up:oda':`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v12M3 16h18v4M21 16v-2a3 3 0 0 0-3-3h-7v5" stroke="#6b4422" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M11 11h7a3 3 0 0 1 3 3v2H11z" fill="#ff6b5e"/><circle cx="7" cy="12.4" r="2.2" fill="#f4cf88"/></svg>`,'up:sifa':`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="#fff1d0"/><path d="M12 9v8M8 13h8" stroke="#d8443a" stroke-width="3.2" stroke-linecap="round"/><path d="M9 6V4h6v2" stroke="#6b4422" stroke-width="2" fill="none"/></svg>`,'up:usta':TABIC.defter,map:TABIC.map};
 const XSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/></svg>';
 const REALDOM=typeof window!=='undefined'&&typeof window.addEventListener==='function';
+/* HORIZONTAL ROWS (round 34, the owner: "I can't scroll the Yapılar cards, I can't see what is left and right"). Any row that scrolls sideways
+   (overflow-x auto with more content than room) also scrolls with a mouse: the vertical wheel moves it sideways (only when the row itself cannot
+   scroll up and down) and a drag pulls it (a drag over 6 px eats the click that follows). A row wrapped in .hsw gets two arrows (hsBtn), shown
+   only toward a side with more (classes atl / atr, kept by hsSync on every scroll and after render). Touch scrolling is the browser's own. */
+const hsAll=()=>{if(REALDOM)document.querySelectorAll('.hsw').forEach(w=>{const r=w.querySelector('[data-bdrow],.hsr');if(r)hsSync(r)})};
+const hsSync=r=>{const w=r.parentElement;if(!w||!w.classList||!w.classList.contains('hsw'))return;const m=r.scrollWidth-r.clientWidth;w.classList.toggle('atl',r.scrollLeft>4);w.classList.toggle('atr',r.scrollLeft<m-4)};
+if(REALDOM){
+  const hsOf=t=>{for(let x=t;x&&x.nodeType===1&&x!==document.body;x=x.parentElement){const cs=getComputedStyle(x);if(/auto|scroll/.test(cs.overflowX)&&x.scrollWidth>x.clientWidth+2&&!(/auto|scroll/.test(cs.overflowY)&&x.scrollHeight>x.clientHeight+2))return x}return null};
+  let D=null,noClick=0;
+  document.addEventListener('scroll',e=>{const r=e.target;if(r&&r.nodeType===1)hsSync(r)},true);
+  addEventListener('resize',()=>hsAll());
+  document.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const r=e.target.closest&&!e.target.closest('canvas')&&hsOf(e.target);if(!r)return;
+    const m=r.scrollWidth-r.clientWidth,dy=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?r.clientWidth:1);if(dy<0&&r.scrollLeft<=0||dy>0&&r.scrollLeft>=m-1)return;r.scrollLeft+=dy;e.preventDefault()},{passive:false});
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||!e.target.closest||e.target.closest('.hsb,input,textarea,select,#lpv'))return;const r=hsOf(e.target);if(r)D={r,id:e.pointerId,x:e.clientX,sl:r.scrollLeft,m:0}});
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x;if(!D.m&&Math.abs(dx)>6){D.m=1;document.documentElement.classList.add('hsdrag')}if(D.m)D.r.scrollLeft=D.sl-dx});
+  ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,e=>{if(!D||e.pointerId!==D.id)return;if(D.m){noClick=Date.now();document.documentElement.classList.remove('hsdrag')}D=null}));
+  addEventListener('click',e=>{if(Date.now()-noClick<350){e.stopImmediatePropagation();e.preventDefault();noClick=0;return}const b=e.target.closest&&e.target.closest('.hsb');if(!b)return;e.stopImmediatePropagation();
+    const r=b.parentElement.querySelector('[data-bdrow],.hsr');if(r)r.scrollBy({left:(+b.dataset.d)*Math.max(120,r.clientWidth*.8),behavior:'smooth'})},true)}
 /* the listing's volume bar (see lpBar) */
 if(REALDOM){const at=e=>{const bar=$('#lpv'),c=bar&&findLC(bar.dataset.id);if(!c)return;const q=bar.getBoundingClientRect(),r=lpR(c);lpPut(c,r.lo+clamp(Math.floor((e.clientX-q.left)/q.width*r.n),0,r.n-1)*r.st)};let pid=null;
   document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#lpv');if(!b||e.button)return;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(x){}at(e)});
@@ -16321,7 +16408,7 @@ function bctxHTML(){const n=BCTX&&BCTX.n;if(!n)return'';let name,sub,main='',hav
 function vTop(){$('#view').scrollTop=0;WTOP=1}
 /* windows: every tab but Han opens as a game window over the han; Han itself is the scene, and its feed opens as the "Şimdi" window */
 function winKey(){return S.tab!=='han'?S.tab:MAPV?(LISTW?'map':''):PLANV?'':HANW?'han':''}
-function winSub(k){return k==='ahir'?`${owned().length}/${ahirCap()}`:k==='kervan'?L`${S.cvs.filter(cv=>cv.trip).length}/${S.cvs.length} yolda`:k==='yonetim'?unlocked('guests')?L`${S.orders.length}/${rooms()} konuk`:'':k==='carsi'?L`${mk().list.length} ilan`:k==='defter'?L`${Object.keys(S.seen).length} tür`:k==='han'?(()=>{const n=todoItems().ready;return n?L`${n} iş`:''})():k==='map'?L`${S.w?S.w.hans.length:0} han`:''}
+function winSub(k){return k==='ahir'?`${owned().length}/${ahirCap()}`:k==='kul'?`${kulN()}/${kulSlots()}`:k==='kervan'?L`${S.cvs.filter(cv=>cv.trip).length}/${S.cvs.length} yolda`:k==='yonetim'?unlocked('guests')?L`${S.orders.length}/${rooms()} konuk`:'':k==='carsi'?L`${mk().list.length} ilan`:k==='defter'?L`${Object.keys(S.seen).length} tür`:k==='han'?(()=>{const n=todoItems().ready;return n?L`${n} iş`:''})():k==='map'?L`${S.w?S.w.hans.length:0} han`:''}
 function winHTML(k,b){const sub=winSub(k);return `<div class="gdim" data-act="wclose"></div><div class="gwin" data-w="${k}"><div class="gwt">${TABIC[k]||''}<h2>${TABT[k]||''}</h2>${sub?`<span class="gsub">${sub}</span>`:''}${WHATIS()[k]?`<button class="gq" data-act="wtip" data-k="${k}" aria-label="${L`Burası ne işe yarar?`}">?</button>`:''}<button class="gx" data-act="wclose" aria-label="${L`Kapat`}">${XSVG}</button></div><div class="gwb" data-k="${k}">${k==='ahir'&&S.pairMode?'':wtipHTML(k)}${b}</div><div class="gwf"></div></div>`}
 /* a tab's own bottom bar (caravan switcher...) becomes the window's footer */
 function winFoot(v){if(!REALDOM)return;const b=v.querySelector('.gwb'),f=v.querySelector('.gwf');if(!b||!f)return;b.querySelectorAll(':scope>.gobar').forEach(g=>f.appendChild(g))}
@@ -16357,7 +16444,7 @@ function deskSync(){DESK=!!(DESKQ&&DESKQ.matches);document.documentElement.class
 if(DESKQ){deskSync();DESKQ.addEventListener('change',()=>{deskSync();if(booted)render()})}
 /* keys 1-6 open the tabs in the order the nav shows them (render() numbers the open ones); not while typing, and not while a detail window waits for an answer */
 if(REALDOM)document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||!/^[1-6mM]$/.test(e.key))return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;if(!$('#sheet').hidden)return;if(/^[mM]$/.test(e.key)){e.preventDefault();$('#menu')?.click();return}const b=[...document.querySelectorAll('#nav button')].filter(x=>!x.hidden)[+e.key-1];if(b){e.preventDefault();b.click()}});
-const STAGE_LOC={yonetim:[L('Odalar ve köşk'),L('Hanın işleri')],ahir:[L('Ahır'),L('Petlerin evi')],kervan:[L('Taç kapı'),L('Kervanlar burada yüklenir')],carsi:[L('Pazar'),L('Al, sat, ilan ver')],defter:[L('Köşk'),L('Defterhane')]};
+const STAGE_LOC={yonetim:[L('Odalar ve köşk'),L('Hanın işleri')],ahir:[L('Ahır'),L('Petlerin evi')],kul:[L('Kuluçkahane'),L('Yumurtalar ve yavrular')],kervan:[L('Taç kapı'),L('Kervanlar burada yüklenir')],carsi:[L('Pazar'),L('Al, sat, ilan ver')],defter:[L('Köşk'),L('Defterhane')]};
 /* ===== MENU: one window that lists every place in the game and goes there (round 5; the owner could not find eggs, the nest, the Pazar, the map) ===== */
 const MENU_IC={
   help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="#62ccff"/><path d="M9 9.6a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.100-1.4 2.100" stroke="#16305a" stroke-width="2.1" fill="none" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.35" fill="#16305a"/></svg>',
@@ -16388,7 +16475,7 @@ function menuSheet(){
 }
 function stageHTML(){
   const s=curSeason(),t=S.tab,pv=PLANV&&t==='han',mv=MAPV&&t==='han',loc=mv?[L('Akkum Çölü'),L('Şehirler ve hanlar')]:pv?[L('Kervansaray'),L('Yapılar ve arsalar')]:STAGE_LOC[t];
-  const sub=t==='ahir'?L`${owned().length}/${ahirCap()} pet · ${kulN()}/${kulSlots()} kuluçka`:t==='kervan'?L`${S.cvs.filter(cv=>cv.trip).length}/${S.cvs.length} kervan yolda`:t==='yonetim'?L`${S.orders.length}/${rooms()} oda dolu`:t==='carsi'?L`${S.market.stock.length} pet satılık`:t==='defter'?L`${Object.keys(S.seen).length} tür kayıtlı`:'';
+  const sub=t==='ahir'?L`${owned().length}/${ahirCap()} pet`:t==='kul'?L`${kulN()}/${kulSlots()} kuluçka`:t==='kervan'?L`${S.cvs.filter(cv=>cv.trip).length}/${S.cvs.length} kervan yolda`:t==='yonetim'?L`${S.orders.length}/${rooms()} oda dolu`:t==='carsi'?L`${S.market.stock.length} pet satılık`:t==='defter'?L`${Object.keys(S.seen).length} tür kayıtlı`:'';
   const sub2=mv?L`${S.w?S.w.hans.length:0} rakip han · ${wCities().length} şehir`:pv?L`${BUILD.filter(bBuilt).length}/${BUILD.length} yapı · ${Object.keys(S.wings).length}/${WING_ORDER.length} kanat`:sub;
   return `<div class="stage"><div class="shud"><button class="sch" data-act="season" aria-label="${L`Mevsim: ${s.n}, ${S.season.n}. sezon${kitOn()?L(', kıtlık'):''}`}"><span class="si">${SEASON_IC[s.id]||''}</span><span>${S.tut&&!S.tut.done?`<b>${L`${S.season.n}. sezon`}</b><small><span data-left="${S.season.end}"></span></small>`:`<b>${s.n}</b><small>${kitOn()?`<em class="kit">${L`Kıtlık`}</em>`:L`${S.season.n}. sezon`} · <span data-left="${S.season.end}"></span></small>`}</span></button><div class="sbtns">${t==='han'||DESK?`<button class="sch tool${pv?' on':''}" data-act="plan" aria-pressed="${pv}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 9L4 16l4 4 7-7"/></svg></span><b>${L`Yapılar`}</b></button>${true?`<button class="sch tool${mv?' on':''}" data-act="wmap" aria-pressed="${mv}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><b>${L`Harita`}</b></button>`:''}`:''}<button class="sch round" data-act="ses" aria-pressed="${sesOn()}" aria-label="${sesOn()?L('Sesi kapat'):L('Sesi aç')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${sesOn()?'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg></button></div></div>${loc?`<div class="sloc"><span class="eyebrow">${loc[1]}</span><b>${loc[0]}</b>${sub2?`<span>${sub2}</span>`:''}</div>`:''}</div>`;
 }
@@ -16405,7 +16492,7 @@ function render(){if(S.tab!=='han'){PLANV=false;MAPV=false;}if(!PLANV)PLACEV=nul
   {let k=0;document.querySelectorAll('#nav button').forEach(b=>{b.hidden=!!hide[b.dataset.tab];if(b.hidden)b.removeAttribute('aria-keyshortcuts');else b.setAttribute('aria-keyshortcuts',String(++k))})}
   const v=$('#view'),y=v.scrollTop,ob=v.querySelector('.gwb'),oy=ob?ob.scrollTop:0,ok=ob?ob.dataset.k:'';let htmlV;try{htmlV=V[S.tab]()}catch(e){window.__errs=(window.__errs||'')+' '+S.tab+': '+e.message;console.error(e);const bad=S.tab;if(bad!=='han'){S.tab='han';try{htmlV=V.han()}catch(e2){htmlV=''}}else htmlV='';htmlV=`<div class="card"><b>${L`Bu ekran açılamadı.`}</b><div class="small muted">${bad}: ${e.message}</div></div>`+htmlV}const wk=winKey(),home=S.tab==='han'&&!wk;document.body.classList.toggle('gw',!!wk);document.body.classList.toggle('home',home);document.body.classList.toggle('bctxon',home&&!!BCTX);gdHalf();if(REALDOM&&GDW!==wk){if(GDW){WTIP='';if(S.guide&&S.guide.done&&S.guide.o)S.guide.o[GDW]=1}GDW=wk}
   v.innerHTML=stageHTML()+(wk?winHTML(wk,htmlV):htmlV);
-  if(REALDOM&&PLANV){const br=v.querySelector('[data-bdrow]');if(br){br.scrollLeft=BSCR;br.addEventListener('scroll',()=>{BSCR=br.scrollLeft},{passive:true})}}
+  if(REALDOM&&PLANV){const br=v.querySelector('[data-bdrow]');if(br){br.scrollLeft=BSCR;br.addEventListener('scroll',()=>{BSCR=br.scrollLeft},{passive:true})}}if(REALDOM)hsAll();
   if(wk){const nb=v.querySelector('.gwb');if(nb&&!WTOP&&ok===wk)nb.scrollTop=oy;winFoot(v);if(DESK&&ok===wk)v.querySelector('.gwin').classList.add('still')}else v.scrollTop=y;WTOP=0;drawAll(v);tickUI();
   document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));if(fresh&&S.tut.q&&!gdOn()&&$('#sheet').hidden){const e=document.querySelector('.gobar '+S.tut.q)||document.querySelector(S.tut.q);if(e)e.classList.add('pulse')}if(fresh&&S.sel&&S.tab==='ahir'&&$('#sheet').hidden){const m=tutMate(S.cr[S.sel]),e=m&&v.querySelector(`[data-act=open][data-id='${m.id}']`);if(e)e.classList.add('pulse')}
   /* back on the han with a payoff waiting (an unread report, a strip still queued): the Şimdi bar pulses */
@@ -16430,7 +16517,7 @@ const A={
     if(['han','yonetim','ahir','kervan','carsi','defter'].includes(k)){A.tab({tab:k});return}
     if(k==='rehber'){sheet(howtoSheet());return'keep'}
     if(k==='simdi'){A.tab({tab:'han'});A.hanw();return}
-    if(k==='kul'||k==='yuva'){S.ahirF=null;A.tab({tab:'ahir'});AHV='kul';return}
+    if(k==='kul'||k==='yuva'){A.tab({tab:'kul'});return}
     if(k==='pair'){A.pairmode();return}
     if(k==='map'){A.tab({tab:'han'});MAPV=false;A.wmap();return}
     if(k==='plan'){A.tab({tab:'han'});A.plango();return}
@@ -16441,7 +16528,7 @@ const A={
   debtpay:d=>{const x=Math.floor(Math.min(S.debt||0,S.akce,d&&d.x?+d.x:Infinity));if(x<=0)return'keep';S.akce-=x;S.debt-=x;led('borc',-x);toast(S.debt?L`Borcuna ${fmtN(x)} akçe ödendi; kalan ${fmtN(S.debt)}.`:L('Borcun bitti.'));return'keep'},
   rescue:d=>{const i=d&&d.i!=null?+d.i:S.ci,cv=S.cvs[i];if(!cv||!cvStuck(i))return'keep';const c=cv.stuckC||0;if(S.akce<c){toast(L`Kurtarmak için ${fmtN(c)} akçe gerekiyor.`);return'keep'}
     S.akce-=c;led('erzak',-c);cv.stuck=0;S.stats.resc=(S.stats.resc||0)+1;toast(L('Kervan toparlandı: yola çıkabilir.'));if(cv.report&&i===S.ci&&REALDOM&&$('#pn [data-act="reportok"]'))sheet(reportSheet());return'keep'},
-  tab:d=>{S.tab=d.tab;AHV='pet';EGGNEW=0;HANW=false;LISTW=false;BCTX=null;S.pairMode=0;S.sel=null;PB=0;closeSheet();vTop()},
+  tab:d=>{S.tab=d.tab;EGGNEW=0;HANW=false;LISTW=false;BCTX=null;S.pairMode=0;S.sel=null;PB=0;closeSheet();vTop()},
   retpick:d=>{const st=S.retired.find(c=>c.id===+d.id);if(!st)return'keep';const Lq=owned().filter(c=>c.sp===st.sp&&!c.busy&&stage(c)!=='yavru'&&!isHurt(c)&&sexOk(c,st));
     sheet(`<h2 style="margin:0">${L`${st.name} ile son kuluçka`}</h2><p class="muted small" style="margin:0">${L`Yalnız yem parası: ${fmtN(eggCost())} akçe.`}</p>${Lq.length?Lq.map(c=>`<div class="pick"><canvas data-c="${c.id}"></canvas><div class="pi"><b>${c.name}</b> ${sxI(c)}<div class="muted small">${L`${c.gen}. kuşak`}</div></div><button class="btn tile" data-act="retgo" data-id="${c.id}" data-s="${st.id}">${L`Eşleştir`}</button></div>`).join(''):`<div class="empty">${st.sx==='e'?L`Ahırda boşta, yetişkin, dişi bir ${SP[st.sp].name} yok.`:L`Ahırda boşta, yetişkin, erkek bir ${SP[st.sp].name} yok.`}</div>`}<button class="btn ghost" data-act="close">${L`Kapat`}</button>`);return'keep'},
   retgo:d=>{const st=S.retired.find(c=>c.id===+d.s),a=S.cr[+d.id];if(st&&a&&!st.lastUsed){breedStud(a,st,true);closeSheet()}},
@@ -16473,7 +16560,7 @@ const A={
   unsel:d=>{if(d&&d.k==='b')PB=0;else{S.sel=S.cr[PB]?PB:null;PB=0;if(S.tut&&!S.tut.done)S.tut.preOff=1}S.pairMode=S.tab==='ahir'?1:0},
   pairoff:()=>{S.pairMode=0;S.sel=null;PB=0;if(S.tut&&!S.tut.done)S.tut.preOff=1},
   ahirf:d=>{S.ahirF=d.k||null},
-  breed:d=>{const a=S.cr[+d.a],b=S.cr[+d.b];if(a&&b&&!a.busy&&!b.busy){startEgg(a,b,d.g||null);const on=a.busy||b.busy;if(d.stay&&on)bredMark(a,b);if(on){PB=0;S.sel=null;S.pairMode=0}closeSheet();if(on)toast(d.g?L('Yumurtalar altın aşısıyla kuluçkada.'):L('Yumurtalar kuluçkada.'));if(on&&!d.stay&&S.tut&&S.tut.done&&!(REALDOM&&gdOn())){A.tab({tab:'ahir'});AHV='kul';EGGNEW=S.eggs[S.eggs.length-1].id}else if(on&&S.tab==='ahir'&&!d.stay){S.tab='han';vTop()}if(d.stay&&kulUsed()<kulSlots()){sheet(pairIdeasSheet());return'keep'}}},
+  breed:d=>{const a=S.cr[+d.a],b=S.cr[+d.b];if(a&&b&&!a.busy&&!b.busy){startEgg(a,b,d.g||null);const on=a.busy||b.busy;if(d.stay&&on)bredMark(a,b);if(on){PB=0;S.sel=null;S.pairMode=0}closeSheet();if(on)toast(d.g?L('Yumurtalar altın aşısıyla kuluçkada.'):L('Yumurtalar kuluçkada.'));if(on&&!d.stay&&S.tut&&S.tut.done&&!(REALDOM&&gdOn())){A.tab({tab:'kul'});EGGNEW=S.eggs[S.eggs.length-1].id}else if(on&&S.tab==='ahir'&&!d.stay){S.tab='han';vTop()}if(d.stay&&kulUsed()<kulSlots()){sheet(pairIdeasSheet());return'keep'}}},
   readb:d=>{const c=S.cr[+d.id];if(!c||S.akce<readCost(c))return'keep';{const f=readCost(c);S.akce-=f;led('dc',-f)}S.stats.reads=(S.stats.reads||0)+1;c.kb=LOCI;bloodCheck(c);sheet(creatureSheet(c));toast(L`Soy kâtibi soyunu söyledi: ${c.name}.`);return'keep'},
   skall:d=>{const c=S.cr[+d.id];if(!c)return'keep';let n=0;(d.all?owned().filter(skWait):[c]).forEach(x=>{n+=skAuto(x)});if(booted&&n){toast(L`${n} yetenek puanı dağıtıldı.`);sheet(creatureSheet(c))}return'keep'},
   skup:d=>{const c=S.cr[+d.id];if(!c||!SK[d.k]||!c.sk||c.sk[d.k]==null||c.sk[d.k]>=SKMAX)return'keep';const k=skCost(c,d.k);if((c.spt||0)<k)return'keep';c.spt-=k;c.sk[d.k]++;if(booted){toast(L`${c.name}: ${SK[d.k].n} ${c.sk[d.k]}. kademe.`);sheet(creatureSheet(c))}return'keep'},
@@ -16735,7 +16822,7 @@ Object.assign(A,{
   yadsee:d=>{const h=yadSheet(+d.i);if(h)sheet(h);return'keep'},
   wkskip:()=>{const W=S.wk,id=wkCur();if(!W||!id)return;W.d[id]=S.season.n;W.pd[id]=1;W.nx=S.season.n+1;W.i=WKO.filter(x=>W.d[x]).length;if(id==='hasta')W.ev.hcur=0},
   kulgo:()=>{A.menugo({k:'kul'})},
-  ahv:d=>{AHV=d.k==='kul'?'kul':'pet';EGGNEW=0;vTop()},
+  ahv:d=>{A.tab({tab:d.k==='kul'?'kul':'ahir'})},
   eggo:d=>{const e=S.eggs.find(x=>x.id===+d.id);if(!e)return'keep';if(eggRdy(e))return A.crack({id:e.id});sheet(eggSheet(e));return'keep'},
   buyegg:d=>{const o=d.gift?{gift:1}:d.fx?{fx:1,sp:d.sp,k:+d.k}:{t:d.t};
     if(!d.ok){sheet(eggBuySheet(o));return'keep'}
@@ -17003,20 +17090,25 @@ function tick(){
    Round 32: the land rings and buying land are gone (a price that gave no reason to pay it); migrate() pays a bought ring back.
    Rules: A.bmove checks bOkAt (grid, land, mask, other buildings). The land only gates the buttons (A.bbuy asks for a free place inside the
    land before building): A.exp and the sim bot are untouched. The scene (module) moves each building by its offset and draws the grid. */
-const GRID={x0:-58,z0:-70,c:4,nx:28,nz:36};
-const FOOT={'Lonca odası':[-31.85,30.15,-20.15,39.2],'Rasathane':[22,-45,32,-35],'Hamam':[-37.2,-27.2,-24.8,-15.693],'Gözcü kulesi':[-29.2391,-43.2391,-22.7609,-36.7609],
+const GRID={x0:-58,z0:-78,c:4,nx:28,nz:38};      // round 34: two rows further back for the larger han (migrate() moves old cells)
+const FOOT0={'Lonca odası':[-31.85,30.15,-20.15,39.2],'Rasathane':[22,-45,32,-35],'Hamam':[-37.2,-27.2,-24.8,-15.693],'Gözcü kulesi':[-29.2391,-43.2391,-22.7609,-36.7609],
   'Elçilik':[21.15,30.15,31,39.07],'Göç defteri':[-50.5348,-19.3425,-37.4652,-4.4],'Yarış locası':[-39.6,53.48,-12.4,72.8],'Altın ocağı':[29.0056,-23.2,36.7,-15.1979],
   'Soy kütüğü':[-10.8,29.2,-7.2,33.35],'Damızlık ağılı':[-48.29,3.11,-35.71,12.92],'Soy sarayı':[-9.72,-49.35,9.72,-36.3],'Bedesten':[19.65,62.15,36.35,70.9237],
   'Bilgeler odası':[-18,-48,-10,-39.55],'Açık artırma evi':[42.05,60.05,49.95,68.7],'Kervanbaşı okulu':[-50.08,27,-37.85,42.68]};
+/* round 34: the han grew 1.5 times back and to the sides (back wall z -31 to -56.5, side walls ±18 to ±27, the wings 9 m out; the module's HS,
+   HZP): the buildings it would cover moved out of its way, and the salt store out of the east wing's.
+   FOOT is where a building stands when it has no chosen cell; the scene draws each at FOOT0 and moves it by the difference (PLOT_PUSH). */
+const PLOT_PUSH={'Gözcü kulesi':[-10,-12],'Rasathane':[10,0],'Soy sarayı':[0,-24],'Bilgeler odası':[0,-20],'Hamam':[-8,-10],'Altın ocağı':[6,0],'Damızlık ağılı':[-7,0],'Göç defteri':[-4,0],'w:ambar':[4,0]};
+const FOOT=Object.fromEntries(Object.entries(FOOT0).map(([k,f])=>{const o=PLOT_PUSH[k]||[0,0];return[k,[f[0]+o[0],f[1]+o[1],f[2]+o[0],f[3]+o[1]]]}));
 const GROADS=[[[0,24],[0,46],[-16,52],[-40,52],[-58,40],[-70,20]],[[-58,40],[-62,10],[-66,-30],[-70,-80]],[[0,46],[16,52],[40,52],[58,40],[66,14],[72,-20]],[[58,40],[64,10],[58,-40],[46,-110]]];
-const GWING=[[37.8,-5.5,51.13,6.02],[-58,13,-48,20.8],[58.4,21.44,71.6,26.56]];
+const GWING=[[41.8,-5.5,55.13,6.02],[-58,13,-48,20.8],[58.4,21.44,71.6,26.56]];
 let GMASK=null;
 const gCell=(i,j)=>[GRID.x0+GRID.c*(i+.5),GRID.z0+GRID.c*(j+.5)];
 const segDist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
 /* 1 = never buildable: the han and its wings, the gate avenue and the caravans' line, the stalls, the oasis, the road wings, the roads */
 const gMask=()=>{if(GMASK)return GMASK;const m=new Uint8Array(GRID.nx*GRID.nz);
   for(let j=0;j<GRID.nz;j++)for(let i=0;i<GRID.nx;i++){const [x,z]=gCell(i,j);
-    m[i+j*GRID.nx]=(x>-35&&x<35&&z>-35&&z<26)||(x>-20&&x<20&&z>=26&&z<51)||(x>15&&x<46&&z>42&&z<62)||Math.hypot(x+56,z-68)<14
+    m[i+j*GRID.nx]=(x>-31&&x<31&&z>-60&&z<26)||(x>-42&&x<42&&z>-12&&z<18)||(x>-20&&x<20&&z>=26&&z<51)||(x>15&&x<46&&z>42&&z<62)||Math.hypot(x+56,z-68)<14
       ||GWING.some(b=>x>b[0]-3&&x<b[2]+3&&z>b[1]-3&&z<b[3]+3)||GROADS.some(l=>l.some((p,k)=>k&&segDist(x,z,l[k-1],p)<7))?1:0}
   return GMASK=m};
 const bMovable=k=>!!FOOT[k];
@@ -17303,7 +17395,7 @@ Object.assign(A,{
 });
 /* one line per place: shown by the "?" in the window's band, and open the first time for a guided player */
 let WTIP='',GDW='';
-const WHATIS=()=>({han:L('Burada hanında şu an yapabileceğin bütün işler var.'),yonetim:L('Konuklara pet vererek para kazanırsın. Yeni kanatları da buradan yaptırırsın.'),ahir:L('Petlerin burada yaşar. Birine dokun: bilgisini gör, eşleştir ya da sat.'),kervan:L('Ekibini seç, bir şehre yolla. Kervan parayla döner.'),carsi:L('Pet ve yumurta alırsın, istemediğin petleri satarsın.'),defter:L('Bulduğun bütün pet türleri burada. Boş yerleri doldurmaya çalış.'),map:L('Çölün haritası: şehirler, yollar ve rakip hanlar. Birine dokun.'),plan:L('Hanına yeni yapılar buradan. Her yapı hanına bir kolaylık getirir.')});
+const WHATIS=()=>({han:L('Burada hanında şu an yapabileceğin bütün işler var.'),yonetim:L('Konuklara pet vererek para kazanırsın. Yeni kanatları da buradan yaptırırsın.'),ahir:L('Petlerin burada yaşar. Birine dokun: bilgisini gör, eşleştir ya da sat.'),kul:L('Yumurtalar burada çatlar. Çıkan yavruyu tut ya da sat.'),kervan:L('Ekibini seç, bir şehre yolla. Kervan parayla döner.'),carsi:L('Pet ve yumurta alırsın, istemediğin petleri satarsın.'),defter:L('Bulduğun bütün pet türleri burada. Boş yerleri doldurmaya çalış.'),map:L('Çölün haritası: şehirler, yollar ve rakip hanlar. Birine dokun.'),plan:L('Hanına yeni yapılar buradan. Her yapı hanına bir kolaylık getirir.')});
 const wtipOn=k=>WTIP===k||REALDOM&&!!S.guide&&!!S.guide.done&&!!S.guide.o&&!S.guide.o[k];
 const wtipHTML=k=>{if(gdOn())return'';const t=WHATIS()[k];return t&&wtipOn(k)?`<div class="wtip"><p>${t}</p><button class="btn small" data-act="wtip" data-k="${k}" data-x="1">${L`Anladım`}</button></div>`:''};
 const howtoSheet=()=>{const W=WHATIS();return `<div class="eyebrow">${L('Menü')}</div><h2 style="margin:0">${L`Nasıl oynanır?`}</h2><p style="margin:0">${L`Petlerini kervanla şehre yolla, para kazan, hanını büyüt, yeni petler bul.`}</p><div class="gdhw">${['kervan','ahir','carsi','yonetim','plan','map','defter'].map(k=>`<div>${TABIC[k]||''}<span><b>${k==='map'?L('Harita'):TABT[k]}</b>${W[k]}</span></div>`).join('')}</div><p class="small muted" style="margin:0">${L`Rehber deneme hanında açılır. Kendi hanına bir şey olmaz.`}</p><div class="row wfoot"><button class="btn pri" style="width:100%" data-act="dene">${L`Rehberi baştan oyna`}</button></div>`};
@@ -17412,7 +17504,7 @@ A.pmbuy=d=>{const c=PMC.get(+d.id);if(!c||!pmOn()||PML.buy||pmLk(c)||S.akce<c.as
   pmPost('pmbuy',{id:c.pmv.id,ask:c.ask}).then(({s,j})=>{if(s===200&&j.pet){PML.ids=PML.ids.filter(i=>i!==c.id);const g=pmGot(j);PML.left=Math.max(0,PML.left-1);closeSheet();if(g)toast(L`${g.name} ahıra geldi.`)}
     else{if(j.e==='gone')PML.ids=PML.ids.filter(i=>i!==c.id);PML.at=0;toast(pmErr(j.e))}}).catch(kodOff).finally(()=>{PML.buy=0;save();render()});return'keep'};
 /* ---- han card: what another player sees of a han. Opened from the own han's name, a seller's name or an invite link ---- */
-const HCKN=()=>({yuk:L('Yük petleriyle tanınır'),rehber:L('Rehberleriyle tanınır'),bekci:L('Bekçileriyle tanınır'),sucu:L('Sucularıyla tanınır'),sus:L('Süs petleriyle tanınır')});
+const HCKN=()=>({yuk:L('Yük petleriyle tanınır'),rehber:L('Rehberleriyle tanınır'),bekci:L('Bekçileriyle tanınır'),sucu:L('Sucularıyla tanınır'),sus:L('Maskotlarıyla tanınır')});
 const hcStars=()=>{const xs=owned().filter(c=>c.gn&&stage(c)!=='yavru'),P=S.pm&&S.pm.st||[],out=P.map(i=>xs.find(c=>c.id===i)).filter(Boolean);
   xs.slice().sort((a,b)=>refPrice(b)-refPrice(a)).forEach(c=>{if(out.length<3&&!P.length&&!out.some(x=>x.sp===c.sp))out.push(c)});return out.slice(0,3)};
 /* known for: the role most of the han's eight best trained pets share (from the fifth season) */
@@ -17676,7 +17768,7 @@ A.nbact=d=>{if(!REALDOM||!nbOn()||NBBUSY)return'keep';const k=d.k,x=S.nb.list.fi
    `day` event per local calendar day and each milestone once; the server divides counts (tools/an-worker.js, tools/an-report.js).
    It only reads S (never a game rule), uses Date.now() and crypto (never R()), and its DOM parts run only with REALDOM. */
 const AN_URL='';    // '' = off. The only switch: the endpoint URL (tools/an-worker.js once deployed)
-const AN_TAG='w4';  // build tag sent with each batch; bump per release to compare builds
+const AN_TAG='w5';  // build tag sent with each batch; bump per release to compare builds
 const ANR=[1,2,3,7,14,30];let ANA=[],ANW='',ANWK='',ANEL=0,ANBT=0;const ANP={done:0,since:0,run:0};
 const anOn=()=>!!(AN_URL&&!DENE&&S&&S.an&&S.an.ok===1&&typeof fetch==='function'&&!(S.speed>1));
 const anDay=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
@@ -17752,7 +17844,7 @@ A.lang=d=>{const v=d&&d.v;if(v!=='tr'&&v!=='en'&&v!=='xx')return'keep';try{local
 function i18nDom(){if(!REALDOM||LANG==='tr')return;try{document.documentElement.lang=LANG==='xx'?'en':LANG;
   const set=(sel,t)=>{const e=document.querySelector(sel);if(!e)return;const n=[...e.childNodes].reverse().find(x=>x.nodeType===3&&x.nodeValue.trim());if(n)n.nodeValue=t};
   set('#boot span',L('Han hazırlanıyor…'));document.title=L('Akkum Hanı§title');
-  const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=L('Akkum Hanı');document.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach(m=>m.content=L('Çölde bir han işlet: pet yetiştir, kervan yolla, hanını süsle. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.'));{const ot=document.querySelector('meta[property="og:title"]');if(ot)ot.content=L('Akkum Hanı§title')}
+  const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=L('Akkum Hanı');document.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach(m=>m.content=L('Çölde bir han işlet: pet yetiştir, kervan yolla, hanını büyüt. Gerçek zamanlı. Reklam yok, kayıt yok; tarayıcıda oynanır.'));{const ot=document.querySelector('meta[property="og:title"]');if(ot)ot.content=L('Akkum Hanı§title')}
   const mf=document.querySelector('link[rel="manifest"]');if(mf&&LANG==='en')mf.setAttribute('href','manifest.en.webmanifest');
   [['han',L('Han')],['yonetim',L('İşler')],['ahir',L('Ahır')],['kervan',L('Kervan')],['carsi',L('Pazar')],['defter',L('Defter')]].forEach(([k,t])=>set(`#nav [data-tab="${k}"]`,t));
   const a=document.querySelector('#akce');if(a)a.setAttribute('aria-label',L('Sezon hesabı'));
